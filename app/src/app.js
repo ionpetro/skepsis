@@ -413,7 +413,9 @@
     if (id !== ui.tab) track("tab_viewed", { tab: id });
     ui.tab = id;
     if (location.hash !== `#${id}`) history.replaceState(null, "", `#${id}`);
+    const refocus = document.activeElement instanceof HTMLElement && document.activeElement.matches("[data-tab]");
     render();
+    if (refocus) document.querySelector(`[data-tab="${id}"]`)?.focus();
     scrollTo(0, 0);
   }
   addEventListener("hashchange", () => {
@@ -425,13 +427,14 @@
 
   const app = () => $("#app");
 
-  function topbar() {
+  function topbar(nav = "") {
     const t = today();
     const st = E.liveStreak(S, t);
     const active = S.lastDay === t;
     return `<header class="topbar">
       <div class="topbar-main">
       <div class="wordmark">Skepsis<small class="greek">σκέψις</small></div>
+      ${nav}
       <div class="stats">
         <span class="stat flame ${active ? "" : "cold"}" title="${active ? "Streak is safe today" : "Do a lesson to keep your streak"}">${I.flame}<span>${st}</span></span>
         <span class="stat" title="Streak freezes" style="color:var(--brand)">${I.snow}<span>${S.freezes}</span></span>
@@ -452,7 +455,8 @@
     if (!S.onboarded && !IN_CLAUDE) { S.onboarded = true; save(); track("onboarding_completed", { goal_xp: S.goal, auto: true }); }
     if (!S.onboarded) { app().innerHTML = topbar() + onboarding(); bindOnboarding(); return; }
     const body = { learn: learnView, agora: agoraView, board: boardView, teach: teachView, me: meView }[ui.tab]();
-    app().innerHTML = topbar() + `<main class="view">${body}${siteNote(ui.tab !== "learn")}</main>` + tabbar();
+    const learnCls = ui.tab === "learn" ? ` view-learn${!Object.keys(S.done).length && !S.xp ? " fresh" : ""}` : "";
+    app().innerHTML = topbar(tabbar()) + `<main class="view${learnCls}">${body}${siteNote(ui.tab !== "learn")}</main>`;
     bindCommon();
     if (ui.tab === "agora") fillNames();
   }
@@ -593,27 +597,27 @@
       // First visit: one pitch line and one button, then the rest of the app below to browse.
       return `
       <section class="hero">${mascot("cheer")}<div class="bubble">Y'all already speak a little Greek: telephone, Metroplex, astronaut. Three minutes a day and you'll see it everywhere.</div></section>
-      <button class="btn block" data-start="${next.id}">Start lesson 1 · 2 min</button>
-      <p class="muted" style="text-align:center;font-size:13px;font-weight:700;margin-top:-8px">No sign-up. No hearts, no penalties.</p>
-      ${ethicalBanner()}
-      ${appCard("home_new")}
-      ${learnRest(learned, due, rod)}`;
+      <button class="btn block l-start" data-start="${next.id}">Start lesson 1 · 2 min</button>
+      <p class="muted l-hint" style="text-align:center;font-size:13px;font-weight:700;margin-top:-8px">No sign-up. No hearts, no penalties.</p>
+      ${learnRail(learned, due, rod, "home_new", false)}
+      <div class="trailwrap">${trail()}</div>`;
     }
     return `
       <section class="hero">${mascot(todayXp >= S.goal ? "cheer" : "happy")}<div class="bubble">${esc(greet)}</div></section>
-      ${ethicalBanner()}
       <section class="card goalring">
         <svg viewBox="0 0 58 58" aria-hidden="true"><circle class="track" cx="29" cy="29" r="24" fill="none" stroke-width="8"/><circle class="fill" cx="29" cy="29" r="24" fill="none" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - pct)).toFixed(1)}"/></svg>
         <div style="flex:1;min-width:0"><div class="eyebrow">Daily goal</div><h3 class="tnum">${todayXp} / ${S.goal} XP</h3><p class="muted" style="font-weight:700;font-size:14px">${E.isWeekend(t) ? "It's the weekend: optional, streak is safe." : "Weekends never break your streak."}</p></div>
         ${next ? `<button class="btn" data-start="${next.id}">${Object.keys(S.done).length ? "Continue" : "Start"}</button>` : ""}
       </section>
-      ${appCard("home")}
-      ${Object.keys(S.done).length ? focusPicker() : ""}
-      ${learnRest(learned, due, rod)}`;
+      ${learnRail(learned, due, rod, "home", !!Object.keys(S.done).length)}
+      <div class="trailwrap">${trail()}</div>`;
   }
-  /** The part of the Learn tab under the goal card: practice and rodeo tiles, root of the day, trail. */
-  function learnRest(learned, due, rod) {
-    return `
+  /** The secondary Learn-tab blocks (promo, practice/rodeo, root of the day): display:contents on mobile, one desktop rail. */
+  function learnRail(learned, due, rod, appWhere, withFocus) {
+    return `<div class="learn-rail">
+      ${ethicalBanner()}
+      ${appCard(appWhere)}
+      ${withFocus ? focusPicker() : ""}
       <section class="quick">
         <button class="tile" data-act="practice" ${learned < 2 ? "disabled" : ""}><span style="color:var(--olive)">${I.redo}</span><b>Practice</b><span>${learned < 2 ? "Unlocks after lesson 1" : due ? `${due} due for review` : "Strengthen weak spots"}</span></button>
         <button class="tile" data-act="rodeo"><span style="color:var(--flame)">${I.shoe}</span><b>Rodeo</b><span>8 seconds a question · best ${S.rodeoBest}</span></button>
@@ -624,7 +628,7 @@
         <p style="font-weight:800">${esc(rod.m)}</p>
         <p class="muted" style="font-weight:700">${esc(rod.kind === "root" ? rod.hook : rod.tex)}</p>
       </section>
-      ${trail()}`;
+    </div>`;
   }
 
   function trail() {
@@ -876,8 +880,9 @@
     return o;
   }
   function footerBtn(label, cls = "", id = "next", disabled = false) {
-    return `<div class="footer-inner"><button class="btn block ${cls}" id="${id}" ${disabled ? "disabled" : ""}>${label}</button></div>`;
+    return `<div class="footer-inner"><button class="btn block ${cls}" id="${id}" ${disabled ? "disabled" : ""}>${label}<kbd class="keyhint" aria-hidden="true">↵</kbd></button></div>`;
   }
+  const kbdHint = (n) => `<div class="kbd-hint" aria-hidden="true">Press 1–${n} to answer</div>`;
 
   function drawStep() {
     if (run.i >= run.steps.length) return finishRun();
@@ -953,7 +958,7 @@
     const top = q.word
       ? `<p class="prompt">${q.prompt}</p><div class="bigword">${q.guess ? esc(q.word) : hl(q.word, it ? it.root : "")}</div>`
       : `<p class="prompt">${q.prompt}</p>${q.greek ? `<div class="greek" style="font-size:26px;color:var(--muted)">${esc(q.greek)}</div>` : ""}`;
-    const inner = `${header(q)}${top}<div class="options" role="group">${q.options.map((o, i) => `<button class="opt" data-i="${i}"><span class="k">${i + 1}</span><span>${esc(o)}</span></button>`).join("")}</div>`;
+    const inner = `${header(q)}${top}<div class="options" role="group">${q.options.map((o, i) => `<button class="opt" data-i="${i}"><span class="k">${i + 1}</span><span>${esc(o)}</span></button>`).join("")}</div>${kbdHint(q.options.length)}`;
     shell(inner, "");
     document.querySelectorAll(".opt").forEach((b) => b.addEventListener("click", () => answerMcq(q, +b.dataset.i)));
     if (run.mode === "rodeo") startTimer(() => answerMcq(q, -1));
@@ -973,7 +978,7 @@
 
   function drawTf(q) {
     const inner = `${header(q)}<p class="prompt">Is this word from Greek?</p><div class="bigword">${esc(q.word)}</div>
-      <div class="tfrow"><button class="opt" data-v="1"><span class="k">1</span>Greek</button><button class="opt" data-v="0"><span class="k">2</span>Not Greek</button></div>`;
+      <div class="tfrow"><button class="opt" data-v="1"><span class="k">1</span>Greek</button><button class="opt" data-v="0"><span class="k">2</span>Not Greek</button></div>${kbdHint(2)}`;
     shell(inner, "");
     document.querySelectorAll(".opt").forEach((b) => b.addEventListener("click", () => answerTf(q, b.dataset.v === "1", b)));
     if (run.mode === "rodeo") startTimer(() => answerTf(q, null, null));
@@ -1096,7 +1101,7 @@
     f.innerHTML = `<div class="footer-inner" role="status">
       <div class="fb-title">${ok || neutral ? I.check.replace("<svg", '<svg width="26" height="26"') : I.x.replace("<svg", '<svg width="26" height="26"')} ${esc(title)}</div>
       <div class="fb-body">${ans}${esc(q.explain || "")}${q.family ? `<span class="fam">Word family: ${esc(q.family)}</span>` : ""}</div>
-      <button class="btn block ${ok || neutral ? "olive" : "clay"}" id="next">${lastRodeo ? "See results" : "Continue"}</button></div>`;
+      <button class="btn block ${ok || neutral ? "olive" : "clay"}" id="next">${lastRodeo ? "See results" : "Continue"}<kbd class="keyhint" aria-hidden="true">↵</kbd></button></div>`;
     const next = $("#next");
     next.addEventListener("click", () => (run.mode === "rodeo" ? (ok ? nextRodeo() : finishRodeo()) : advance()));
     next.focus();
