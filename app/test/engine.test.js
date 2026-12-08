@@ -29,6 +29,15 @@ test("every item has the fields its kind needs", () => {
   }
 });
 
+test("every Greek spelling (gr) uses Greek letters", () => {
+  for (const it of all) {
+    if (!it.gr) continue;
+    // Greek and Coptic U+0370–U+03FF, Greek Extended U+1F00–U+1FFF (polytonic accents like ῆ live there)
+    assert.ok(/[\u0370-\u03FF\u1F00-\u1FFF]/u.test(it.gr), `${it.id}: no Greek letter in '${it.gr}'`);
+    assert.ok(!/[A-Za-z]/.test(it.gr), `${it.id}: Latin letter in '${it.gr}'`);
+  }
+});
+
 test("example words spell out exactly from their tiles", () => {
   for (const r of IX.roots) for (const [w, , parts] of r.ex) {
     assert.equal(parts.join("").toLowerCase(), w.toLowerCase(), `${r.id}: ${parts.join("+")} != ${w}`);
