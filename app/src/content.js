@@ -1197,6 +1197,7 @@ const COURSE = {
             { id: "o-cyclone", kind: "origin", w: "cyclone", greek: true, from: "Greek kyklos, 'circle': a storm that turns in a circle. Same root as bicycle and cycle.", say: "Cyclone is Greek kyklos, circle: a storm that spins." },
             { id: "o-armadillo", kind: "origin", w: "armadillo", greek: false, from: "Spanish: 'little armored one'.", say: "Armadillo is Spanish for 'little armored one'." },
             { id: "o-canyon", kind: "origin", w: "canyon", greek: false, from: "Spanish cañón, 'tube, pipe'.", say: "Canyon is Spanish cañón, a tube." },
+            { id: "o-cactus", kind: "origin", w: "cactus", greek: true, from: "Greek kaktos, a prickly plant of Sicily, via Latin cactus. Linnaeus later applied the name to American cacti.", say: "The West Texas cactus is secretly Greek: its name goes back to kaktos, a prickly plant." },
           ],
         },
         {
@@ -1208,6 +1209,7 @@ const COURSE = {
             { id: "o-thermos", kind: "origin", w: "thermos", greek: true, from: "Greek thermos, 'hot'. It started as a brand name in 1904.", say: "Thermos is Greek for hot. It began as a brand name." },
             { id: "o-chili", kind: "origin", w: "chili", greek: false, from: "Nahuatl (the Aztec language) chīlli, via Spanish.", say: "Chili is from Nahuatl, the Aztec language." },
             { id: "o-texas", kind: "origin", w: "Texas", greek: false, from: "Caddo táyshaʔ, 'friend' or 'ally', written Tejas by the Spanish.", say: "Texas comes from a Caddo word for friend, written Tejas by the Spanish." },
+            { id: "o-nachos", kind: "origin", w: "nachos", greek: false, from: "A person! Ignacio 'Nacho' Anaya invented the dish in Piedras Negras, Mexico, in 1943.", say: "Nachos sound Greek, but they're named for Nacho Anaya, who invented them on the Texas border." },
           ],
         },
         {
@@ -1220,6 +1222,7 @@ const COURSE = {
             { id: "o-boss", kind: "origin", w: "boss", greek: false, from: "Dutch baas, 'master', picked up in early New York.", say: "Boss is Dutch baas, master." },
             { id: "o-rhino", kind: "origin", w: "rhinoceros", greek: true, from: "Greek rhis, rhinos (nose) + keras (horn): 'nose-horn'.", say: "Rhinoceros is Greek for nose-horn." },
             { id: "o-ok", kind: "origin", w: "OK", greek: false, from: "American! A joke spelling 'oll korrect' in Boston newspapers, 1839.", say: "OK is American, a joke spelling of 'oll korrect' from 1839." },
+            { id: "o-rhythm", kind: "origin", w: "rhythm", greek: true, from: "Greek rhythmos, 'measured flow or movement', related to rhein, 'to flow'. It came through Latin rhythmus.", say: "Rhythm is Greek rhythmos, measured flow. Austin's live music runs on a Greek word." },
           ],
         },
         {
