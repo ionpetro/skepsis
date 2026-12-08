@@ -10,7 +10,7 @@
 
 ## Open source, and the family
 
-Skepsis is free and open source (MIT). **If it helps you, please [star the repo](https://github.com/ionpetro/skepsis)**: a star helps other people find it. Corrections and pull requests are welcome.
+Skepsis is free and open source (MIT). **If it helps you, please [star the repo](https://github.com/ionpetro/skepsis)**: a star helps other people find it. Corrections and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) shows how to run the app, add a word, and open a PR.
 
 Skepsis is one of ten free, open-source learning apps built the same way (short daily lessons and spaced review):
 
