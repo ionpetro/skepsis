@@ -930,6 +930,16 @@ const COURSE = {
               say: "Rhetoric is the art of persuasive speech. In Athens any citizen might have to speak in court or the assembly.",
               q: { prompt: "Rhetoric originally meant…", a: "the art of the public speaker", w: ["the study of rocks", "empty talk with no meaning", "a type of poem"] },
             },
+            {
+              id: "log", kind: "root", root: "log", gr: "λόγος", tr: "logos", m: "word, reason, study",
+              hook: "Settling a brisket argument with facts instead of volume? That's log: reason put into words.",
+              say: "Log means word, reason or study. Logic is reasoned thinking; dialogue is talk between people; biology is the study of life.",
+              ex: [
+                ["logic", "the art of reasoning correctly", ["log", "ic"]],
+                ["dialogue", "a conversation between two or more people", ["dia", "logue"]],
+                ["biology", "the study of living things", ["bio", "logy"]],
+              ],
+            },
           ],
         },
         {
