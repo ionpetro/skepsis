@@ -70,6 +70,7 @@ const Engine = (() => {
       answered: 0,
       correct: 0,
       badges: {}, // badgeId -> dayKey
+      decode: {}, // dayKey -> { correct, picked }
       updatedAt: 0,
     };
   }
@@ -445,6 +446,13 @@ const Engine = (() => {
     return shuffle(picked, r).map((it) => qReview(ix, it, r));
   }
 
+  /** One deterministic decode puzzle per calendar day, always on a root's held-back third example. */
+  function dailyDecode(ix, key = dayKey()) {
+    const n = Math.max(0, daysBetween("2026-01-01", key));
+    const it = ix.roots[(n * 11) % ix.roots.length];
+    return { item: it, question: qDecode(ix, it, 2, rng(n + 20260101), { label: "Daily decode" }) };
+  }
+
   /** Rodeo: fast 3-option questions from what you've learned (or unit 1 if you're new). */
   function rodeoQuestion(ix, s, r) {
     let pool = Object.keys(s.items).map((id) => ix.items.get(id)).filter((x) => x && x.kind !== "origin");
@@ -483,7 +491,7 @@ const Engine = (() => {
     GOALS, freshState, touchStreak, liveStreak, addXp, weekXp,
     INTERVALS, learn, grade, dueItems,
     indexCourse, pathNodes, nextNode, isUnlocked,
-    rng, shuffle, buildLesson, buildRoundup, buildPractice, rodeoQuestion, qReview,
+    rng, shuffle, buildLesson, buildRoundup, buildPractice, dailyDecode, rodeoQuestion, qReview,
     labelOf, meaningOf, BADGES, awardBadges,
   };
 })();
