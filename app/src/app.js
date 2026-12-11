@@ -572,7 +572,7 @@
 
   // ---------- learn tab ----------
   function rootOfDay() {
-    const all = [...IX.items.values()].filter((x) => x.kind !== "origin");
+    const all = [...IX.items.values()].filter((x) => x.kind === "root" || x.kind === "idea");
     const n = Math.abs(E.daysBetween("2026-01-01", today()));
     return all[(n * 7) % all.length]; // same item for the whole team on a given day
   }
@@ -612,12 +612,21 @@
       ${learnRail(learned, due, rod, "home", !!Object.keys(S.done).length)}
       <div class="trailwrap">${trail()}</div>`;
   }
+  function mathPilotCard() {
+    const done = !!S.done.u12l1;
+    return `<section class="card mathpilot">
+      <div style="min-width:0"><div class="eyebrow">Πανελλήνιες 2027 · pilot</div><h3>Μαθηματικά Προσανατολισμού</h3><p class="muted" style="font-weight:700">Σύνθεση, αντίστροφη και πεδία. Πρώτο μάθημα στα ελληνικά.</p></div>
+      <button class="btn small" data-start="u12l1">${done ? "Ξανά" : "Ξεκίνα"}</button>
+    </section>`;
+  }
+
   /** The secondary Learn-tab blocks (promo, practice/rodeo, root of the day): display:contents on mobile, one desktop rail. */
   function learnRail(learned, due, rod, appWhere, withFocus) {
     return `<div class="learn-rail">
       ${ethicalBanner()}
       ${appCard(appWhere)}
       ${withFocus ? focusPicker() : ""}
+      ${mathPilotCard()}
       <section class="quick">
         <button class="tile" data-act="practice" ${learned < 2 ? "disabled" : ""}><span style="color:var(--olive)">${I.redo}</span><b>Practice</b><span>${learned < 2 ? "Unlocks after lesson 1" : due ? `${due} due for review` : "Strengthen weak spots"}</span></button>
         <button class="tile" data-act="rodeo"><span style="color:var(--flame)">${I.shoe}</span><b>Rodeo</b><span>8 seconds a question · best ${S.rodeoBest}</span></button>
@@ -895,6 +904,7 @@
     if (q.type === "mcq") return drawMcq(q);
     if (q.type === "tf") return drawTf(q);
     if (q.type === "build") return drawBuild(q);
+    if (q.type === "type") return drawType(q);
     if (q.type === "match") return drawMatch(q);
   }
   function advance() { run.i += 1; drawStep(); }
@@ -903,7 +913,15 @@
     const it = IX.items.get(q.itemId);
     E.learn(S, it.id, today());
     let inner;
-    if (it.kind === "root") {
+    if (it.kind === "math") {
+      inner = `<div class="intro math-intro">
+        <div class="qlabel">Νέα έννοια · ${esc(it.section)}</div>
+        <div class="rootline"><span class="bigword">${esc(it.title)}</span></div>
+        <p class="meaning">${esc(it.concept)}</p>
+        <div class="texas">${lone}<span>${esc(it.example)}</span></div>
+        <p class="muted" style="font-weight:800;font-size:13px">${esc(it.say)}</p>
+      </div>`;
+    } else if (it.kind === "root") {
       inner = `<div class="intro">
         <div class="qlabel">New word part</div>
         <div class="rootline"><span class="bigword">${esc(it.root)}</span><span class="greek">${esc(it.gr)}</span></div>
@@ -977,7 +995,11 @@
   }
 
   function drawTf(q) {
-    const inner = `${header(q)}<p class="prompt">Is this word from Greek?</p><div class="bigword">${esc(q.word)}</div>
+    const math = !!q.math;
+    const inner = math
+      ? `${header(q)}<p class="prompt">${q.prompt}</p>
+      <div class="tfrow"><button class="opt" data-v="1"><span class="k">1</span>Σωστό</button><button class="opt" data-v="0"><span class="k">2</span>Λάθος</button></div>${kbdHint(2)}`
+      : `${header(q)}<p class="prompt">Is this word from Greek?</p><div class="bigword">${esc(q.word)}</div>
       <div class="tfrow"><button class="opt" data-v="1"><span class="k">1</span>Greek</button><button class="opt" data-v="0"><span class="k">2</span>Not Greek</button></div>${kbdHint(2)}`;
     shell(inner, "");
     document.querySelectorAll(".opt").forEach((b) => b.addEventListener("click", () => answerTf(q, b.dataset.v === "1", b)));
@@ -993,7 +1015,43 @@
       if (bv === q.answer) b.classList.add("right");
       else if (b === btn) b.classList.add("wrong");
     });
-    resolve(q, ok, v === null ? "Time's up!" : null, { chosen: v === null ? null : v ? "Greek" : "Not Greek" });
+    resolve(q, ok, v === null ? "Time's up!" : null, { chosen: v === null ? null : v ? (q.math ? "Σωστό" : "Greek") : (q.math ? "Λάθος" : "Not Greek") });
+  }
+
+  /** Exact typed-answer prototype. The MathLive/CAS spike showed richer input is viable, but this
+   * plain input is the fallback and lets the first math lesson prove the learning loop before we
+   * pay the bundle-size cost. */
+  function normTyped(v) {
+    return String(v || "").trim().toLowerCase()
+      .replace(/\*\*/g, "^").replace(/[\s·]/g, "").replace(/\*/g, "")
+      .replace(/\^\s*/g, "^")
+      .replace(/[−–—]/g, "-")
+      .replace(/[ε𝑒](?=\^)/g, "e")
+      .replace(/eˣ/g, "e^x")
+      .replace(/e\^\(x\)/g, "e^x")
+      .replace(/λν/g, "ln")
+      .replace(/ημ/g, "sin")
+      .replace(/συν/g, "cos")
+      .replace(/εφ/g, "tan")
+      .replace(/\(([^()]+)\)\^2/g, "($1)^2");
+  }
+  function drawType(q) {
+    const inner = `${header(q)}<p class="prompt">${q.prompt}</p>
+      <input class="typein" id="typein" autocomplete="off" inputmode="text" placeholder="${esc(q.placeholder || "Type the answer")}" aria-label="Answer">
+      <p class="muted" style="font-weight:700;font-size:13px">Απλή μορφή: π.χ. <b>13</b>, <b>e^x+2</b>, <b>ln(x)</b>.</p>`;
+    shell(inner, footerBtn("Έλεγχος", "", "check", true));
+    const input = $("#typein"), check = $("#check");
+    input.focus();
+    input.addEventListener("input", () => { check.disabled = !input.value.trim(); });
+    input.addEventListener("keydown", (e) => { if (e.key === "Enter" && input.value.trim()) check.click(); });
+    check.addEventListener("click", () => {
+      if (run.answered) return;
+      run.answered = true;
+      const got = normTyped(input.value);
+      const accepted = (q.accepted || [q.answer]).map(normTyped);
+      const ok = accepted.includes(got);
+      resolve(q, ok, null, { chosen: input.value });
+    });
   }
 
   function drawBuild(q) {
@@ -1058,7 +1116,7 @@
   /** The right answer as plain text, for analytics. */
   function answerText(q) {
     if (Array.isArray(q.answer)) return q.answer.join(" + ");
-    if (q.type === "tf") return q.answer ? "Greek" : "Not Greek";
+    if (q.type === "tf") return q.math ? (q.answer ? "Σωστό" : "Λάθος") : q.answer ? "Greek" : "Not Greek";
     return q.answer == null ? null : String(q.answer);
   }
   /** `detail` carries what the player picked (`chosen`) or, for matching, how many wrong pairs (`mistakes`). */
@@ -1096,7 +1154,7 @@
   function showFeedback(ok, title, q, neutral = false) {
     const f = $("#footer");
     f.className = `footer ${ok ? "right" : "wrong"}`;
-    const ans = !ok && q.type === "mcq" ? `<b>Answer:</b> ${esc(q.answer)}<br>` : !ok && q.type === "build" ? `<b>Answer:</b> ${esc(q.answer.join(" + "))}<br>` : !ok && q.type === "tf" ? `<b>${q.answer ? "Greek" : "Not Greek"}.</b> ` : "";
+    const ans = !ok && q.type === "mcq" ? `<b>Answer:</b> ${esc(q.answer)}<br>` : !ok && q.type === "build" ? `<b>Answer:</b> ${esc(q.answer.join(" + "))}<br>` : !ok && q.type === "type" ? `<b>Answer:</b> ${esc(q.answer)}<br>` : !ok && q.type === "tf" ? `<b>${q.math ? (q.answer ? "Σωστό" : "Λάθος") : q.answer ? "Greek" : "Not Greek"}.</b> ` : "";
     const lastRodeo = run.mode === "rodeo" && !ok;
     f.innerHTML = `<div class="footer-inner" role="status">
       <div class="fb-title">${ok || neutral ? I.check.replace("<svg", '<svg width="26" height="26"') : I.x.replace("<svg", '<svg width="26" height="26"')} ${esc(title)}</div>

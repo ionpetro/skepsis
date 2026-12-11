@@ -600,3 +600,9 @@ a.goalopt:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--app); }
   .view-learn > .trailwrap { grid-area: trail; }
   .view-learn > .sitenote { grid-area: note; }
 }
+
+.mathpilot{display:flex;align-items:center;justify-content:space-between;gap:14px;border-color:var(--brand);box-shadow:0 4px 0 var(--brand)}
+.mathpilot .eyebrow{color:var(--brand)}
+.math-intro .bigword{font-size:32px;line-height:1.15}
+.typein{width:100%;box-sizing:border-box;border:2px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;font-size:24px;font-weight:800;padding:14px 16px;outline:none;box-shadow:0 3px 0 var(--line)}
+.typein:focus{border-color:var(--brand);box-shadow:0 3px 0 var(--brand)}

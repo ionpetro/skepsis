@@ -25,6 +25,15 @@ test("every item has the fields its kind needs", () => {
     } else if (it.kind === "origin") {
       assert.equal(typeof it.greek, "boolean");
       assert.ok(it.w && it.from);
+    } else if (it.kind === "math") {
+      for (const k of ["title", "section", "concept", "example", "src"]) assert.ok(it[k], `${it.id}: ${k}`);
+      assert.ok(Array.isArray(it.quiz) && it.quiz.length >= 2, `${it.id}: math quiz`);
+      for (const q of it.quiz) {
+        assert.ok(q.q && q.why, `${it.id}: quiz prompt/why`);
+        if (q.t === "mcq") assert.ok(q.options.includes(q.a), `${it.id}: mcq answer`);
+        if (q.t === "tf") assert.equal(typeof q.a, "boolean", `${it.id}: tf boolean`);
+        if (q.t === "type") assert.ok(Array.isArray(q.a) && q.a.length, `${it.id}: typed accepted answers`);
+      }
     } else assert.fail(`${it.id}: unknown kind ${it.kind}`);
   }
 });
@@ -53,6 +62,10 @@ function checkQ(q, where) {
     assert.equal(new Set(q.pairs.map((p) => p[0])).size, q.pairs.length, `${where}: duplicate left`);
     assert.equal(new Set(q.pairs.map((p) => p[1])).size, q.pairs.length, `${where}: duplicate right`);
   } else if (q.type === "tf") assert.equal(typeof q.answer, "boolean");
+  else if (q.type === "type") {
+    assert.ok(q.answer, `${where}: typed answer`);
+    assert.ok((q.accepted || []).includes(q.answer), `${where}: canonical answer not accepted`);
+  }
 }
 
 test("every lesson and roundup builds valid questions across many seeds", () => {
@@ -324,6 +337,33 @@ test("badges trigger under exact threshold conditions", () => {
   awarded = E.awardBadges(s, today).map((b) => b.id);
   assert.ok(awarded.includes("streak3"));
   assert.ok(awarded.includes("streak7"));
+});
+
+
+test("math pilot lesson teaches composition and inverse functions with explicit Greek questions", () => {
+  const s = E.freshState();
+  for (let seed = 1; seed <= 20; seed++) {
+    const steps = E.buildLesson(IX, s, "u12l1", seed);
+    assert.ok(steps.length >= 9, `math lesson has ${steps.length} steps`);
+    assert.equal(steps.filter((q) => q.type === "intro").length, 3, "three concept intros");
+    assert.ok(steps.some((q) => q.type === "type"), "has typed production");
+    assert.ok(steps.some((q) => q.type === "tf"), "has true/false theory checks");
+    steps.forEach((q, i) => checkQ(q, `math#${i} seed ${seed}`));
+    const review = E.qReview(IX, IX.items.get("m-inverse"), E.rng(seed));
+    checkQ(review, `math review seed ${seed}`);
+    const short = E.buildLesson(IX, E.freshState(), "u12l1", seed, { short: true });
+    assert.equal(short.filter((q) => q.type === "intro").length, 3, "math pilot is not truncated by first-time vocabulary mode");
+  }
+});
+
+test("math items stay out of the 8-second vocabulary rodeo", () => {
+  const s = E.freshState();
+  for (const id of ["m-composition", "m-inverse", "m-inverse-domain"]) E.learn(s, id, "2026-12-01");
+  const r = E.rng(12);
+  for (let i = 0; i < 100; i++) {
+    const q = E.rodeoQuestion(IX, s, r);
+    assert.notEqual(q.type, "type", "typed math production should not be a rodeo question");
+  }
 });
 
 test("content integrity: ideas have prompts, answers and distinct origin words", () => {
