@@ -338,6 +338,8 @@ const Engine = (() => {
     if (q.t === "mcq") return { ...base, type: "mcq", prompt: q.q, options: shuffle(q.options, r), answer: q.a };
     if (q.t === "tf") return { ...base, type: "tf", prompt: q.q, answer: !!q.a, math: true };
     if (q.t === "type") return { ...base, type: "type", prompt: q.q, answer: q.a[0], accepted: q.a, cas: q.cas !== false, placeholder: q.placeholder || "Γράψε την απάντηση…" };
+    if (q.t === "order") return { ...base, type: "order", prompt: q.q, tiles: shuffle(q.steps, r), answer: q.steps };
+    if (q.t === "spot") return { ...base, type: "spot", prompt: q.q, lines: q.lines, answer: q.bad };
     return null;
   }
 

@@ -4,13 +4,22 @@ import "mathlive";
 import nerdamer from "nerdamer";
 
 function normalizeAsciiMath(value) {
+  const superscripts = { "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9", "⁻": "-" };
   return String(value || "")
     .trim()
     .toLowerCase()
     .replace(/\b(sin|cos|tan)\s*\^2\s*\(([^()]+)\)/g, "$1($2)^2")
     .replace(/\s+/g, "")
     .replace(/\*\*/g, "^")
-    .replace(/[−–—]/g, "-");
+    .replace(/[−–—]/g, "-")
+    .replace(/[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (m) => "^" + [...m].map((c) => superscripts[c]).join(""))
+    .replace(/[π𝜋]/g, "pi")
+    .replace(/∞/g, "oo")
+    .replace(/≥/g, ">=")
+    .replace(/≤/g, "<=")
+    .replace(/≠/g, "!=")
+    .replace(/∪/g, "u")
+    .replace(/×/g, "*");
 }
 
 function expressionsEqual(given, expected) {

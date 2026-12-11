@@ -33,6 +33,8 @@ test("every item has the fields its kind needs", () => {
         if (q.t === "mcq") assert.ok(q.options.includes(q.a), `${it.id}: mcq answer`);
         if (q.t === "tf") assert.equal(typeof q.a, "boolean", `${it.id}: tf boolean`);
         if (q.t === "type") assert.ok(Array.isArray(q.a) && q.a.length, `${it.id}: typed accepted answers`);
+        if (q.t === "order") assert.ok(Array.isArray(q.steps) && q.steps.length >= 3, `${it.id}: ordered steps`);
+        if (q.t === "spot") assert.ok(Array.isArray(q.lines) && q.lines[q.bad], `${it.id}: spot lines and bad index`);
       }
     } else assert.fail(`${it.id}: unknown kind ${it.kind}`);
   }
@@ -62,7 +64,14 @@ function checkQ(q, where) {
     assert.equal(new Set(q.pairs.map((p) => p[0])).size, q.pairs.length, `${where}: duplicate left`);
     assert.equal(new Set(q.pairs.map((p) => p[1])).size, q.pairs.length, `${where}: duplicate right`);
   } else if (q.type === "tf") assert.equal(typeof q.answer, "boolean");
-  else if (q.type === "type") {
+  else if (q.type === "order") {
+    assert.ok(Array.isArray(q.answer) && q.answer.length >= 3, `${where}: ordered answer`);
+    assert.equal(new Set(q.tiles).size, q.tiles.length, `${where}: duplicate order tiles`);
+    for (const step of q.answer) assert.ok(q.tiles.includes(step), `${where}: missing order tile`);
+  } else if (q.type === "spot") {
+    assert.ok(Array.isArray(q.lines) && q.lines.length >= 3, `${where}: spot lines`);
+    assert.ok(Number.isInteger(q.answer) && q.lines[q.answer], `${where}: bad line index`);
+  } else if (q.type === "type") {
     assert.ok(q.answer, `${where}: typed answer`);
     assert.ok((q.accepted || []).includes(q.answer), `${where}: canonical answer not accepted`);
   }
@@ -360,12 +369,12 @@ test("math course exposes full coverage metadata, prerequisites and independent 
   const units = COURSE.units.filter((u) => u.track === "math");
   assert.equal(units.length, 7, "seven maths units");
   const lessons = units.flatMap((u) => u.lessons);
-  assert.equal(lessons.length, 40, "forty full-coverage maths lessons");
+  assert.equal(lessons.length, 43, "forty-three full-coverage maths lessons");
   const plan = units[0].mathPlan;
   assert.ok(plan, "mathPlan missing");
   assert.equal(plan.coreLessons, lessons.length, "displayed total must match real lessons");
   assert.equal(plan.roadmap.reduce((n, row) => n + row.lessons, 0), lessons.length, "roadmap rows must match real lessons");
-  assert.deepEqual(plan.coreHours, [5, 8], "40 lessons at 8-12 minutes are about 5-8 hours");
+  assert.deepEqual(plan.coreHours, [6, 9], "43 lessons at 8-12 minutes are about 6-9 hours");
   for (const lesson of lessons) {
     assert.equal(typeof lesson.minutes, "number", `${lesson.id}: minutes`);
     assert.ok(lesson.minutes >= 8 && lesson.minutes <= 12, `${lesson.id}: 8-12 minute lesson`);
