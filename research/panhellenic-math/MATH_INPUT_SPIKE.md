@@ -79,3 +79,14 @@ This excludes fonts/CSS and the existing 254 KB uncompressed Skepsis HTML. It is
 - `index.html`: spike implementation
 - `cas-entry.js`, `cas-bundle.js`: working browser CAS path
 - `package.json`: exact package versions used
+
+## Integration outcome, 2026-12-11
+
+The spike is now integrated behind the `type` exercise type:
+
+- `math-input.js` is produced at build time with esbuild and loaded only when a symbolic typed answer appears.
+- Minified lazy asset: 1,407 KB uncompressed, about 398 KiB gzip. The main app shell grows only by the small loader/fallback code.
+- MathLive KaTeX fonts are copied into `dist/fonts/` and `app/vercel/fonts/`; without them MathLive still renders but reports missing-font errors.
+- Numeric answers can opt out with `cas: false`, so the first simple composition question does not pay the lazy-load cost.
+- Exact plain-text input remains as the failure fallback if the lazy asset cannot load.
+- Browser verification passed: equivalent forms (`2x+2` vs `2(x+1)`) compare true, a wrong expression compares false, a correct MathLive answer completes the pilot lesson, and a wrong MathLive answer produces wrong feedback rather than a pass.

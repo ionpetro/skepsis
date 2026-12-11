@@ -328,7 +328,7 @@ const Engine = (() => {
     const base = { itemId: it.id, label, explain: `${q.why || ""} ${it.src ? `Πηγή: ${it.src}` : ""}`.trim() };
     if (q.t === "mcq") return { ...base, type: "mcq", prompt: q.q, options: shuffle(q.options, r), answer: q.a };
     if (q.t === "tf") return { ...base, type: "tf", prompt: q.q, answer: !!q.a, math: true };
-    if (q.t === "type") return { ...base, type: "type", prompt: q.q, answer: q.a[0], accepted: q.a, placeholder: q.placeholder || "Γράψε την απάντηση…" };
+    if (q.t === "type") return { ...base, type: "type", prompt: q.q, answer: q.a[0], accepted: q.a, cas: q.cas !== false, placeholder: q.placeholder || "Γράψε την απάντηση…" };
     return null;
   }
 

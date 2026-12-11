@@ -1,5 +1,6 @@
 // Inline src/* into one page: dist/index.html (the Artifact publishes a single file).
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, copyFileSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, copyFileSync, cpSync, statSync } from "node:fs";
+import { build as bundleJs } from "esbuild";
 // Load app/.env (optional) before site.mjs reads POSTHOG_KEY. Format: KEY=value per line.
 try {
   for (const line of readFileSync(new URL("./.env", import.meta.url), "utf8").split(/\r?\n/)) {
@@ -22,9 +23,24 @@ mkdirSync(new URL("./dist/", import.meta.url), { recursive: true });
 writeFileSync(new URL("./dist/index.html", import.meta.url), out);
 console.log(`dist/index.html ${(out.length / 1024).toFixed(0)} KB`);
 
+const mathInputOut = new URL("./dist/math-input.js", import.meta.url);
+await bundleJs({
+  entryPoints: [new URL("./src/math-input-entry.js", import.meta.url).pathname],
+  bundle: true,
+  minify: true,
+  format: "iife",
+  target: "es2020",
+  outfile: mathInputOut.pathname,
+  logLevel: "silent",
+});
+console.log(`dist/math-input.js ${(statSync(mathInputOut).size / 1024).toFixed(0)} KB`);
+cpSync(new URL("../node_modules/mathlive/fonts/", import.meta.url), new URL("./dist/fonts/", import.meta.url), { recursive: true });
+
 // Public website for Vercel: the app plus static SEO pages (see site.mjs) and the images in public/.
 const siteDir = new URL("./vercel/", import.meta.url);
 const n = buildSite(out, siteDir);
+copyFileSync(mathInputOut, new URL("math-input.js", siteDir));
+cpSync(new URL("./dist/fonts/", import.meta.url), new URL("fonts/", siteDir), { recursive: true });
 for (const f of readdirSync(new URL("./public/", import.meta.url))) {
   if (!f.startsWith(".")) copyFileSync(new URL(`./public/${f}`, import.meta.url), new URL(f, siteDir));
 }

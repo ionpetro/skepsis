@@ -606,3 +606,5 @@ a.goalopt:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--app); }
 .math-intro .bigword{font-size:32px;line-height:1.15}
 .typein{width:100%;box-sizing:border-box;border:2px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;font-size:24px;font-weight:800;padding:14px 16px;outline:none;box-shadow:0 3px 0 var(--line)}
 .typein:focus{border-color:var(--brand);box-shadow:0 3px 0 var(--brand)}
+math-field.mathfield{display:block;width:100%;box-sizing:border-box;border:2px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font-size:24px;padding:12px 14px;min-height:58px;box-shadow:0 3px 0 var(--line);--caret-color:var(--brand);--selection-background-color:var(--brand-soft)}
+math-field.mathfield:focus-within{border-color:var(--brand);box-shadow:0 3px 0 var(--brand);outline:none}

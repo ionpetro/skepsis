@@ -1018,9 +1018,7 @@
     resolve(q, ok, v === null ? "Time's up!" : null, { chosen: v === null ? null : v ? (q.math ? "Σωστό" : "Greek") : (q.math ? "Λάθος" : "Not Greek") });
   }
 
-  /** Exact typed-answer prototype. The MathLive/CAS spike showed richer input is viable, but this
-   * plain input is the fallback and lets the first math lesson prove the learning loop before we
-   * pay the bundle-size cost. */
+  /** Exact-text fallback remains available if the lazy MathLive/CAS asset cannot load. */
   function normTyped(v) {
     return String(v || "").trim().toLowerCase()
       .replace(/\*\*/g, "^").replace(/[\s·]/g, "").replace(/\*/g, "")
@@ -1035,22 +1033,67 @@
       .replace(/εφ/g, "tan")
       .replace(/\(([^()]+)\)\^2/g, "($1)^2");
   }
+  let mathInputPromise = null;
+  function ensureMathInput() {
+    if (window.SkepsisMath) return Promise.resolve();
+    if (!mathInputPromise) {
+      mathInputPromise = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "math-input.js";
+        script.async = true;
+        script.onload = () => resolve();
+        script.onerror = () => reject(new Error("math-input.js failed to load"));
+        document.head.append(script);
+      }).catch((err) => { mathInputPromise = null; throw err; });
+    }
+    return mathInputPromise;
+  }
   function drawType(q) {
+    const useMathInput = q.cas !== false;
     const inner = `${header(q)}<p class="prompt">${q.prompt}</p>
-      <input class="typein" id="typein" autocomplete="off" inputmode="text" placeholder="${esc(q.placeholder || "Type the answer")}" aria-label="Answer">
-      <p class="muted" style="font-weight:700;font-size:13px">Απλή μορφή: π.χ. <b>13</b>, <b>e^x+2</b>, <b>ln(x)</b>.</p>`;
+      <div id="math-input-host"><input class="typein" id="typein" autocomplete="off" inputmode="text" placeholder="${esc(q.placeholder || "Type the answer")}" aria-label="Answer"></div>
+      <p class="muted" style="font-weight:700;font-size:13px">${useMathInput ? "Το math keyboard φορτώνει μόνο σε αυτή την άσκηση." : "Απλή μορφή αριθμητικής απάντησης."}</p>`;
     shell(inner, footerBtn("Έλεγχος", "", "check", true));
-    const input = $("#typein"), check = $("#check");
+    const host = $("#math-input-host"), input = $("#typein"), check = $("#check");
+    let mathField = null;
+    const typedValue = () => mathField ? mathField.getValue("ascii-math") : input.value;
+    const updateCheck = () => { check.disabled = !typedValue().trim(); };
     input.focus();
-    input.addEventListener("input", () => { check.disabled = !input.value.trim(); });
-    input.addEventListener("keydown", (e) => { if (e.key === "Enter" && input.value.trim()) check.click(); });
+    input.addEventListener("input", updateCheck);
+    input.addEventListener("keydown", (e) => { if (e.key === "Enter" && typedValue().trim()) check.click(); });
+    if (useMathInput) {
+      ensureMathInput().then(() => {
+        if (run.answered || !host.isConnected || !window.SkepsisMath) return;
+        mathField = document.createElement("math-field");
+        mathField.setAttribute("virtual-keyboard-mode", "onfocus");
+        mathField.setAttribute("keypress-vibration", "off");
+        mathField.className = "mathfield";
+        mathField.setAttribute("aria-label", "Μαθηματική απάντηση");
+        mathField.value = input.value;
+        host.innerHTML = "";
+        host.append(mathField);
+        mathField.addEventListener("input", updateCheck);
+        mathField.addEventListener("keydown", (e) => { if (e.key === "Enter" && typedValue().trim()) check.click(); });
+        mathField.focus();
+        updateCheck();
+      }).catch(() => {
+        // Keep the plain input: a failed enhancement must never consume an exam practice attempt.
+      });
+    }
     check.addEventListener("click", () => {
       if (run.answered) return;
       run.answered = true;
-      const got = normTyped(input.value);
-      const accepted = (q.accepted || [q.answer]).map(normTyped);
-      const ok = accepted.includes(got);
-      resolve(q, ok, null, { chosen: input.value });
+      const raw = mathField ? mathField.value : input.value;
+      const ascii = typedValue();
+      let ok;
+      if (mathField && window.SkepsisMath) {
+        ok = (q.accepted || [q.answer]).some((ans) => window.SkepsisMath.expressionsEqual(ascii, ans));
+      } else {
+        const got = normTyped(input.value);
+        const accepted = (q.accepted || [q.answer]).map(normTyped);
+        ok = accepted.includes(got);
+      }
+      resolve(q, ok, null, { chosen: raw });
     });
   }
 
