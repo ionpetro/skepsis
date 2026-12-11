@@ -1266,5 +1266,9 @@ const COURSE = {
   ],
 };
 
-// Exported for Node checks; in the browser this is a plain global.
-if (typeof module !== "undefined") module.exports = { COURSE };
+// Exported for Node checks; in the browser the maths units are appended by the build.
+if (typeof module !== "undefined") {
+  const { MATH_UNITS } = require("./math-content.js");
+  COURSE.units.push(...MATH_UNITS);
+  module.exports = { COURSE };
+}

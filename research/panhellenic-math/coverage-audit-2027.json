@@ -1,0 +1,2238 @@
+{
+  "status": "machine-generated coverage map; mathematical correctness still requires independent human review",
+  "generated": "2026-12-11",
+  "syllabus": "research/panhellenic-math/syllabus-2027.json",
+  "taxonomy": "research/panhellenic-math/pastpaper-taxonomy-2022-2026.json",
+  "units": [
+    {
+      "unit": "m0",
+      "title": "Βάσεις και διαγνωστικό",
+      "lessons": [
+        {
+          "lesson": "m0l1",
+          "title": "Άλγεβρα: παραγοντοποίηση και πρόσημο",
+          "minutes": 10,
+          "prereq": [
+            "δευτεροβάθμιες εξισώσεις",
+            "πράξεις με ρητά"
+          ],
+          "outcomes": [
+            "παραγοντοποιώ τριώνυμα",
+            "λύνω ανισώσεις με πίνακα προσήμου"
+          ],
+          "sections": [
+            "προαπαιτούμενα"
+          ],
+          "items": [
+            {
+              "id": "m0-factor",
+              "title": "Παραγοντοποίηση τριωνύμου",
+              "section": "προαπαιτούμενα",
+              "exam": [
+                "Β"
+              ],
+              "checks": 3,
+              "types": [
+                "type",
+                "mcq",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            },
+            {
+              "id": "m0-sign",
+              "title": "Πρόσημο τριωνύμου",
+              "section": "προαπαιτούμενα",
+              "exam": [
+                "Β"
+              ],
+              "checks": 2,
+              "types": [
+                "mcq",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            }
+          ]
+        },
+        {
+          "lesson": "m0l2",
+          "title": "Απόλυτα, ρίζες και πεδία",
+          "minutes": 10,
+          "prereq": [
+            "απλές ανισώσεις",
+            "τετραγωνική ρίζα"
+          ],
+          "outcomes": [
+            "λύνω απόλυτα",
+            "βρίσκω περιορισμούς με ρίζες και παρονομαστές"
+          ],
+          "sections": [
+            "προαπαιτούμενα"
+          ],
+          "items": [
+            {
+              "id": "m0-abs",
+              "title": "Απόλυτη τιμή",
+              "section": "προαπαιτούμενα",
+              "exam": [
+                "Β"
+              ],
+              "checks": 3,
+              "types": [
+                "mcq",
+                "tf",
+                "type"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            },
+            {
+              "id": "m0-root-domain",
+              "title": "Περιορισμός τετραγωνικής ρίζας",
+              "section": "προαπαιτούμενα",
+              "exam": [
+                "Β"
+              ],
+              "checks": 2,
+              "types": [
+                "type",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            }
+          ]
+        },
+        {
+          "lesson": "m0l3",
+          "title": "Συνάρτηση, πεδίο και σύνολο τιμών",
+          "minutes": 10,
+          "prereq": [
+            "συντεταγμένες",
+            "βασικές γραφικές παραστάσεις"
+          ],
+          "outcomes": [
+            "βρίσκω πεδίο ορισμού",
+            "διαβάζω σύνολο τιμών"
+          ],
+          "sections": [
+            "1.2"
+          ],
+          "items": [
+            {
+              "id": "m0-domain",
+              "title": "Πεδίο ορισμού",
+              "section": "1.2",
+              "exam": [
+                "Α",
+                "Β"
+              ],
+              "checks": 3,
+              "types": [
+                "type",
+                "mcq",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            },
+            {
+              "id": "m0-range",
+              "title": "Σύνολο τιμών",
+              "section": "1.2",
+              "exam": [
+                "Α",
+                "Β"
+              ],
+              "checks": 2,
+              "types": [
+                "mcq",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            }
+          ]
+        },
+        {
+          "lesson": "m0l4",
+          "title": "e^x, ln και βασική τριγωνομετρία",
+          "minutes": 10,
+          "prereq": [
+            "δυνάμεις",
+            "μοιρές και ακτίνια"
+          ],
+          "outcomes": [
+            "λύνω απλές εκθετικές και λογαριθμικές εξισώσεις",
+            "χρησιμοποιώ βασικές τριγωνομετρικές τιμές"
+          ],
+          "sections": [
+            "προαπαιτούμενα"
+          ],
+          "items": [
+            {
+              "id": "m0-expln",
+              "title": "Εκθετική και φυσικός λογάριθμος",
+              "section": "προαπαιτούμενα",
+              "exam": [
+                "Β",
+                "Γ"
+              ],
+              "checks": 3,
+              "types": [
+                "type",
+                "mcq",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            },
+            {
+              "id": "m0-trig",
+              "title": "Τριγωνομετρικές βάσεις",
+              "section": "προαπαιτούμενα",
+              "exam": [
+                "Β",
+                "Γ"
+              ],
+              "checks": 2,
+              "types": [
+                "type",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "m1",
+      "title": "Συναρτήσεις και αντίστροφη",
+      "lessons": [
+        {
+          "lesson": "m1l1",
+          "title": "Σύνθεση και αντίστροφη",
+          "minutes": 10,
+          "prereq": [
+            "έννοια συνάρτησης και πεδίο ορισμού",
+            "επίλυση βασικών εξισώσεων",
+            "σχέση e^x και ln"
+          ],
+          "outcomes": [
+            "ελέγχω το πεδίο μιας σύνθεσης",
+            "βρίσκω αντίστροφη συνάρτηση",
+            "συνδέω πεδίο και σύνολο τιμών"
+          ],
+          "sections": [
+            "1.2",
+            "1.3"
+          ],
+          "items": [
+            {
+              "id": "m-composition",
+              "title": "Σύνθεση συναρτήσεων",
+              "section": "1.2",
+              "exam": [
+                "Β"
+              ],
+              "checks": 3,
+              "types": [
+                "mcq",
+                "tf",
+                "type"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            },
+            {
+              "id": "m-inverse",
+              "title": "Αντίστροφη συνάρτηση",
+              "section": "1.3",
+              "exam": [
+                "Β"
+              ],
+              "checks": 3,
+              "types": [
+                "mcq",
+                "type",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            },
+            {
+              "id": "m-inverse-domain",
+              "title": "Πεδίο και σύνολο τιμών",
+              "section": "1.3",
+              "exam": [
+                "Β",
+                "Γ"
+              ],
+              "checks": 2,
+              "types": [
+                "mcq",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            }
+          ]
+        },
+        {
+          "lesson": "m1l2",
+          "title": "Πράξεις συναρτήσεων και πεδία",
+          "minutes": 10,
+          "prereq": [
+            "πεδίο ορισμού",
+            "λύση ανισώσεων"
+          ],
+          "outcomes": [
+            "βρίσκω πεδίο αθροίσματος, γινομένου και πηλίκου",
+            "υπολογίζω κατακερματισμένες συναρτήσεις"
+          ],
+          "sections": [
+            "1.2"
+          ],
+          "items": [
+            {
+              "id": "m1-operations",
+              "title": "Πεδίο πράξεων συναρτήσεων",
+              "section": "1.2",
+              "exam": [
+                "Β"
+              ],
+              "checks": 3,
+              "types": [
+                "mcq",
+                "type",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            },
+            {
+              "id": "m1-piecewise",
+              "title": "Κατακερματισμένη συνάρτηση",
+              "section": "1.2",
+              "exam": [
+                "Β"
+              ],
+              "checks": 2,
+              "types": [
+                "type",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            }
+          ]
+        },
+        {
+          "lesson": "m1l3",
+          "title": "Υπολογισμός αντίστροφης",
+          "minutes": 10,
+          "prereq": [
+            "αντίστροφη συνάρτηση",
+            "επίλυση εξίσωσης ως προς x"
+          ],
+          "outcomes": [
+            "λύνω y=f(x) ως προς x",
+            "συνδέω γραφικές f και f⁻¹"
+          ],
+          "sections": [
+            "1.3"
+          ],
+          "items": [
+            {
+              "id": "m1-inverse-steps",
+              "title": "Αλγεβρική εύρεση f⁻¹",
+              "section": "1.3",
+              "exam": [
+                "Β"
+              ],
+              "checks": 3,
+              "types": [
+                "type",
+                "mcq",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            },
+            {
+              "id": "m1-inverse-graph",
+              "title": "Γραφική και πεδία της f⁻¹",
+              "section": "1.3",
+              "exam": [
+                "Β"
+              ],
+              "checks": 2,
+              "types": [
+                "mcq",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            }
+          ]
+        },
+        {
+          "lesson": "m1l4",
+          "title": "Μονοτονία και 1-1",
+          "minutes": 10,
+          "prereq": [
+            "γραφική ανάγνωση",
+            "ανισότητες"
+          ],
+          "outcomes": [
+            "αναγνωρίζω γνησίως μονότονες συναρτήσεις",
+            "ελέγχω αν μια συνάρτηση είναι 1-1"
+          ],
+          "sections": [
+            "1.3"
+          ],
+          "items": [
+            {
+              "id": "m1-monotone",
+              "title": "Γνήσια μονοτονία",
+              "section": "1.3",
+              "exam": [
+                "Α",
+                "Β"
+              ],
+              "checks": 3,
+              "types": [
+                "mcq",
+                "tf",
+                "type"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            },
+            {
+              "id": "m1-onetoone",
+              "title": "Ένα προς ένα",
+              "section": "1.3",
+              "exam": [
+                "Α",
+                "Β"
+              ],
+              "checks": 2,
+              "types": [
+                "mcq",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            }
+          ]
+        },
+        {
+          "lesson": "m1l5",
+          "title": "Μετασχηματισμοί και σύνθεση",
+          "minutes": 10,
+          "prereq": [
+            "γραφικές βασικών συναρτήσεων",
+            "σύνθεση"
+          ],
+          "outcomes": [
+            "μετατοπίζω γραφικές",
+            "εφαρμόζω ιδιότητες f και f⁻¹"
+          ],
+          "sections": [
+            "1.2",
+            "1.3"
+          ],
+          "items": [
+            {
+              "id": "m1-transform",
+              "title": "Μετατοπίσεις γραφικής",
+              "section": "1.2",
+              "exam": [
+                "Β"
+              ],
+              "checks": 3,
+              "types": [
+                "mcq",
+                "tf",
+                "type"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            },
+            {
+              "id": "m1-inverse-compose",
+              "title": "Σύνθεση με την αντίστροφη",
+              "section": "1.3",
+              "exam": [
+                "Β"
+              ],
+              "checks": 2,
+              "types": [
+                "type",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "m2",
+      "title": "Όρια και συνέχεια",
+      "lessons": [
+        {
+          "lesson": "m2l1",
+          "title": "Η έννοια του ορίου",
+          "minutes": 10,
+          "prereq": [
+            "γραφικές συναρτήσεων",
+            "τιμές κοντά σε σημείο"
+          ],
+          "outcomes": [
+            "διαβάζω ορίζοντα και πλευρικά όρια",
+            "καταλαβαίνω πότε υπάρχει όριο"
+          ],
+          "sections": [
+            "1.4"
+          ],
+          "items": [
+            {
+              "id": "m2-limit-idea",
+              "title": "Τι σημαίνει όριο",
+              "section": "1.4",
+              "exam": [
+                "Α",
+                "Β"
+              ],
+              "checks": 3,
+              "types": [
+                "type",
+                "tf",
+                "mcq"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            },
+            {
+              "id": "m2-sided",
+              "title": "Πλευρικά όρια",
+              "section": "1.4",
+              "exam": [
+                "Α",
+                "Β"
+              ],
+              "checks": 2,
+              "types": [
+                "mcq",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            }
+          ]
+        },
+        {
+          "lesson": "m2l2",
+          "title": "Νόμιμοι υπολογισμοί ορίων",
+          "minutes": 10,
+          "prereq": [
+            "παραγοντοποίηση",
+            "κλάσματα"
+          ],
+          "outcomes": [
+            "εφαρμόζω ιδιότητες ορίων",
+            "λύνω μορφές 0/0 με απλοποίηση"
+          ],
+          "sections": [
+            "1.5"
+          ],
+          "items": [
+            {
+              "id": "m2-limit-laws",
+              "title": "Ιδιότητες ορίων",
+              "section": "1.5",
+              "exam": [
+                "Β",
+                "Γ"
+              ],
+              "checks": 3,
+              "types": [
+                "type",
+                "tf",
+                "mcq"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            },
+            {
+              "id": "m2-factor-limit",
+              "title": "Μορφή 0/0 με παραγοντοποίηση",
+              "section": "1.5",
+              "exam": [
+                "Β",
+                "Γ"
+              ],
+              "checks": 2,
+              "types": [
+                "type",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            }
+          ]
+        },
+        {
+          "lesson": "m2l3",
+          "title": "Ρητοποίηση, απόλυτα και κλάσματα",
+          "minutes": 10,
+          "prereq": [
+            "τετραγωνικές ρίζες",
+            "απόλυτη τιμή",
+            "πλευρικά όρια"
+          ],
+          "outcomes": [
+            "λύνω όρια με συζυγή",
+            "χειρίζομαι απόλυτα κοντά στο μηδέν"
+          ],
+          "sections": [
+            "1.5"
+          ],
+          "items": [
+            {
+              "id": "m2-conjugate",
+              "title": "Συζυγής παράσταση",
+              "section": "1.5",
+              "exam": [
+                "Γ"
+              ],
+              "checks": 3,
+              "types": [
+                "type",
+                "mcq",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            },
+            {
+              "id": "m2-abs-limit",
+              "title": "Όριο με απόλυτο",
+              "section": "1.5",
+              "exam": [
+                "Β",
+                "Γ"
+              ],
+              "checks": 2,
+              "types": [
+                "mcq",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            }
+          ]
+        },
+        {
+          "lesson": "m2l4",
+          "title": "Τριγωνομετρικά όρια και παρεμβολή",
+          "minutes": 10,
+          "prereq": [
+            "τριγωνομετρικές ταυτότητες",
+            "ακτίνια"
+          ],
+          "outcomes": [
+            "χρησιμοποιώ το sinx/x",
+            "εφαρμόζω θεώρημα παρεμβολής"
+          ],
+          "sections": [
+            "1.5"
+          ],
+          "items": [
+            {
+              "id": "m2-sinx",
+              "title": "Το βασικό όριο sinx/x",
+              "section": "1.5",
+              "exam": [
+                "Β",
+                "Γ"
+              ],
+              "checks": 3,
+              "types": [
+                "type",
+                "mcq",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            },
+            {
+              "id": "m2-squeeze",
+              "title": "Θεώρημα παρεμβολής",
+              "section": "1.5",
+              "exam": [
+                "Γ",
+                "Δ"
+              ],
+              "checks": 2,
+              "types": [
+                "mcq",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            }
+          ]
+        },
+        {
+          "lesson": "m2l5",
+          "title": "Άπειρα όρια και κατακόρυφες ασύμπτωτες",
+          "minutes": 10,
+          "prereq": [
+            "κλάσματα",
+            "πρόσημο παρονομαστή"
+          ],
+          "outcomes": [
+            "βρίσκω άπειρα πλευρικά όρια",
+            "εντοπίζω κατακόρυφες ασύμπτωτες"
+          ],
+          "sections": [
+            "1.6"
+          ],
+          "items": [
+            {
+              "id": "m2-infinite",
+              "title": "Μη πεπερασμένο όριο",
+              "section": "1.6",
+              "exam": [
+                "Α",
+                "Β"
+              ],
+              "checks": 3,
+              "types": [
+                "mcq",
+                "tf",
+                "type"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            },
+            {
+              "id": "m2-vertical",
+              "title": "Κατακόρυφη ασύμπτωτη",
+              "section": "1.6",
+              "exam": [
+                "Α",
+                "Β"
+              ],
+              "checks": 2,
+              "types": [
+                "mcq",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            }
+          ]
+        },
+        {
+          "lesson": "m2l6",
+          "title": "Όρια στο άπειρο και οριζόντιες ασύμπτωτες",
+          "minutes": 10,
+          "prereq": [
+            "πολυώνυμα",
+            "εκθετική και λογάριθμος"
+          ],
+          "outcomes": [
+            "συγκρίνω ρυθμούς αύξησης",
+            "βρίσκω οριζόντιες ασύμπτωτες"
+          ],
+          "sections": [
+            "1.7"
+          ],
+          "items": [
+            {
+              "id": "m2-infinity",
+              "title": "Όριο στο ±∞",
+              "section": "1.7",
+              "exam": [
+                "Β",
+                "Γ"
+              ],
+              "checks": 3,
+              "types": [
+                "type",
+                "tf",
+                "mcq"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            },
+            {
+              "id": "m2-horizontal",
+              "title": "Οριζόντια ασύμπτωτη",
+              "section": "1.7",
+              "exam": [
+                "Α",
+                "Β"
+              ],
+              "checks": 2,
+              "types": [
+                "mcq",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            }
+          ]
+        },
+        {
+          "lesson": "m2l7",
+          "title": "Συνέχεια, Bolzano και ενδιάμεσες τιμές",
+          "minutes": 10,
+          "prereq": [
+            "όρια",
+            "κατακερματισμένες συναρτήσεις"
+          ],
+          "outcomes": [
+            "ελέγχω συνέχεια",
+            "αποδεικνύω ύπαρξη ρίζας ή τιμής"
+          ],
+          "sections": [
+            "1.8"
+          ],
+          "items": [
+            {
+              "id": "m2-continuity",
+              "title": "Συνέχεια στο x0",
+              "section": "1.8",
+              "exam": [
+                "Α",
+                "Β",
+                "Γ"
+              ],
+              "checks": 3,
+              "types": [
+                "mcq",
+                "tf",
+                "type"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            },
+            {
+              "id": "m2-bolzano",
+              "title": "Bolzano και Θεώρημα Ενδιάμεσων Τιμών",
+              "section": "1.8",
+              "exam": [
+                "Β",
+                "Γ",
+                "Δ"
+              ],
+              "checks": 2,
+              "types": [
+                "mcq",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "m3",
+      "title": "Παράγωγος και κανόνες",
+      "lessons": [
+        {
+          "lesson": "m3l1",
+          "title": "Ορισμός παραγώγου και εφαπτομένη",
+          "minutes": 10,
+          "prereq": [
+            "όρια",
+            "κλίση ευθείας"
+          ],
+          "outcomes": [
+            "ερμηνεύω την παράγωγο ως κλίση",
+            "γράφω εξίσωση εφαπτομένης"
+          ],
+          "sections": [
+            "2.1"
+          ],
+          "items": [
+            {
+              "id": "m3-derivative-def",
+              "title": "Ορισμός παραγώγου",
+              "section": "2.1",
+              "exam": [
+                "Α",
+                "Β",
+                "Γ"
+              ],
+              "checks": 3,
+              "types": [
+                "mcq",
+                "type",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            },
+            {
+              "id": "m3-tangent",
+              "title": "Εξίσωση εφαπτομένης",
+              "section": "2.1",
+              "exam": [
+                "Β",
+                "Γ"
+              ],
+              "checks": 2,
+              "types": [
+                "type",
+                "mcq"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            }
+          ]
+        },
+        {
+          "lesson": "m3l2",
+          "title": "Βασικοί κανόνες παραγώγισης",
+          "minutes": 10,
+          "prereq": [
+            "δυνάμεις",
+            "e^x, ln, τριγωνομετρικές"
+          ],
+          "outcomes": [
+            "παραγωγίζω βασικές συναρτήσεις",
+            "συνδυάζω σταθερές και αθροίσματα"
+          ],
+          "sections": [
+            "2.2",
+            "2.3"
+          ],
+          "items": [
+            {
+              "id": "m3-basic-rules",
+              "title": "Πίνακας βασικών παραγώγων",
+              "section": "2.2",
+              "exam": [
+                "Β",
+                "Γ",
+                "Δ"
+              ],
+              "checks": 3,
+              "types": [
+                "type",
+                "mcq",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            },
+            {
+              "id": "m3-linearity",
+              "title": "Γραμμικότητα παραγώγου",
+              "section": "2.3",
+              "exam": [
+                "Β",
+                "Γ"
+              ],
+              "checks": 2,
+              "types": [
+                "type",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            }
+          ]
+        },
+        {
+          "lesson": "m3l3",
+          "title": "Γινόμενο και πηλίκο",
+          "minutes": 10,
+          "prereq": [
+            "βασικοί κανόνες",
+            "αλγεβρική απλοποίηση"
+          ],
+          "outcomes": [
+            "εφαρμόζω κανόνα γινομένου",
+            "εφαρμόζω κανόνα πηλίκου"
+          ],
+          "sections": [
+            "2.3"
+          ],
+          "items": [
+            {
+              "id": "m3-product",
+              "title": "Κανόνας γινομένου",
+              "section": "2.3",
+              "exam": [
+                "Α",
+                "Β",
+                "Γ"
+              ],
+              "checks": 3,
+              "types": [
+                "type",
+                "mcq",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            },
+            {
+              "id": "m3-quotient",
+              "title": "Κανόνας πηλίκου",
+              "section": "2.3",
+              "exam": [
+                "Β",
+                "Γ"
+              ],
+              "checks": 2,
+              "types": [
+                "type",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            }
+          ]
+        },
+        {
+          "lesson": "m3l4",
+          "title": "Αλυσιδωτός κανόνας",
+          "minutes": 10,
+          "prereq": [
+            "σύνθεση συναρτήσεων",
+            "βασικοί τύποι"
+          ],
+          "outcomes": [
+            "αναγνωρίζω έξω και μέσα συνάρτηση",
+            "παραγωγίζω σύνθετες συναρτήσεις"
+          ],
+          "sections": [
+            "2.3"
+          ],
+          "items": [
+            {
+              "id": "m3-chain",
+              "title": "Αλυσιδωτός κανόνας",
+              "section": "2.3",
+              "exam": [
+                "Β",
+                "Γ",
+                "Δ"
+              ],
+              "checks": 3,
+              "types": [
+                "type",
+                "mcq",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            },
+            {
+              "id": "m3-chain-apps",
+              "title": "Αλυσίδα σε ρίζες και λογαρίθμους",
+              "section": "2.3",
+              "exam": [
+                "Β",
+                "Γ",
+                "Δ"
+              ],
+              "checks": 2,
+              "types": [
+                "type",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            }
+          ]
+        },
+        {
+          "lesson": "m3l5",
+          "title": "Ρυθμός μεταβολής και παραγωγισιμότητα",
+          "minutes": 10,
+          "prereq": [
+            "παράγωγος",
+            "συνέχεια"
+          ],
+          "outcomes": [
+            "ερμηνεύω ρυθμούς μεταβολής",
+            "διακρίνω συνέχεια και παραγωγισιμότητα"
+          ],
+          "sections": [
+            "2.4",
+            "2.2"
+          ],
+          "items": [
+            {
+              "id": "m3-rates",
+              "title": "Ρυθμός μεταβολής",
+              "section": "2.4",
+              "exam": [
+                "Γ",
+                "Δ"
+              ],
+              "checks": 3,
+              "types": [
+                "type",
+                "mcq",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            },
+            {
+              "id": "m3-diff-cont",
+              "title": "Παραγωγισιμότητα και συνέχεια",
+              "section": "2.2",
+              "exam": [
+                "Α",
+                "Β"
+              ],
+              "checks": 2,
+              "types": [
+                "mcq",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "m4",
+      "title": "Εφαρμογές παραγώγου",
+      "lessons": [
+        {
+          "lesson": "m4l1",
+          "title": "Rolle και Θεώρημα Μέσης Τιμής",
+          "minutes": 10,
+          "prereq": [
+            "παράγωγος",
+            "συνέχεια"
+          ],
+          "outcomes": [
+            "ελέγχω προϋποθέσεις Rolle",
+            "ερμηνεύω το ΘΜΤ"
+          ],
+          "sections": [
+            "2.5"
+          ],
+          "items": [
+            {
+              "id": "m4-rolle",
+              "title": "Θεώρημα Rolle",
+              "section": "2.5",
+              "exam": [
+                "Α",
+                "Γ",
+                "Δ"
+              ],
+              "checks": 3,
+              "types": [
+                "mcq",
+                "type",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            },
+            {
+              "id": "m4-mvt",
+              "title": "Θεώρημα Μέσης Τιμής",
+              "section": "2.5",
+              "exam": [
+                "Α",
+                "Γ",
+                "Δ"
+              ],
+              "checks": 2,
+              "types": [
+                "type",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            }
+          ]
+        },
+        {
+          "lesson": "m4l2",
+          "title": "Fermat και μονοτονία",
+          "minutes": 10,
+          "prereq": [
+            "παράγωγος",
+            "μονοτονία"
+          ],
+          "outcomes": [
+            "καταλαβαίνω το Fermat",
+            "συνδέω πρόσημο f′ με μονοτονία"
+          ],
+          "sections": [
+            "2.7",
+            "2.6"
+          ],
+          "items": [
+            {
+              "id": "m4-fermat",
+              "title": "Θεώρημα Fermat",
+              "section": "2.7",
+              "exam": [
+                "Α",
+                "Β",
+                "Γ"
+              ],
+              "checks": 3,
+              "types": [
+                "mcq",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            },
+            {
+              "id": "m4-monotonicity",
+              "title": "Πρόσημο f′ και μονοτονία",
+              "section": "2.6",
+              "exam": [
+                "Β",
+                "Γ",
+                "Δ"
+              ],
+              "checks": 2,
+              "types": [
+                "mcq",
+                "type"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            }
+          ]
+        },
+        {
+          "lesson": "m4l3",
+          "title": "Τοπικά και ολικά ακρότατα",
+          "minutes": 10,
+          "prereq": [
+            "μονοτονία",
+            "Fermat"
+          ],
+          "outcomes": [
+            "εφαρμόζω κριτήριο πρώτης παραγώγου",
+            "βρίσκω ακρότατα σε κλειστό διάστημα"
+          ],
+          "sections": [
+            "2.7"
+          ],
+          "items": [
+            {
+              "id": "m4-local-extrema",
+              "title": "Κριτήριο πρώτης παραγώγου",
+              "section": "2.7",
+              "exam": [
+                "Β",
+                "Γ",
+                "Δ"
+              ],
+              "checks": 3,
+              "types": [
+                "mcq",
+                "tf",
+                "type"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            },
+            {
+              "id": "m4-global-extrema",
+              "title": "Ακρότατα σε κλειστό διάστημα",
+              "section": "2.7",
+              "exam": [
+                "Γ",
+                "Δ"
+              ],
+              "checks": 2,
+              "types": [
+                "type",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            }
+          ]
+        },
+        {
+          "lesson": "m4l4",
+          "title": "Ανισότητες και αριθμός ριζών",
+          "minutes": 10,
+          "prereq": [
+            "μονοτονία",
+            "Bolzano"
+          ],
+          "outcomes": [
+            "αποδεικνύω ανισότητες με μονοτονία",
+            "συνδυάζω ύπαρξη και μοναδικότητα ρίζας"
+          ],
+          "sections": [
+            "2.6"
+          ],
+          "items": [
+            {
+              "id": "m4-inequality",
+              "title": "Ανισότητες μέσω μονοτονίας",
+              "section": "2.6",
+              "exam": [
+                "Γ",
+                "Δ"
+              ],
+              "checks": 3,
+              "types": [
+                "mcq",
+                "tf",
+                "type"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            },
+            {
+              "id": "m4-root-count",
+              "title": "Ύπαρξη και μοναδικότητα ρίζας",
+              "section": "2.6",
+              "exam": [
+                "Γ",
+                "Δ"
+              ],
+              "checks": 2,
+              "types": [
+                "mcq",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            }
+          ]
+        },
+        {
+          "lesson": "m4l5",
+          "title": "Κυρτότητα και σημεία καμπής",
+          "minutes": 10,
+          "prereq": [
+            "δεύτερη παράγωγος",
+            "πίνακας προσήμου"
+          ],
+          "outcomes": [
+            "ερμηνεύω f″",
+            "εντοπίζω σημεία καμπής"
+          ],
+          "sections": [
+            "2.8"
+          ],
+          "items": [
+            {
+              "id": "m4-convexity",
+              "title": "Κυρτότητα",
+              "section": "2.8",
+              "exam": [
+                "Α",
+                "Β",
+                "Γ"
+              ],
+              "checks": 3,
+              "types": [
+                "mcq",
+                "tf",
+                "type"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            },
+            {
+              "id": "m4-inflection",
+              "title": "Σημείο καμπής",
+              "section": "2.8",
+              "exam": [
+                "Α",
+                "Β",
+                "Γ"
+              ],
+              "checks": 2,
+              "types": [
+                "mcq",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            }
+          ]
+        },
+        {
+          "lesson": "m4l6",
+          "title": "Ασύμπτωτες και μελέτη συνάρτησης",
+          "minutes": 10,
+          "prereq": [
+            "όρια",
+            "παράγωγοι",
+            "κυρτότητα"
+          ],
+          "outcomes": [
+            "οργανώνω πλήρη μελέτη",
+            "βρίσκω πλάγιες ασύμπτωτες"
+          ],
+          "sections": [
+            "2.9",
+            "2.10"
+          ],
+          "items": [
+            {
+              "id": "m4-oblique",
+              "title": "Πλάγια ασύμπτωτη",
+              "section": "2.9",
+              "exam": [
+                "Β",
+                "Γ"
+              ],
+              "checks": 3,
+              "types": [
+                "mcq",
+                "type",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            },
+            {
+              "id": "m4-study",
+              "title": "Σειρά μελέτης συνάρτησης",
+              "section": "2.10",
+              "exam": [
+                "Β",
+                "Γ"
+              ],
+              "checks": 2,
+              "types": [
+                "mcq",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            }
+          ]
+        },
+        {
+          "lesson": "m4l7",
+          "title": "De L’Hospital και απροσδιόριστες μορφές",
+          "minutes": 10,
+          "prereq": [
+            "όρια",
+            "παραγωγίση"
+          ],
+          "outcomes": [
+            "αναγνωρίζω νόμιμες περιπτώσεις L’Hospital",
+            "υπολογίζω απροσδιόριστα όρια"
+          ],
+          "sections": [
+            "2.9"
+          ],
+          "items": [
+            {
+              "id": "m4-lhopital",
+              "title": "Κανόνας De L’Hospital",
+              "section": "2.9",
+              "exam": [
+                "Β",
+                "Γ"
+              ],
+              "checks": 3,
+              "types": [
+                "mcq",
+                "type",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            },
+            {
+              "id": "m4-indeterminate",
+              "title": "Μετασχηματισμοί απροσδιόριστων μορφών",
+              "section": "2.9",
+              "exam": [
+                "Γ",
+                "Δ"
+              ],
+              "checks": 2,
+              "types": [
+                "mcq",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            }
+          ]
+        },
+        {
+          "lesson": "m4l8",
+          "title": "Βελτιστοποίηση και ρυθμοί",
+          "minutes": 10,
+          "prereq": [
+            "ακρότατα",
+            "αλυσιδωτός κανόνας"
+          ],
+          "outcomes": [
+            "μοντελοποιώ πραγματικά προβλήματα",
+            "συνδέω μεταβλητές με παραγώγους"
+          ],
+          "sections": [
+            "2.7",
+            "2.4"
+          ],
+          "items": [
+            {
+              "id": "m4-optimization",
+              "title": "Προβλήματα βελτιστοποίησης",
+              "section": "2.7",
+              "exam": [
+                "Γ",
+                "Δ"
+              ],
+              "checks": 3,
+              "types": [
+                "type",
+                "mcq",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            },
+            {
+              "id": "m4-related-rates",
+              "title": "Σχετιζόμενοι ρυθμοί",
+              "section": "2.4",
+              "exam": [
+                "Γ",
+                "Δ"
+              ],
+              "checks": 2,
+              "types": [
+                "type",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            }
+          ]
+        },
+        {
+          "lesson": "m4l9",
+          "title": "Ρίζες και μονοτονία: εξεταστική αλυσίδα",
+          "minutes": 10,
+          "prereq": [
+            "κρίσιμα σημεία",
+            "μονοτονία",
+            "Bolzano"
+          ],
+          "outcomes": [
+            "χτίζω πολύβημη απόδειξη πλήθους ριζών",
+            "διακρίνω ύπαρξη από μοναδικότητα"
+          ],
+          "sections": [
+            "2.6"
+          ],
+          "items": [
+            {
+              "id": "m4-root-chain",
+              "title": "Πλήθος ριζών κυβικής",
+              "section": "2.6",
+              "exam": [
+                "Β",
+                "Γ",
+                "Δ"
+              ],
+              "checks": 4,
+              "types": [
+                "type",
+                "mcq",
+                "order"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            },
+            {
+              "id": "m4-root-proof-traps",
+              "title": "Παγίδες απόδειξης ριζών",
+              "section": "2.6",
+              "exam": [
+                "Γ",
+                "Δ"
+              ],
+              "checks": 3,
+              "types": [
+                "spot",
+                "tf",
+                "mcq"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "m5",
+      "title": "Ολοκληρωτικός λογισμός",
+      "lessons": [
+        {
+          "lesson": "m5l1",
+          "title": "Αρχική συνάρτηση",
+          "minutes": 10,
+          "prereq": [
+            "παραγώγιση",
+            "σταθερές"
+          ],
+          "outcomes": [
+            "καταλαβαίνω τι είναι παράγουσα",
+            "προσδιορίζω σταθερά από αρχική συνθήκη"
+          ],
+          "sections": [
+            "3.1"
+          ],
+          "items": [
+            {
+              "id": "m5-antiderivative",
+              "title": "Ορισμός αρχικής",
+              "section": "3.1",
+              "exam": [
+                "Α",
+                "Β",
+                "Γ"
+              ],
+              "checks": 3,
+              "types": [
+                "mcq",
+                "tf",
+                "type"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            },
+            {
+              "id": "m5-initial",
+              "title": "Αρχική συνθήκη",
+              "section": "3.1",
+              "exam": [
+                "Β",
+                "Γ"
+              ],
+              "checks": 2,
+              "types": [
+                "type",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            }
+          ]
+        },
+        {
+          "lesson": "m5l2",
+          "title": "Πίνακας παραγουσών και έλεγχος",
+          "minutes": 10,
+          "prereq": [
+            "πίνακας παραγώγων",
+            "βασικές συναρτήσεις"
+          ],
+          "outcomes": [
+            "βρίσκω βασικές αρχικές",
+            "ελέγχω αρχική με παραγώγιση"
+          ],
+          "sections": [
+            "3.1"
+          ],
+          "items": [
+            {
+              "id": "m5-basic-antiderivative",
+              "title": "Πίνακας παραγουσών",
+              "section": "3.1",
+              "exam": [
+                "Β",
+                "Γ"
+              ],
+              "checks": 3,
+              "types": [
+                "type",
+                "mcq",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            },
+            {
+              "id": "m5-antiderivative-check",
+              "title": "Έλεγχος αρχικής",
+              "section": "3.1",
+              "exam": [
+                "Β",
+                "Γ"
+              ],
+              "checks": 3,
+              "types": [
+                "type",
+                "mcq",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            }
+          ]
+        },
+        {
+          "lesson": "m5l3",
+          "title": "Ορισμένο ολοκλήρωμα",
+          "minutes": 10,
+          "prereq": [
+            "αρχικές",
+            "πράξεις"
+          ],
+          "outcomes": [
+            "υπολογίζω ορισμένα ολοκληρώματα",
+            "εφαρμόζω ιδιότητες"
+          ],
+          "sections": [
+            "3.4"
+          ],
+          "items": [
+            {
+              "id": "m5-definite",
+              "title": "Υπολογισμός ορισμένου",
+              "section": "3.4",
+              "exam": [
+                "Β",
+                "Γ",
+                "Δ"
+              ],
+              "checks": 3,
+              "types": [
+                "type",
+                "tf",
+                "mcq"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            },
+            {
+              "id": "m5-integral-props",
+              "title": "Ιδιότητες ορισμένου",
+              "section": "3.4",
+              "exam": [
+                "Β",
+                "Γ"
+              ],
+              "checks": 2,
+              "types": [
+                "mcq",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            }
+          ]
+        },
+        {
+          "lesson": "m5l4",
+          "title": "Θεμελιώδες θεώρημα και σύνδεση λογισμών",
+          "minutes": 10,
+          "prereq": [
+            "ορισμένο ολοκλήρωμα",
+            "παράγωγος"
+          ],
+          "outcomes": [
+            "συνδέω ολοκλήρωση και παραγώγιση",
+            "καταλαβαίνω τη σύνδεση των λογισμών"
+          ],
+          "sections": [
+            "3.5"
+          ],
+          "items": [
+            {
+              "id": "m5-ftc",
+              "title": "Θεμελιώδες Θεώρημα",
+              "section": "3.5",
+              "exam": [
+                "Α",
+                "Γ",
+                "Δ"
+              ],
+              "checks": 2,
+              "types": [
+                "type",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            },
+            {
+              "id": "m5-integral-bridge",
+              "title": "Η γέφυρα των δύο λογισμών",
+              "section": "3.5",
+              "exam": [
+                "Α",
+                "Γ"
+              ],
+              "checks": 3,
+              "types": [
+                "mcq",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            }
+          ]
+        },
+        {
+          "lesson": "m5l5",
+          "title": "Εμβαδόν χωρίου",
+          "minutes": 10,
+          "prereq": [
+            "ορισμένα ολοκληρώματα",
+            "τομές γραφικών"
+          ],
+          "outcomes": [
+            "υπολογίζω εμβαδόν κάτω από γραφική",
+            "υπολογίζω εμβαδόν μεταξύ γραφικών"
+          ],
+          "sections": [
+            "3.7"
+          ],
+          "items": [
+            {
+              "id": "m5-area-basic",
+              "title": "Εμβαδόν κάτω από γραφική",
+              "section": "3.7",
+              "exam": [
+                "Γ",
+                "Δ"
+              ],
+              "checks": 3,
+              "types": [
+                "type",
+                "tf",
+                "mcq"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            },
+            {
+              "id": "m5-area-between",
+              "title": "Εμβαδόν μεταξύ δύο γραφικών",
+              "section": "3.7",
+              "exam": [
+                "Γ",
+                "Δ"
+              ],
+              "checks": 2,
+              "types": [
+                "type",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            }
+          ]
+        },
+        {
+          "lesson": "m5l6",
+          "title": "Εμβαδόν: πρόσημο και διάσπαση",
+          "minutes": 10,
+          "prereq": [
+            "ορισμένο ολοκλήρωμα",
+            "πρόσημο συνάρτησης"
+          ],
+          "outcomes": [
+            "σπάω ολοκλήρωμα στις ρίζες",
+            "μετατρέπω πρόσημο σε θετικό εμβαδόν"
+          ],
+          "sections": [
+            "3.7"
+          ],
+          "items": [
+            {
+              "id": "m5-area-sign",
+              "title": "Διάσπαση σε ρίζα",
+              "section": "3.7",
+              "exam": [
+                "Γ",
+                "Δ"
+              ],
+              "checks": 3,
+              "types": [
+                "order",
+                "type",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            },
+            {
+              "id": "m5-area-abs",
+              "title": "Απόλυτη τιμή και εμβαδόν",
+              "section": "3.7",
+              "exam": [
+                "Γ",
+                "Δ"
+              ],
+              "checks": 2,
+              "types": [
+                "mcq",
+                "type"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            }
+          ]
+        },
+        {
+          "lesson": "m5l7",
+          "title": "Εμβαδόν: τομές και ολοκληρωτική ρύθμιση",
+          "minutes": 10,
+          "prereq": [
+            "τομές γραφικών",
+            "δευτεροβάθμιες εξισώσεις"
+          ],
+          "outcomes": [
+            "βρίσκω διαστήματα από τομές",
+            "στήνω σωστό ολοκλήρωμα πριν υπολογίσω"
+          ],
+          "sections": [
+            "3.7"
+          ],
+          "items": [
+            {
+              "id": "m5-area-intersections",
+              "title": "Τομές ως όρια",
+              "section": "3.7",
+              "exam": [
+                "Γ",
+                "Δ"
+              ],
+              "checks": 3,
+              "types": [
+                "type",
+                "order",
+                "mcq"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            },
+            {
+              "id": "m5-area-setup",
+              "title": "Σωστή ρύθμιση ολοκληρώματος",
+              "section": "3.7",
+              "exam": [
+                "Γ",
+                "Δ"
+              ],
+              "checks": 2,
+              "types": [
+                "spot",
+                "type"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            }
+          ]
+        },
+        {
+          "lesson": "m5l8",
+          "title": "Εμβαδόν: εξεταστική σύνθεση",
+          "minutes": 10,
+          "prereq": [
+            "εμβαδά",
+            "παράγωγοι",
+            "τομές"
+          ],
+          "outcomes": [
+            "λύνω συνδυαστικό πρόβλημα εμβαδού",
+            "ελέγχω τη λύση μου όπως σε γραπτό"
+          ],
+          "sections": [
+            "3.7"
+          ],
+          "items": [
+            {
+              "id": "m5-area-synthesis",
+              "title": "Πλήρες πρόβλημα εμβαδού",
+              "section": "3.7",
+              "exam": [
+                "Γ",
+                "Δ"
+              ],
+              "checks": 3,
+              "types": [
+                "order",
+                "type",
+                "spot"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            },
+            {
+              "id": "m5-area-check",
+              "title": "Έλεγχος λύσης εμβαδού",
+              "section": "3.7",
+              "exam": [
+                "Γ",
+                "Δ"
+              ],
+              "checks": 3,
+              "types": [
+                "mcq",
+                "tf",
+                "spot"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "m6",
+      "title": "Σύνθεση για Πανελλήνιες",
+      "lessons": [
+        {
+          "lesson": "m6l1",
+          "title": "Θεωρία Α: ορισμοί και διατυπώσεις",
+          "minutes": 10,
+          "prereq": [
+            "βασικοί ορισμοί",
+            "γλώσσα θεωρημάτων"
+          ],
+          "outcomes": [
+            "γράφω ακριβείς ορισμούς",
+            "διακρίνω ορισμό από θεώρημα"
+          ],
+          "sections": [
+            "integrated"
+          ],
+          "items": [
+            {
+              "id": "m6-definitions",
+              "title": "Ακριβείς ορισμοί",
+              "section": "integrated",
+              "exam": [
+                "Α"
+              ],
+              "checks": 3,
+              "types": [
+                "mcq",
+                "tf",
+                "type"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            },
+            {
+              "id": "m6-theory-writing",
+              "title": "Γραπτή παρουσίαση θεωρίας",
+              "section": "integrated",
+              "exam": [
+                "Α"
+              ],
+              "checks": 2,
+              "types": [
+                "mcq",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            }
+          ]
+        },
+        {
+          "lesson": "m6l2",
+          "title": "Θεωρία Α: προϋποθέσεις και παγίδες",
+          "minutes": 10,
+          "prereq": [
+            "Rolle και ΘΜΤ",
+            "Bolzano και Fermat"
+          ],
+          "outcomes": [
+            "ελέγχω αν επιτρέπεται θεώρημα",
+            "αποφεύγω λάθη συνεπαγωγής"
+          ],
+          "sections": [
+            "integrated"
+          ],
+          "items": [
+            {
+              "id": "m6-theorem-traps",
+              "title": "Παγίδες υποθέσεων",
+              "section": "integrated",
+              "exam": [
+                "Α",
+                "Δ"
+              ],
+              "checks": 3,
+              "types": [
+                "tf",
+                "mcq",
+                "type"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            },
+            {
+              "id": "m6-converse",
+              "title": "Αντίστροφες προτάσεις",
+              "section": "integrated",
+              "exam": [
+                "Α",
+                "Δ"
+              ],
+              "checks": 2,
+              "types": [
+                "mcq",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            }
+          ]
+        },
+        {
+          "lesson": "m6l3",
+          "title": "Σύνθεση Β: συναρτήσεις και αντίστροφη",
+          "minutes": 10,
+          "prereq": [
+            "πεδία",
+            "σύνθεση",
+            "αντίστροφη",
+            "μονοτονία"
+          ],
+          "outcomes": [
+            "λύνω συνδυαστικά ερωτήματα Β",
+            "παρουσιάζω πεδία καθαρά"
+          ],
+          "sections": [
+            "integrated"
+          ],
+          "items": [
+            {
+              "id": "m6-b-composition",
+              "title": "Σύνθεση σε επίπεδο Β",
+              "section": "integrated",
+              "exam": [
+                "Β"
+              ],
+              "checks": 3,
+              "types": [
+                "mcq",
+                "type",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            },
+            {
+              "id": "m6-b-inverse",
+              "title": "Αντίστροφη σε επίπεδο Β",
+              "section": "integrated",
+              "exam": [
+                "Β"
+              ],
+              "checks": 2,
+              "types": [
+                "mcq",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            }
+          ]
+        },
+        {
+          "lesson": "m6l4",
+          "title": "Σύνθεση Β: συνέχεια και ενδιάμεσες τιμές",
+          "minutes": 10,
+          "prereq": [
+            "όρια",
+            "κατακερματισμένες",
+            "Bolzano"
+          ],
+          "outcomes": [
+            "επιλέγω σωστό κλάδο",
+            "δομώ απόδειξη ύπαρξης"
+          ],
+          "sections": [
+            "integrated"
+          ],
+          "items": [
+            {
+              "id": "m6-b-piecewise",
+              "title": "Κατακερματισμένη σε επίπεδο Β",
+              "section": "integrated",
+              "exam": [
+                "Β",
+                "Γ"
+              ],
+              "checks": 3,
+              "types": [
+                "type",
+                "tf",
+                "mcq"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            },
+            {
+              "id": "m6-b-ivt",
+              "title": "Απόδειξη ύπαρξης τιμής",
+              "section": "integrated",
+              "exam": [
+                "Β",
+                "Γ"
+              ],
+              "checks": 2,
+              "types": [
+                "mcq",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            }
+          ]
+        },
+        {
+          "lesson": "m6l5",
+          "title": "Σύνθεση Γ: παράγωγος, εφαπτομένη και όρια",
+          "minutes": 10,
+          "prereq": [
+            "κανόνες παραγώγισης",
+            "εφαπτομένη",
+            "όρια"
+          ],
+          "outcomes": [
+            "συνδυάζω παράγωγο με γεωμετρία",
+            "επιλέγω μέθοδο ορίου"
+          ],
+          "sections": [
+            "integrated"
+          ],
+          "items": [
+            {
+              "id": "m6-c-tangent",
+              "title": "Εφαπτομένη σε επίπεδο Γ",
+              "section": "integrated",
+              "exam": [
+                "Γ"
+              ],
+              "checks": 3,
+              "types": [
+                "type",
+                "mcq",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            },
+            {
+              "id": "m6-c-limit-choice",
+              "title": "Επιλογή μεθόδου ορίου",
+              "section": "integrated",
+              "exam": [
+                "Γ"
+              ],
+              "checks": 2,
+              "types": [
+                "mcq",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            }
+          ]
+        },
+        {
+          "lesson": "m6l6",
+          "title": "Σύνθεση Δ: ρίζες, ανισότητες και εμβαδά",
+          "minutes": 10,
+          "prereq": [
+            "ΘΜΤ",
+            "μονοτονία",
+            "ολοκληρώματα"
+          ],
+          "outcomes": [
+            "σχεδιάζω πολύβημη απόδειξη",
+            "συνδυάζω διαφορικό και ολοκληρωτικό"
+          ],
+          "sections": [
+            "integrated"
+          ],
+          "items": [
+            {
+              "id": "m6-d-proof-plan",
+              "title": "Σχέδιο απόδειξης Δ",
+              "section": "integrated",
+              "exam": [
+                "Δ"
+              ],
+              "checks": 3,
+              "types": [
+                "mcq",
+                "tf",
+                "type"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            },
+            {
+              "id": "m6-d-integral",
+              "title": "Ολοκληρωτική σύνθεση",
+              "section": "integrated",
+              "exam": [
+                "Δ"
+              ],
+              "checks": 2,
+              "types": [
+                "mcq",
+                "tf"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

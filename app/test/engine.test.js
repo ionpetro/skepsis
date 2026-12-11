@@ -25,6 +25,17 @@ test("every item has the fields its kind needs", () => {
     } else if (it.kind === "origin") {
       assert.equal(typeof it.greek, "boolean");
       assert.ok(it.w && it.from);
+    } else if (it.kind === "math") {
+      for (const k of ["title", "section", "concept", "example", "src"]) assert.ok(it[k], `${it.id}: ${k}`);
+      assert.ok(Array.isArray(it.quiz) && it.quiz.length >= 2, `${it.id}: math quiz`);
+      for (const q of it.quiz) {
+        assert.ok(q.q && q.why, `${it.id}: quiz prompt/why`);
+        if (q.t === "mcq") assert.ok(q.options.includes(q.a), `${it.id}: mcq answer`);
+        if (q.t === "tf") assert.equal(typeof q.a, "boolean", `${it.id}: tf boolean`);
+        if (q.t === "type") assert.ok(Array.isArray(q.a) && q.a.length, `${it.id}: typed accepted answers`);
+        if (q.t === "order") assert.ok(Array.isArray(q.steps) && q.steps.length >= 3, `${it.id}: ordered steps`);
+        if (q.t === "spot") assert.ok(Array.isArray(q.lines) && q.lines[q.bad], `${it.id}: spot lines and bad index`);
+      }
     } else assert.fail(`${it.id}: unknown kind ${it.kind}`);
   }
 });
@@ -53,6 +64,17 @@ function checkQ(q, where) {
     assert.equal(new Set(q.pairs.map((p) => p[0])).size, q.pairs.length, `${where}: duplicate left`);
     assert.equal(new Set(q.pairs.map((p) => p[1])).size, q.pairs.length, `${where}: duplicate right`);
   } else if (q.type === "tf") assert.equal(typeof q.answer, "boolean");
+  else if (q.type === "order") {
+    assert.ok(Array.isArray(q.answer) && q.answer.length >= 3, `${where}: ordered answer`);
+    assert.equal(new Set(q.tiles).size, q.tiles.length, `${where}: duplicate order tiles`);
+    for (const step of q.answer) assert.ok(q.tiles.includes(step), `${where}: missing order tile`);
+  } else if (q.type === "spot") {
+    assert.ok(Array.isArray(q.lines) && q.lines.length >= 3, `${where}: spot lines`);
+    assert.ok(Number.isInteger(q.answer) && q.lines[q.answer], `${where}: bad line index`);
+  } else if (q.type === "type") {
+    assert.ok(q.answer, `${where}: typed answer`);
+    assert.ok((q.accepted || []).includes(q.answer), `${where}: canonical answer not accepted`);
+  }
 }
 
 test("every lesson and roundup builds valid questions across many seeds", () => {
@@ -324,6 +346,74 @@ test("badges trigger under exact threshold conditions", () => {
   awarded = E.awardBadges(s, today).map((b) => b.id);
   assert.ok(awarded.includes("streak3"));
   assert.ok(awarded.includes("streak7"));
+});
+
+
+test("math pilot lesson teaches composition and inverse functions with explicit Greek questions", () => {
+  const s = E.freshState();
+  for (let seed = 1; seed <= 20; seed++) {
+    const steps = E.buildLesson(IX, s, "m1l1", seed);
+    assert.ok(steps.length >= 9, `math lesson has ${steps.length} steps`);
+    assert.equal(steps.filter((q) => q.type === "intro").length, 3, "three concept intros");
+    assert.ok(steps.some((q) => q.type === "type"), "has typed production");
+    assert.ok(steps.some((q) => q.type === "tf"), "has true/false theory checks");
+    steps.forEach((q, i) => checkQ(q, `math#${i} seed ${seed}`));
+    const review = E.qReview(IX, IX.items.get("m-inverse"), E.rng(seed));
+    checkQ(review, `math review seed ${seed}`);
+    const short = E.buildLesson(IX, E.freshState(), "m1l1", seed, { short: true });
+    assert.equal(short.filter((q) => q.type === "intro").length, 3, "math pilot is not truncated by first-time vocabulary mode");
+  }
+});
+
+test("math course exposes full coverage metadata, prerequisites and independent progression", () => {
+  const units = COURSE.units.filter((u) => u.track === "math");
+  assert.equal(units.length, 7, "seven maths units");
+  const lessons = units.flatMap((u) => u.lessons);
+  assert.equal(lessons.length, 44, "forty-four full-coverage maths lessons");
+  const plan = units[0].mathPlan;
+  assert.ok(plan, "mathPlan missing");
+  assert.equal(plan.coreLessons, lessons.length, "displayed total must match real lessons");
+  assert.equal(plan.roadmap.reduce((n, row) => n + row.lessons, 0), lessons.length, "roadmap rows must match real lessons");
+  assert.deepEqual(plan.coreHours, [6, 9], "44 lessons at 8-12 minutes are about 6-9 hours");
+  for (const lesson of lessons) {
+    assert.equal(typeof lesson.minutes, "number", `${lesson.id}: minutes`);
+    assert.ok(lesson.minutes >= 8 && lesson.minutes <= 12, `${lesson.id}: 8-12 minute lesson`);
+    assert.ok(lesson.prereq.length >= 2, `${lesson.id}: prerequisites`);
+    assert.ok(lesson.outcomes.length >= 2, `${lesson.id}: outcomes`);
+  }
+
+  const s = E.freshState();
+  assert.equal(E.isUnlocked(IX, s, "m0l1"), true, "maths track starts independently of the Greek course");
+  assert.equal(E.isUnlocked(IX, s, "m0l2"), false, "second maths lesson still follows the maths chain");
+  s.done.m0l1 = true;
+  assert.equal(E.isUnlocked(IX, s, "m0l2"), true, "maths progression advances inside the maths track");
+  assert.equal(E.isUnlocked(IX, s, "m1l1"), false, "later maths unit waits for prior maths roundup");
+
+  const mixed = E.freshState();
+  mixed.done["u1l0"] = true;
+  mixed.done["m1l1"] = true;
+  for (const id of ["eros", "m-composition"]) mixed.items[id] = { box: 1, due: "2000-01-01", right: 0, wrong: 0 };
+  const mathSteps = E.buildLesson(IX, mixed, "m0l1", 4);
+  const greekSteps = E.buildLesson(IX, mixed, "u1l1", 4);
+  assert.ok(!mathSteps.some((q) => q.itemId === "eros"), "Greek carry-over stays out of maths lessons");
+  assert.ok(!greekSteps.some((q) => q.itemId === "m-composition"), "maths carry-over stays out of Greek lessons");
+});
+
+test("dependent maths exam parts stay contiguous and carry their common stem", () => {
+  const steps = E.buildLesson(IX, E.freshState(), "m4l9", 11);
+  const parts = steps.filter((q) => q.part).map((q) => q.part);
+  assert.deepEqual(parts, ["Β1", "Β2", "Γ1", "Γ2"]);
+  assert.ok(steps.filter((q) => q.part).every((q) => q.stem.includes("f(x)=x³−3x+1")));
+});
+
+test("math items stay out of the 8-second vocabulary rodeo", () => {
+  const s = E.freshState();
+  for (const id of ["m-composition", "m-inverse", "m-inverse-domain"]) E.learn(s, id, "2026-12-01");
+  const r = E.rng(12);
+  for (let i = 0; i < 100; i++) {
+    const q = E.rodeoQuestion(IX, s, r);
+    assert.notEqual(q.type, "type", "typed math production should not be a rodeo question");
+  }
 });
 
 test("content integrity: ideas have prompts, answers and distinct origin words", () => {
