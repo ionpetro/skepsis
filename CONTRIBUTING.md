@@ -32,6 +32,23 @@ npm run build
 | `mobile/` | The iOS app (Expo) |
 | `video/` | The launch video (Remotion) |
 
+## Shared course content
+
+`app/src/content.js` is shared, not web-only. It is loaded by:
+
+- the web app and static site generator;
+- the iPhone app in `mobile/`;
+- the MCP server in `mcp/`;
+- the npm package, through the `files` list in `package.json`.
+
+Every content or engine change must work in all three user-facing surfaces. Before changing shared course shape or adding a question type, check the web renderer, the mobile renderer and the MCP renderer. If a feature cannot support all three yet, say so in the proposal or PR instead of letting it silently break one surface.
+
+## What belongs in Skepsis
+
+Skepsis is a Greek etymology game: Greek roots, myths, ideas and origin words inside everyday English. It is not a general exam-preparation app.
+
+A new subject, exam track or course family may belong in the wider family of apps, but not automatically inside Skepsis. Large changes start with a proposal issue comparing trade-offs before code. The proposal should name the target learner, the product boundary, the measurement plan and how shared content will remain safe.
+
 ## Content rules
 
 Content lives in `app/src/content.js`. There are three kinds of items: roots, ideas and origins. The tests check these rules.
@@ -89,6 +106,8 @@ You do not have to finish a word to propose it.
 Maintainers verify all etymology before anything ships.
 
 ## Open a pull request
+
+Read the [pull request standards](https://github.com/ionpetro/skepsis/issues/19) first. Keep one issue to one PR, search before adding content, state exactly what you ran and the result, and include a test that can fail for new behaviour. User-facing changes also need the measurement plan described in `docs/analytics.md`.
 
 1. Fork the repo on GitHub.
 2. Clone your fork:
