@@ -356,6 +356,23 @@ test("math pilot lesson teaches composition and inverse functions with explicit 
   }
 });
 
+test("math course roadmap exposes consistent time and prerequisite metadata", () => {
+  const unit = COURSE.units.find((u) => u.id === "u12");
+  assert.ok(unit.mathPlan, "mathPlan missing");
+  const plan = unit.mathPlan;
+  const planned = plan.roadmap.reduce((n, x) => n + x.lessons, 0);
+  assert.equal(planned, plan.coreLessons, "roadmap lesson count must match displayed total");
+  assert.deepEqual(plan.coreHours, [14, 21], "105 lessons at 8-12 minutes are 14-21 hours");
+  for (const row of plan.roadmap) {
+    for (const k of ["code", "title", "status", "prereq"]) assert.ok(row[k], `${row.code}: ${k}`);
+    assert.equal(typeof row.lessons, "number", `${row.code}: lessons`);
+  }
+  const lesson = unit.lessons[0];
+  assert.equal(typeof lesson.minutes, "number", "lesson minutes");
+  assert.ok(lesson.prereq.length >= 3, "lesson prerequisites");
+  assert.ok(lesson.outcomes.length >= 3, "lesson outcomes");
+});
+
 test("math items stay out of the 8-second vocabulary rodeo", () => {
   const s = E.freshState();
   for (const id of ["m-composition", "m-inverse", "m-inverse-domain"]) E.learn(s, id, "2026-12-01");

@@ -233,7 +233,7 @@ The first lesson of each major unit can be available from day one for school syn
 | u14 | Παγίδες, θεωρία Α και γραπτή παρουσίαση | integrated | A/all | 6 lessons, ~100 cards |
 | u15 | Επαναλήψεις και προσομοιώσεις | integrated | all | rolling review + timed mocks |
 
-Approximate v1 scale: 110 lessons, 1,200-1,500 graded interactions. Do not author all before piloting. Build u0-u4 first and validate with real use.
+Approximate v1 scale: 105 planned lessons in the roadmap below, 1,200-1,500 graded interactions. At 8-12 minutes per lesson this is 14-21 hours of core lesson time: about 15 weeks at one lesson per day or 8 weeks at two lessons per day. Rolling review, synthesis and timed mocks are additional. Do not author all before piloting. Build u0-u4 first and validate with real use.
 
 ## 11. Past-paper content pipeline
 

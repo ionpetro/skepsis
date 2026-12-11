@@ -614,8 +614,19 @@
   }
   function mathPilotCard() {
     const done = !!S.done.u12l1;
+    const unit = IX.course.units.find((u) => u.id === "u12");
+    const lesson = unit.lessons[0], plan = unit.mathPlan;
     return `<section class="card mathpilot">
-      <div style="min-width:0"><div class="eyebrow">Πανελλήνιες 2027 · pilot</div><h3>Μαθηματικά Προσανατολισμού</h3><p class="muted" style="font-weight:700">Σύνθεση, αντίστροφη και πεδία. Πρώτο μάθημα στα ελληνικά.</p></div>
+      <div style="min-width:0;flex:1"><div class="eyebrow">Πανελλήνιες 2027 · pilot</div><h3>Μαθηματικά Προσανατολισμού</h3><p class="muted" style="font-weight:700">Σύνθεση, αντίστροφη και πεδία. Πρώτο μάθημα στα ελληνικά.</p>
+        <div class="mathmeta"><span>~${lesson.minutes}′ μάθημα</span><span>${plan.coreLessons} μαθήματα v1</span><span>${plan.coreHours[0]}-${plan.coreHours[1]} ώρες ύλης</span></div>
+        <p class="mathprereq"><b>Χρειάζεσαι:</b> ${lesson.prereq.map(esc).join(" · ")}</p>
+        <p class="mathprereq"><b>Θα μάθεις:</b> ${lesson.outcomes.map(esc).join(" · ")}</p>
+        <details class="mathdetails"><summary>Πλήρες roadmap, χρόνος και προαπαιτούμενα</summary>
+          <p><b>Εκτίμηση:</b> ${plan.coreHours[0]}-${plan.coreHours[1]} ώρες καθαρού μαθήματος. ${plan.pace.map((x) => `${esc(x.rate)} → ${esc(x.elapsed)}`).join("; ")}.</p>
+          <p class="muted">${esc(plan.caveat)}</p>
+          ${plan.roadmap.map((x) => `<div class="roadrow"><div><b>${esc(x.code)} · ${esc(x.title)}</b><span>${x.status === "pilot" ? "pilot τώρα" : "προγραμματισμένο"}${x.lessons ? ` · ${x.lessons} μαθήματα` : ""}</span></div><p>${esc(x.prereq)}</p></div>`).join("")}
+        </details>
+      </div>
       <button class="btn small" data-start="u12l1">${done ? "Ξανά" : "Ξεκίνα"}</button>
     </section>`;
   }
