@@ -29,12 +29,23 @@ test("every item has the fields its kind needs", () => {
   }
 });
 
+function assertGreekSpelling(gr, where) {
+  assert.ok(/\p{Script=Greek}/u.test(gr), `${where}: no Greek letter in '${gr}'`);
+  assert.ok(!/\p{Script=Latin}/u.test(gr), `${where}: Latin letter in '${gr}'`);
+  assert.ok(!/\p{Script=Cyrillic}/u.test(gr), `${where}: Cyrillic letter in '${gr}'`);
+}
+
+test("the Greek spelling check rejects Latin and Cyrillic lookalikes", () => {
+  for (const bad of ["logos", "λóγος", "λоγος"]) {
+    assert.throws(() => assertGreekSpelling(bad, "bad-fixture"), assert.AssertionError);
+  }
+  assert.doesNotThrow(() => assertGreekSpelling("λόγος", "good-fixture"));
+});
+
 test("every Greek spelling (gr) uses Greek letters", () => {
   for (const it of all) {
     if (!it.gr) continue;
-    // Greek and Coptic U+0370–U+03FF, Greek Extended U+1F00–U+1FFF (polytonic accents like ῆ live there)
-    assert.ok(/[\u0370-\u03FF\u1F00-\u1FFF]/u.test(it.gr), `${it.id}: no Greek letter in '${it.gr}'`);
-    assert.ok(!/[A-Za-z]/.test(it.gr), `${it.id}: Latin letter in '${it.gr}'`);
+    assertGreekSpelling(it.gr, it.id);
   }
 });
 
