@@ -1,6 +1,6 @@
 # Panhellenic mathematics course plan for Skepsis
 
-Drafted 2026-12-10. Planning only, no implementation yet.
+Drafted 2026-12-10. Updated 2026-12-11 after the first full-coverage implementation pass: 7 maths units, 40 lessons, 81 concept items and 204 authored checks are now implemented in `app/src/math-content.js`. This is breadth-first syllabus coverage, not yet the full depth, proof-writing practice or timed-mock layer described below.
 
 ## 1. Product decision
 
@@ -212,28 +212,30 @@ Review scheduling should target **skills and theorem cards**, not just individua
 
 ## 10. Course map
 
-The first lesson of each major unit can be available from day one for school synchronization, but lessons inside a unit unlock sequentially. Reviews are cross-unit once skills are unlocked.
+Implemented v1 coverage is intentionally breadth-first. Each lesson has explicit prerequisites, outcomes and an 8-12 minute estimate. The maths track unlocks independently from the Greek-etymology track; lessons inside the maths track still unlock sequentially.
 
-| Unit | Title | Syllabus | Exam target | Lessons/items |
-|---|---|---|---|---|
-| u0 | Διαγνωστικό και χάρτης εξέτασης | prerequisites | all | 4 lessons, diagnostic algebra/functions/logarithms/trig |
-| u1 | Συναρτήσεις, σύνθεση, αντίστροφη | 1.1-1.3 | A, B | 7 lessons, ~90 items |
-| u2 | Όρια στο x0 | 1.4-1.6 | A, B, C | 8 lessons, ~110 items |
-| u3 | Όρια στο άπειρο και συνέχεια | 1.7-1.8 | A, B, C, D | 8 lessons, ~110 items |
-| u4 | Παράγωγος και κανόνες | 2.1-2.4 | A, B, C | 9 lessons, ~130 items |
-| u5 | Rolle, ΘΜΤ, Fermat και συνέπειες | 2.5-2.7 | A, C, D | 8 lessons, ~120 items |
-| u6 | Μονοτονία, ακρότατα, ρίζες, ανισότητες | 2.6-2.7 | B, C, D | 8 lessons, ~130 items |
-| u7 | Κυρτότητα, ασύμπτωτες, De L’Hospital, χάραξη | 2.8-2.10 | A, B, C | 9 lessons, ~130 items |
-| u8 | Αρχικές και ορισμένο ολοκλήρωμα | 3.1, 3.4 | A, B, C, D | 8 lessons, ~110 items |
-| u9 | Θεμελιώδες θεώρημα και συνάρτηση F(x) | 3.5 | A, C, D | 5 lessons, ~70 items |
-| u10 | Εμβαδόν χωρίου | 3.7 | C, D | 6 lessons, ~80 items |
-| u11 | Σύνθεση επιπέδου Β | integrated | B | 6 lessons, ~60 linked tasks |
-| u12 | Σύνθεση επιπέδου Γ | integrated | C | 6 lessons, ~60 linked tasks |
-| u13 | Σύνθεση επιπέδου Δ και αποδείξεις | integrated | D | 7 lessons, ~60 linked tasks |
-| u14 | Παγίδες, θεωρία Α και γραπτή παρουσίαση | integrated | A/all | 6 lessons, ~100 cards |
-| u15 | Επαναλήψεις και προσομοιώσεις | integrated | all | rolling review + timed mocks |
+| Unit | Title | Syllabus coverage | Implemented lessons | Status |
+|---|---|---|---:|---|
+| m0 | Βάσεις και διαγνωστικό | prerequisite algebra, absolute values, domains, exponentials/logarithms/trig inputs | 4 | implemented |
+| m1 | Συναρτήσεις, σύνθεση, αντίστροφη | 1.1-1.3 | 5 | implemented |
+| m2 | Όρια και συνέχεια | 1.4-1.8 | 7 | implemented |
+| m3 | Παράγωγος και κανόνες | 2.1-2.4 | 5 | implemented |
+| m4 | Εφαρμογές παραγώγου | 2.5-2.10 | 8 | implemented |
+| m5 | Ολοκληρωτικός λογισμός | 3.1 limited, 3.4, 3.5 limited, 3.7 | 5 | implemented |
+| m6 | Σύνθεση για Πανελλήνιες | integrated A/B/C/D skills | 6 | implemented first pass |
 
-Approximate v1 scale: 105 planned lessons in the roadmap below, 1,200-1,500 graded interactions. At 8-12 minutes per lesson this is 14-21 hours of core lesson time: about 15 weeks at one lesson per day or 8 weeks at two lessons per day. Rolling review, synthesis and timed mocks are additional. Do not author all before piloting. Build u0-u4 first and validate with real use.
+Current implementation totals: **40 lessons, 81 concept items, 204 authored checks**. At 8-12 minutes per lesson, core first-pass material is about **5-8 hours**. One lesson per day is about **6 weeks**; two lessons per day about **3 weeks**. These figures cover only the authored core lessons, not spaced review, second-pass depth, theorem memorisation, handwritten proof practice or timed mocks.
+
+The original 15-unit/105-lesson map remains a useful depth target, not the implemented reality. In particular, the current pass does not yet provide:
+
+- multi-step exam problems with dependent B/C/D subquestions;
+- rich proof-ordering, fill-in-proof or error-spotting interactions;
+- graph plotting and interactive sign tables;
+- enough independent exercises per skill for secure mastery;
+- official past-paper timed mocks;
+- human-reviewed mathematical sign-off on every authored item.
+
+Approximate next-depth target: expand high-frequency exam skills first (composition/inverse, limits, monotonicity/extrema, Rolle/ΘΜΤ/IVT root arguments, integrals/area), while keeping every new item mapped to the syllabus and taxonomy. Do not present the current 40-lesson pass as a complete replacement for full exam preparation.
 
 ## 11. Past-paper content pipeline
 

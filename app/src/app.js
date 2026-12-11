@@ -613,21 +613,27 @@
       <div class="trailwrap">${trail()}</div>`;
   }
   function mathPilotCard() {
-    const done = !!S.done.u12l1;
-    const unit = IX.course.units.find((u) => u.id === "u12");
-    const lesson = unit.lessons[0], plan = unit.mathPlan;
+    const units = IX.course.units.filter((u) => u.track === "math");
+    if (!units.length) return "";
+    const plan = units[0].mathPlan;
+    const first = units[0].lessons[0];
+    const next = E.nextTrackNode(IX, S, "math");
+    const lesson = units.flatMap((u) => u.lessons).find((l) => !S.done[l.id]) || first;
+    const allDone = units.every((u) => u.lessons.every((l) => S.done[l.id]));
+    const started = units.some((u) => u.lessons.some((l) => S.done[l.id]));
     return `<section class="card mathpilot">
-      <div style="min-width:0;flex:1"><div class="eyebrow">Πανελλήνιες 2027 · pilot</div><h3>Μαθηματικά Προσανατολισμού</h3><p class="muted" style="font-weight:700">Σύνθεση, αντίστροφη και πεδία. Πρώτο μάθημα στα ελληνικά.</p>
-        <div class="mathmeta"><span>~${lesson.minutes}′ μάθημα</span><span>${plan.coreLessons} μαθήματα v1</span><span>${plan.coreHours[0]}-${plan.coreHours[1]} ώρες ύλης</span></div>
+      <div style="min-width:0;flex:1"><div class="eyebrow">Πανελλήνιες 2027 · beta</div><h3>Μαθηματικά Προσανατολισμού</h3><p class="muted" style="font-weight:700">Πλήρης πρώτη κάλυψη ύλης: βάσεις, όρια, παράγωγοι, ολοκληρώματα και σύνθεση.</p>
+        <div class="mathmeta"><span>Επόμενο ~${lesson.minutes || 10}′</span><span>${plan.coreLessons} μαθήματα</span><span>${plan.coreHours[0]}-${plan.coreHours[1]} ώρες ύλης</span></div>
+        <p class="mathprereq"><b>Επόμενο:</b> ${esc(lesson.title)}</p>
         <p class="mathprereq"><b>Χρειάζεσαι:</b> ${lesson.prereq.map(esc).join(" · ")}</p>
         <p class="mathprereq"><b>Θα μάθεις:</b> ${lesson.outcomes.map(esc).join(" · ")}</p>
         <details class="mathdetails"><summary>Πλήρες roadmap, χρόνος και προαπαιτούμενα</summary>
           <p><b>Εκτίμηση:</b> ${plan.coreHours[0]}-${plan.coreHours[1]} ώρες καθαρού μαθήματος. ${plan.pace.map((x) => `${esc(x.rate)} → ${esc(x.elapsed)}`).join("; ")}.</p>
           <p class="muted">${esc(plan.caveat)}</p>
-          ${plan.roadmap.map((x) => `<div class="roadrow"><div><b>${esc(x.code)} · ${esc(x.title)}</b><span>${x.status === "pilot" ? "pilot τώρα" : "προγραμματισμένο"}${x.lessons ? ` · ${x.lessons} μαθήματα` : ""}</span></div><p>${esc(x.prereq)}</p></div>`).join("")}
+          ${units.map((u) => `<div class="roadrow"><div><b>${esc(u.title)}</b><span>${u.lessons.length} μαθήματα · implemented</span></div><p>${esc(u.blurb)}</p>${u.lessons.map((l) => `<div class="roadlesson"><b>${esc(l.title)}</b><span>~${l.minutes}′ · Χρειάζεσαι: ${l.prereq.map(esc).join(", ")}</span></div>`).join("")}</div>`).join("")}
         </details>
       </div>
-      <button class="btn small" data-start="u12l1">${done ? "Ξανά" : "Ξεκίνα"}</button>
+      <button class="btn small" data-start="${next ? next.id : first.id}">${allDone ? "Επανάληψη" : started ? "Συνέχισε" : "Ξεκίνα"}</button>
     </section>`;
   }
 
@@ -656,12 +662,16 @@
     const next = E.nextNode(IX, S);
     const offsets = [0, 60, 90, 60, 0, -60, -90, -60];
     let k = 0;
+    const firstMathUnit = IX.course.units.findIndex((u) => u.track === "math");
     return IX.course.units.map((u, ui2) => {
       const uNodes = nodes.filter((n) => n.unitId === u.id);
       const unlocked = E.isUnlocked(IX, S, uNodes[0].id);
-      return `<section class="unit">
+      const mathIndex = u.track === "math" ? IX.course.units.slice(0, ui2).filter((x) => x.track === "math").length + 1 : 0;
+      const unitLabel = u.track === "math" ? `Μαθηματικά · Ενότητα ${mathIndex}` : `Unit ${ui2 + 1}`;
+      const mathIntro = ui2 === firstMathUnit ? `<div class="math-section"><div class="eyebrow">Πανελλήνιες 2027</div><h2>Μαθηματικά Προσανατολισμού</h2><p>Ξεχωριστή πορεία από την ελληνική ετυμολογία. Κάθε ενότητα ξεκλειδώνει με τη σειρά της.</p></div>` : "";
+      return `${mathIntro}<section class="unit ${u.track === "math" ? "math-unit" : ""}">
         <div class="unit-head ${unlocked ? "" : "locked"}">
-          <div style="min-width:0"><div class="eyebrow">Unit ${ui2 + 1}</div><h2>${esc(u.title)}</h2><p>${esc(u.blurb)}</p></div>
+          <div style="min-width:0"><div class="eyebrow">${unitLabel}</div><h2>${esc(u.title)}</h2><p>${esc(u.blurb)}</p></div>
           <button class="present" data-huddle="${u.id}" title="Present this unit to the team">Huddle</button>
         </div>
         <div class="trail">${uNodes.map((n) => {
@@ -1287,7 +1297,8 @@
     const acc = run.scored ? Math.round((run.right / run.scored) * 100) : 100;
     const secs = Math.round((Date.now() - run.start) / 1000);
     const star = starMoment({ perfect, goalHit: prevTodayXp < S.goal && (S.days[t] || 0) >= S.goal });
-    const nextUp = run.mode === "lesson" || run.mode === "roundup" ? E.nextNode(IX, S) : null;
+    const runUnit = run.node && IX.course.units.find((u) => u.id === run.node.unitId);
+    const nextUp = run.mode === "lesson" || run.mode === "roundup" ? E.nextTrackNode(IX, S, (runUnit && runUnit.track) || "greek") : null;
     sfx.done(); confetti();
     const streakLine = !wasActive && st.streakUp ? (st.usedFreeze ? `A freeze saved your streak. ${S.streak} days!` : S.streak > 1 ? `${S.streak}-day streak! ${before === 0 ? "" : "Keep it rolling."}` : "Day 1 of your streak. See you tomorrow.") : `Streak: ${S.streak} days.`;
     shell(`<div class="results">

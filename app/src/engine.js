@@ -178,20 +178,22 @@ const Engine = (() => {
         }
       }
     }
+    const unitTrack = new Map(course.units.map((u) => [u.id, u.track || "greek"]));
     const roots = [...items.values()].filter((i) => i.kind === "root");
     const ideas = [...items.values()].filter((i) => i.kind === "idea");
     const origins = [...items.values()].filter((i) => i.kind === "origin");
     const examples = roots.flatMap((r) => r.ex.map(([w, def, parts]) => ({ w, def, parts, rootId: r.id })));
     const tilePool = [...new Set(examples.flatMap((e) => e.parts))];
-    return { course, items, lessons, unitOf, roots, ideas, origins, examples, tilePool };
+    return { course, items, lessons, unitOf, unitTrack, roots, ideas, origins, examples, tilePool };
   }
 
   /** Path order unlock: a lesson opens when the one before it is done. Each unit ends with a roundup. */
   function pathNodes(ix) {
     const nodes = [];
     for (const u of ix.course.units) {
-      u.lessons.forEach((l, i) => nodes.push({ id: l.id, unitId: u.id, title: l.title, letter: GREEK_LETTERS[i] || "•", kind: "lesson" }));
-      nodes.push({ id: `${u.id}-review`, unitId: u.id, title: "Unit roundup", letter: "Ω", kind: "roundup" });
+      const track = u.track || "greek";
+      u.lessons.forEach((l, i) => nodes.push({ id: l.id, unitId: u.id, title: l.title, letter: GREEK_LETTERS[i] || "•", kind: "lesson", track }));
+      nodes.push({ id: `${u.id}-review`, unitId: u.id, title: "Unit roundup", letter: "Ω", kind: "roundup", track });
     }
     return nodes;
   }
@@ -200,9 +202,16 @@ const Engine = (() => {
     return pathNodes(ix).find((n) => !s.done[n.id]) || null;
   }
   function isUnlocked(ix, s, nodeId) {
+    if (s.done && s.done[nodeId]) return true;
     const nodes = pathNodes(ix);
     const i = nodes.findIndex((n) => n.id === nodeId);
-    return i === 0 || (i > 0 && !!s.done[nodes[i - 1].id]) || !!s.done[nodeId];
+    if (i < 0) return false;
+    const track = nodes[i].track || "greek";
+    const previous = nodes.slice(0, i).filter((n) => n.track === track).pop();
+    return !previous || !!(s.done && s.done[previous.id]);
+  }
+  function nextTrackNode(ix, s, track) {
+    return pathNodes(ix).filter((n) => n.track === track).find((n) => !s.done[n.id]) || null;
   }
 
   // ---------- randomness ----------
@@ -363,13 +372,16 @@ const Engine = (() => {
   function buildLesson(ix, s, lessonId, seed, { short = false } = {}) {
     const r = rng(seed);
     const lesson = ix.lessons.find((l) => l.id === lessonId);
+    const lessonUnit = ix.course.units.find((u) => u.lessons.some((l) => l.id === lessonId));
+    const lessonTrack = (lessonUnit && lessonUnit.track) || "greek";
+    const sameTrack = (id) => (ix.unitTrack.get(ix.unitOf.get(id)) || "greek") === lessonTrack;
     const own = lesson.items.map((x) => ix.items.get(x.id));
     // Carry-over: items of finished lessons that were never introduced.
     // Not into an all-origin ("Is it Greek?") lesson: that one has its own format.
     const carried = short || own.every((x) => x.kind === "origin") ? [] : ix.lessons
       .filter((l) => l.id !== lessonId && s.done && s.done[l.id])
       .flatMap((l) => l.items.map((x) => ix.items.get(x.id)))
-      .filter((it) => it && !(s.items && s.items[it.id]) && it.kind !== "origin");
+      .filter((it) => it && sameTrack(it.id) && !(s.items && s.items[it.id]) && it.kind !== "origin");
     const mathLesson = own.every((x) => x.kind === "math");
     const its = short && !mathLesson ? own.slice(0, SHORT_ITEMS) : [...carried, ...own];
     const steps = [];
@@ -389,7 +401,7 @@ const Engine = (() => {
       }
       steps.push(...shuffle(later.filter(Boolean), r));
       const ownIds = new Set(its.map((x) => x.id));
-      const older = dueItems(s, dayKey()).filter((id) => !ownIds.has(id) && ix.items.has(id)).slice(0, 2);
+      const older = dueItems(s, dayKey()).filter((id) => !ownIds.has(id) && ix.items.has(id) && sameTrack(id)).slice(0, 2);
       for (const id of older) steps.push(qReview(ix, ix.items.get(id), r));
       return steps;
     }
@@ -425,7 +437,7 @@ const Engine = (() => {
 
     // Interleave: one or two older items that are due (or weakest).
     const ownIds = new Set(its.map((x) => x.id));
-    const older = dueItems(s, dayKey()).filter((id) => !ownIds.has(id) && ix.items.has(id)).slice(0, 2);
+    const older = dueItems(s, dayKey()).filter((id) => !ownIds.has(id) && ix.items.has(id) && sameTrack(id)).slice(0, 2);
     for (const id of older) steps.push(qReview(ix, ix.items.get(id), r));
     return steps;
   }
@@ -513,7 +525,7 @@ const Engine = (() => {
     dayKey, addDays, daysBetween, weekKey, isWeekend, missedWeekdays,
     GOALS, freshState, touchStreak, liveStreak, addXp, weekXp,
     INTERVALS, learn, grade, dueItems,
-    indexCourse, pathNodes, nextNode, isUnlocked,
+    indexCourse, pathNodes, nextNode, nextTrackNode, isUnlocked,
     rng, shuffle, buildLesson, buildRoundup, buildPractice, rodeoQuestion, qReview, qMath,
     labelOf, meaningOf, BADGES, awardBadges,
   };

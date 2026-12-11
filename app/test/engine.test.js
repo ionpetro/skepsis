@@ -343,7 +343,7 @@ test("badges trigger under exact threshold conditions", () => {
 test("math pilot lesson teaches composition and inverse functions with explicit Greek questions", () => {
   const s = E.freshState();
   for (let seed = 1; seed <= 20; seed++) {
-    const steps = E.buildLesson(IX, s, "u12l1", seed);
+    const steps = E.buildLesson(IX, s, "m1l1", seed);
     assert.ok(steps.length >= 9, `math lesson has ${steps.length} steps`);
     assert.equal(steps.filter((q) => q.type === "intro").length, 3, "three concept intros");
     assert.ok(steps.some((q) => q.type === "type"), "has typed production");
@@ -351,26 +351,43 @@ test("math pilot lesson teaches composition and inverse functions with explicit 
     steps.forEach((q, i) => checkQ(q, `math#${i} seed ${seed}`));
     const review = E.qReview(IX, IX.items.get("m-inverse"), E.rng(seed));
     checkQ(review, `math review seed ${seed}`);
-    const short = E.buildLesson(IX, E.freshState(), "u12l1", seed, { short: true });
+    const short = E.buildLesson(IX, E.freshState(), "m1l1", seed, { short: true });
     assert.equal(short.filter((q) => q.type === "intro").length, 3, "math pilot is not truncated by first-time vocabulary mode");
   }
 });
 
-test("math course roadmap exposes consistent time and prerequisite metadata", () => {
-  const unit = COURSE.units.find((u) => u.id === "u12");
-  assert.ok(unit.mathPlan, "mathPlan missing");
-  const plan = unit.mathPlan;
-  const planned = plan.roadmap.reduce((n, x) => n + x.lessons, 0);
-  assert.equal(planned, plan.coreLessons, "roadmap lesson count must match displayed total");
-  assert.deepEqual(plan.coreHours, [14, 21], "105 lessons at 8-12 minutes are 14-21 hours");
-  for (const row of plan.roadmap) {
-    for (const k of ["code", "title", "status", "prereq"]) assert.ok(row[k], `${row.code}: ${k}`);
-    assert.equal(typeof row.lessons, "number", `${row.code}: lessons`);
+test("math course exposes full coverage metadata, prerequisites and independent progression", () => {
+  const units = COURSE.units.filter((u) => u.track === "math");
+  assert.equal(units.length, 7, "seven maths units");
+  const lessons = units.flatMap((u) => u.lessons);
+  assert.equal(lessons.length, 40, "forty full-coverage maths lessons");
+  const plan = units[0].mathPlan;
+  assert.ok(plan, "mathPlan missing");
+  assert.equal(plan.coreLessons, lessons.length, "displayed total must match real lessons");
+  assert.equal(plan.roadmap.reduce((n, row) => n + row.lessons, 0), lessons.length, "roadmap rows must match real lessons");
+  assert.deepEqual(plan.coreHours, [5, 8], "40 lessons at 8-12 minutes are about 5-8 hours");
+  for (const lesson of lessons) {
+    assert.equal(typeof lesson.minutes, "number", `${lesson.id}: minutes`);
+    assert.ok(lesson.minutes >= 8 && lesson.minutes <= 12, `${lesson.id}: 8-12 minute lesson`);
+    assert.ok(lesson.prereq.length >= 2, `${lesson.id}: prerequisites`);
+    assert.ok(lesson.outcomes.length >= 2, `${lesson.id}: outcomes`);
   }
-  const lesson = unit.lessons[0];
-  assert.equal(typeof lesson.minutes, "number", "lesson minutes");
-  assert.ok(lesson.prereq.length >= 3, "lesson prerequisites");
-  assert.ok(lesson.outcomes.length >= 3, "lesson outcomes");
+
+  const s = E.freshState();
+  assert.equal(E.isUnlocked(IX, s, "m0l1"), true, "maths track starts independently of the Greek course");
+  assert.equal(E.isUnlocked(IX, s, "m0l2"), false, "second maths lesson still follows the maths chain");
+  s.done.m0l1 = true;
+  assert.equal(E.isUnlocked(IX, s, "m0l2"), true, "maths progression advances inside the maths track");
+  assert.equal(E.isUnlocked(IX, s, "m1l1"), false, "later maths unit waits for prior maths roundup");
+
+  const mixed = E.freshState();
+  mixed.done["u1l0"] = true;
+  mixed.done["m1l1"] = true;
+  for (const id of ["eros", "m-composition"]) mixed.items[id] = { box: 1, due: "2000-01-01", right: 0, wrong: 0 };
+  const mathSteps = E.buildLesson(IX, mixed, "m0l1", 4);
+  const greekSteps = E.buildLesson(IX, mixed, "u1l1", 4);
+  assert.ok(!mathSteps.some((q) => q.itemId === "eros"), "Greek carry-over stays out of maths lessons");
+  assert.ok(!greekSteps.some((q) => q.itemId === "m-composition"), "maths carry-over stays out of Greek lessons");
 });
 
 test("math items stay out of the 8-second vocabulary rodeo", () => {

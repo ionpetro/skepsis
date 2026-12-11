@@ -13,10 +13,12 @@ try {
 } catch { /* no .env: build without analytics */ }
 const { buildSite } = await import("./site.mjs");
 const r = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
-const strip = (js) => js.replace(/^if \(typeof module[^\n]*\n?/m, "");
+const strip = (js) => js.replace(/^if \(typeof module[\s\S]*$/m, "");
 const out = r("./src/shell.html")
   .replace("/*STYLE*/", () => r("./src/style.css"))
-  .replace("/*CONTENT*/", () => strip(r("./src/content.js")))
+  .replace("/*CONTENT*/", () => `${strip(r("./src/content.js"))}
+${strip(r("./src/math-content.js"))}
+COURSE.units.push(...MATH_UNITS);`)
   .replace("/*ENGINE*/", () => strip(r("./src/engine.js")))
   .replace("/*APP*/", () => r("./src/app.js"));
 mkdirSync(new URL("./dist/", import.meta.url), { recursive: true });
