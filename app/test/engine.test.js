@@ -369,12 +369,12 @@ test("math course exposes full coverage metadata, prerequisites and independent 
   const units = COURSE.units.filter((u) => u.track === "math");
   assert.equal(units.length, 7, "seven maths units");
   const lessons = units.flatMap((u) => u.lessons);
-  assert.equal(lessons.length, 43, "forty-three full-coverage maths lessons");
+  assert.equal(lessons.length, 44, "forty-four full-coverage maths lessons");
   const plan = units[0].mathPlan;
   assert.ok(plan, "mathPlan missing");
   assert.equal(plan.coreLessons, lessons.length, "displayed total must match real lessons");
   assert.equal(plan.roadmap.reduce((n, row) => n + row.lessons, 0), lessons.length, "roadmap rows must match real lessons");
-  assert.deepEqual(plan.coreHours, [6, 9], "43 lessons at 8-12 minutes are about 6-9 hours");
+  assert.deepEqual(plan.coreHours, [6, 9], "44 lessons at 8-12 minutes are about 6-9 hours");
   for (const lesson of lessons) {
     assert.equal(typeof lesson.minutes, "number", `${lesson.id}: minutes`);
     assert.ok(lesson.minutes >= 8 && lesson.minutes <= 12, `${lesson.id}: 8-12 minute lesson`);
@@ -397,6 +397,13 @@ test("math course exposes full coverage metadata, prerequisites and independent 
   const greekSteps = E.buildLesson(IX, mixed, "u1l1", 4);
   assert.ok(!mathSteps.some((q) => q.itemId === "eros"), "Greek carry-over stays out of maths lessons");
   assert.ok(!greekSteps.some((q) => q.itemId === "m-composition"), "maths carry-over stays out of Greek lessons");
+});
+
+test("dependent maths exam parts stay contiguous and carry their common stem", () => {
+  const steps = E.buildLesson(IX, E.freshState(), "m4l9", 11);
+  const parts = steps.filter((q) => q.part).map((q) => q.part);
+  assert.deepEqual(parts, ["Β1", "Β2", "Γ1", "Γ2"]);
+  assert.ok(steps.filter((q) => q.part).every((q) => q.stem.includes("f(x)=x³−3x+1")));
 });
 
 test("math items stay out of the 8-second vocabulary rodeo", () => {

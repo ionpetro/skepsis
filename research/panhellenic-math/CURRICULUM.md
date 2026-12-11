@@ -1,6 +1,6 @@
 # Panhellenic mathematics course plan for Skepsis
 
-Drafted 2026-12-10. Updated 2026-12-11 after the first full-coverage implementation pass: 7 maths units, 43 lessons, 87 concept items and 220 authored checks are now implemented in `app/src/math-content.js`. This is breadth-first syllabus coverage, not yet the full depth, proof-writing practice or authentic timed past-paper layer described below.
+Drafted 2026-12-10. Updated 2026-12-11 after the first full-coverage implementation pass: 7 maths units, 44 lessons, 89 concept items and 227 authored checks are now implemented in `app/src/math-content.js`. This is breadth-first syllabus coverage, not yet the full depth, proof-writing practice or authentic timed past-paper layer described below.
 
 ## 1. Product decision
 
@@ -220,11 +220,11 @@ Implemented v1 coverage is intentionally breadth-first. Each lesson has explicit
 | m1 | Συναρτήσεις, σύνθεση, αντίστροφη | 1.1-1.3 | 5 | implemented |
 | m2 | Όρια και συνέχεια | 1.4-1.8 | 7 | implemented |
 | m3 | Παράγωγος και κανόνες | 2.1-2.4 | 5 | implemented |
-| m4 | Εφαρμογές παραγώγου | 2.5-2.10 | 8 | implemented |
+| m4 | Εφαρμογές παραγώγου | 2.5-2.10 | 9 | implemented; first chained root-proof slice |
 | m5 | Ολοκληρωτικός λογισμός | 3.1 limited, 3.4, 3.5 limited, 3.7 | 8 | implemented; first deep area slice |
 | m6 | Σύνθεση για Πανελλήνιες | integrated A/B/C/D skills | 6 | implemented first pass |
 
-Current implementation totals: **43 lessons, 87 concept items, 220 authored checks**. At 8-12 minutes per lesson, core first-pass material is about **6-9 hours**. One lesson per day is about **6 weeks**; two lessons per day about **3 weeks**. These figures cover only the authored core lessons, not spaced review, second-pass depth, theorem memorisation, handwritten proof practice or authentic timed mocks.
+Current implementation totals: **44 lessons, 89 concept items, 227 authored checks**. At 8-12 minutes per lesson, core first-pass material is about **6-9 hours**. One lesson per day is about **6 weeks**; two lessons per day about **3 weeks**. These figures cover only the authored core lessons, not spaced review, second-pass depth, theorem memorisation, handwritten proof practice or authentic timed mocks.
 
 The original 15-unit/105-lesson map remains a useful depth target, not the implemented reality. In particular, the current pass does not yet provide:
 
@@ -235,7 +235,7 @@ The original 15-unit/105-lesson map remains a useful depth target, not the imple
 - official past-paper timed mocks;
 - human-reviewed mathematical sign-off on every authored item.
 
-Approximate next-depth target: expand high-frequency exam skills first (composition/inverse, limits, monotonicity/extrema, Rolle/ΘΜΤ/IVT root arguments, integrals/area), while keeping every new item mapped to the syllabus and taxonomy. Do not present the current 43-lesson pass as a complete replacement for full exam preparation. The first deeper vertical slice now covers area/sign-splitting/intersections/setup with step-ordering and error-spotting interactions; expand the same treatment to other high-frequency skills.
+Approximate next-depth target: expand high-frequency exam skills first (composition/inverse, limits, monotonicity/extrema, Rolle/ΘΜΤ/IVT root arguments, integrals/area), while keeping every new item mapped to the syllabus and taxonomy. Do not present the current 44-lesson pass as a complete replacement for full exam preparation. The first deeper vertical slices now cover area/sign-splitting/intersections/setup with step-ordering/error-spotting and a chained cubic-root proof with persistent exam stems. Expand the same treatment to other high-frequency skills.
 
 ## 11. Past-paper content pipeline
 

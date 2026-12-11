@@ -334,7 +334,7 @@ const Engine = (() => {
   function qMath(ix, it, r, qi = 0, label = "Μαθηματικά") {
     const q = (it.quiz || [])[qi];
     if (!q) return null;
-    const base = { itemId: it.id, label, explain: `${q.why || ""} ${it.src ? `Πηγή: ${it.src}` : ""}`.trim() };
+    const base = { itemId: it.id, label, explain: `${q.why || ""} ${it.src ? `Πηγή: ${it.src}` : ""}`.trim(), ...(q.part ? { part: q.part, stem: q.stem || it.stem || "" } : {}) };
     if (q.t === "mcq") return { ...base, type: "mcq", prompt: q.q, options: shuffle(q.options, r), answer: q.a };
     if (q.t === "tf") return { ...base, type: "tf", prompt: q.q, answer: !!q.a, math: true };
     if (q.t === "type") return { ...base, type: "type", prompt: q.q, answer: q.a[0], accepted: q.a, cas: q.cas !== false, placeholder: q.placeholder || "Γράψε την απάντηση…" };
@@ -398,8 +398,13 @@ const Engine = (() => {
       const later = [];
       for (const it of its) {
         steps.push({ type: "intro", itemId: it.id });
-        steps.push(qMath(ix, it, r, 0));
-        for (let qi = 1; qi < (it.quiz || []).length; qi++) later.push(qMath(ix, it, r, qi));
+        const chained = (it.quiz || []).some((q) => q.part);
+        if (chained) {
+          for (let qi = 0; qi < (it.quiz || []).length; qi++) steps.push(qMath(ix, it, r, qi));
+        } else {
+          steps.push(qMath(ix, it, r, 0));
+          for (let qi = 1; qi < (it.quiz || []).length; qi++) later.push(qMath(ix, it, r, qi));
+        }
       }
       steps.push(...shuffle(later.filter(Boolean), r));
       const ownIds = new Set(its.map((x) => x.id));

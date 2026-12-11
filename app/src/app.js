@@ -1035,7 +1035,8 @@
     return `<section class="hero welcome">${mascot("happy")}<div class="bubble">Howdy, I'm Homer. <b>Skepsis</b> shows you the Greek hiding in everyday English. <span class="muted">5 quick taps, about a minute. No sign-up.</span></div></section>`;
   }
   function header(q) {
-    return `${welcome(q)}<div class="qlabel ${q.guess ? "guess" : ""}">${esc(q.label)}${q.guess ? " · no penalty" : ""}</div>`;
+    const exam = q.stem ? `<div class="examstem"><div class="eyebrow">${esc(q.part || "Θέμα")}</div><p>${esc(q.stem)}</p></div>` : "";
+    return `${welcome(q)}<div class="qlabel ${q.guess ? "guess" : ""}">${esc(q.label)}${q.guess ? " · no penalty" : ""}</div>${exam}`;
   }
 
   function drawMcq(q) {

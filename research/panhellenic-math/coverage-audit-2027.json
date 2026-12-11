@@ -1479,6 +1479,58 @@
               "status": "authored-needs-human-mathematical-review"
             }
           ]
+        },
+        {
+          "lesson": "m4l9",
+          "title": "Ρίζες και μονοτονία: εξεταστική αλυσίδα",
+          "minutes": 10,
+          "prereq": [
+            "κρίσιμα σημεία",
+            "μονοτονία",
+            "Bolzano"
+          ],
+          "outcomes": [
+            "χτίζω πολύβημη απόδειξη πλήθους ριζών",
+            "διακρίνω ύπαρξη από μοναδικότητα"
+          ],
+          "sections": [
+            "2.6"
+          ],
+          "items": [
+            {
+              "id": "m4-root-chain",
+              "title": "Πλήθος ριζών κυβικής",
+              "section": "2.6",
+              "exam": [
+                "Β",
+                "Γ",
+                "Δ"
+              ],
+              "checks": 4,
+              "types": [
+                "type",
+                "mcq",
+                "order"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            },
+            {
+              "id": "m4-root-proof-traps",
+              "title": "Παγίδες απόδειξης ριζών",
+              "section": "2.6",
+              "exam": [
+                "Γ",
+                "Δ"
+              ],
+              "checks": 3,
+              "types": [
+                "spot",
+                "tf",
+                "mcq"
+              ],
+              "status": "authored-needs-human-mathematical-review"
+            }
+          ]
         }
       ]
     },
