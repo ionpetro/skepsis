@@ -573,9 +573,7 @@
 
   // ---------- learn tab ----------
   function rootOfDay() {
-    const all = [...IX.items.values()].filter((x) => x.kind !== "origin");
-    const n = Math.abs(E.daysBetween("2026-01-01", today()));
-    return all[(n * 7) % all.length]; // same item for the whole team on a given day
+    return E.dailyRoot(IX, today()); // same item for the whole team on a given day
   }
   function slackText(it) {
     if (it.kind === "root") return `*${it.root}* (${it.gr}) = ${it.m}\n${it.say}\nTexas take: ${it.hook}\nWords: ${it.ex.map((e) => e[0]).join(", ")}`;

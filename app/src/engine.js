@@ -446,10 +446,16 @@ const Engine = (() => {
     return shuffle(picked, r).map((it) => qReview(ix, it, r));
   }
 
-  /** One deterministic decode puzzle per calendar day, always on a root's held-back third example. */
+  /** One deterministic root per calendar day, shared by Root of the day and Daily decode. */
+  function dailyRoot(ix, key = dayKey()) {
+    const n = Math.max(0, daysBetween("2026-01-01", key));
+    return ix.roots[(n * 7) % ix.roots.length];
+  }
+
+  /** One deterministic decode puzzle per calendar day, always on the daily root's held-back third example. */
   function dailyDecode(ix, key = dayKey()) {
     const n = Math.max(0, daysBetween("2026-01-01", key));
-    const it = ix.roots[(n * 11) % ix.roots.length];
+    const it = dailyRoot(ix, key);
     return { item: it, question: qDecode(ix, it, 2, rng(n + 20260101), { label: "Daily decode" }) };
   }
 
@@ -491,7 +497,7 @@ const Engine = (() => {
     GOALS, freshState, touchStreak, liveStreak, addXp, weekXp,
     INTERVALS, learn, grade, dueItems,
     indexCourse, pathNodes, nextNode, isUnlocked,
-    rng, shuffle, buildLesson, buildRoundup, buildPractice, dailyDecode, rodeoQuestion, qReview,
+    rng, shuffle, buildLesson, buildRoundup, buildPractice, dailyRoot, dailyDecode, rodeoQuestion, qReview,
     labelOf, meaningOf, BADGES, awardBadges,
   };
 })();
