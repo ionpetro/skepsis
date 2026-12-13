@@ -139,6 +139,7 @@
     trail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5"/></svg>',
     temple: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 9 12 3l9 6zM5 9v9M9.6 9v9M14.4 9v9M19 9v9M3 21h18M4 18h16"/></svg>',
     scroll: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h11a2 2 0 0 1 2 2v1h-4M7 4a2 2 0 0 0-2 2v12a2 2 0 0 1-2 2h11a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2M8.5 9h5M8.5 13h5"/></svg>',
+    sigma: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 5H7l6 7-6 7h10"/></svg>',
     helmet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a8 8 0 0 0-8 8v9h5v-6h6v6h5v-9a8 8 0 0 0-8-8zM12 3v8M8 3.8C9 2 15 2 16 3.8"/></svg>',
     redo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>',
     shoe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 21v-8a6 6 0 0 1 12 0v8M3.5 21H8M16 21h4.5"/><circle cx="7" cy="15" r=".6" fill="currentColor"/><circle cx="17" cy="15" r=".6" fill="currentColor"/><circle cx="8.6" cy="10" r=".6" fill="currentColor"/><circle cx="15.4" cy="10" r=".6" fill="currentColor"/></svg>',
@@ -405,6 +406,7 @@
   // The team board needs claude.ai's shared storage; the public website gets the anonymous weekly board instead.
   const TABS = [
     { id: "learn", label: "Learn", icon: I.trail },
+    { id: "math", label: "Maths", icon: I.sigma },
     IN_CLAUDE ? { id: "agora", label: "Team", icon: I.temple } : { id: "board", label: "Board", icon: I.trophy },
     { id: "teach", label: "Teach", icon: I.scroll },
     { id: "me", label: "Me", icon: I.helmet },
@@ -454,7 +456,7 @@
     // new visitors, most within 3 seconds). The claude.ai version keeps it for the team-board opt-in.
     if (!S.onboarded && !IN_CLAUDE) { S.onboarded = true; save(); track("onboarding_completed", { goal_xp: S.goal, auto: true }); }
     if (!S.onboarded) { app().innerHTML = topbar() + onboarding(); bindOnboarding(); return; }
-    const body = { learn: learnView, agora: agoraView, board: boardView, teach: teachView, me: meView }[ui.tab]();
+    const body = { learn: learnView, math: mathView, agora: agoraView, board: boardView, teach: teachView, me: meView }[ui.tab]();
     const learnCls = ui.tab === "learn" ? ` view-learn${!Object.keys(S.done).length && !S.xp ? " fresh" : ""}` : "";
     app().innerHTML = topbar(tabbar()) + `<main class="view${learnCls}">${body}${siteNote(ui.tab !== "learn")}</main>`;
     bindCommon();
@@ -572,7 +574,7 @@
 
   // ---------- learn tab ----------
   function rootOfDay() {
-    const all = [...IX.items.values()].filter((x) => x.kind !== "origin");
+    const all = [...IX.items.values()].filter((x) => x.kind === "root" || x.kind === "idea");
     const n = Math.abs(E.daysBetween("2026-01-01", today()));
     return all[(n * 7) % all.length]; // same item for the whole team on a given day
   }
@@ -600,7 +602,7 @@
       <button class="btn block l-start" data-start="${next.id}">Start lesson 1 · 2 min</button>
       <p class="muted l-hint" style="text-align:center;font-size:13px;font-weight:700;margin-top:-8px">No sign-up. No hearts, no penalties.</p>
       ${learnRail(learned, due, rod, "home_new", false)}
-      <div class="trailwrap">${trail()}</div>`;
+      <div class="trailwrap">${trail("greek")}</div>`;
     }
     return `
       <section class="hero">${mascot(todayXp >= S.goal ? "cheer" : "happy")}<div class="bubble">${esc(greet)}</div></section>
@@ -610,14 +612,40 @@
         ${next ? `<button class="btn" data-start="${next.id}">${Object.keys(S.done).length ? "Continue" : "Start"}</button>` : ""}
       </section>
       ${learnRail(learned, due, rod, "home", !!Object.keys(S.done).length)}
-      <div class="trailwrap">${trail()}</div>`;
+      <div class="trailwrap">${trail("greek")}</div>`;
   }
+  function mathPilotCard() {
+    const units = IX.course.units.filter((u) => u.track === "math");
+    if (!units.length) return "";
+    const plan = units[0].mathPlan;
+    const first = units[0].lessons[0];
+    const next = E.nextTrackNode(IX, S, "math");
+    const lesson = units.flatMap((u) => u.lessons).find((l) => !S.done[l.id]) || first;
+    const allDone = units.every((u) => u.lessons.every((l) => S.done[l.id]));
+    const started = units.some((u) => u.lessons.some((l) => S.done[l.id]));
+    return `<section class="card mathpilot">
+      <div style="min-width:0;flex:1"><div class="eyebrow">Πανελλήνιες 2027 · beta</div><h3>Μαθηματικά Προσανατολισμού</h3><p class="muted" style="font-weight:700">Πλήρης πρώτη κάλυψη ύλης: βάσεις, όρια, παράγωγοι, ολοκληρώματα και σύνθεση.</p>
+        <div class="mathmeta"><span>Επόμενο ~${lesson.minutes || 10}′</span><span>${plan.coreLessons} μαθήματα</span><span>${plan.coreHours[0]}-${plan.coreHours[1]} ώρες ύλης</span></div>
+        <p class="mathprereq"><b>Επόμενο:</b> ${esc(lesson.title)}</p>
+        <p class="mathprereq"><b>Χρειάζεσαι:</b> ${lesson.prereq.map(esc).join(" · ")}</p>
+        <p class="mathprereq"><b>Θα μάθεις:</b> ${lesson.outcomes.map(esc).join(" · ")}</p>
+        <details class="mathdetails"><summary>Πλήρες roadmap, χρόνος και προαπαιτούμενα</summary>
+          <p><b>Εκτίμηση:</b> ${plan.coreHours[0]}-${plan.coreHours[1]} ώρες καθαρού μαθήματος. ${plan.pace.map((x) => `${esc(x.rate)} → ${esc(x.elapsed)}`).join("; ")}.</p>
+          <p class="muted">${esc(plan.caveat)}</p>
+          ${units.map((u) => `<div class="roadrow"><div><b>${esc(u.title)}</b><span>${u.lessons.length} μαθήματα · implemented</span></div><p>${esc(u.blurb)}</p>${u.lessons.map((l) => `<div class="roadlesson"><b>${esc(l.title)}</b><span>~${l.minutes}′ · Χρειάζεσαι: ${l.prereq.map(esc).join(", ")}</span></div>`).join("")}</div>`).join("")}
+        </details>
+      </div>
+      <button class="btn small" data-start="${next ? next.id : first.id}">${allDone ? "Επανάληψη" : started ? "Συνέχισε" : "Ξεκίνα"}</button>
+    </section>`;
+  }
+
   /** The secondary Learn-tab blocks (promo, practice/rodeo, root of the day): display:contents on mobile, one desktop rail. */
   function learnRail(learned, due, rod, appWhere, withFocus) {
     return `<div class="learn-rail">
       ${ethicalBanner()}
       ${appCard(appWhere)}
       ${withFocus ? focusPicker() : ""}
+      ${mathPilotCard()}
       <section class="quick">
         <button class="tile" data-act="practice" ${learned < 2 ? "disabled" : ""}><span style="color:var(--olive)">${I.redo}</span><b>Practice</b><span>${learned < 2 ? "Unlocks after lesson 1" : due ? `${due} due for review` : "Strengthen weak spots"}</span></button>
         <button class="tile" data-act="rodeo"><span style="color:var(--flame)">${I.shoe}</span><b>Rodeo</b><span>8 seconds a question · best ${S.rodeoBest}</span></button>
@@ -631,18 +659,23 @@
     </div>`;
   }
 
-  function trail() {
+  function trail(trackFilter = null) {
     const nodes = E.pathNodes(IX);
-    const next = E.nextNode(IX, S);
+    const next = trackFilter ? E.nextTrackNode(IX, S, trackFilter) : E.nextNode(IX, S);
     const offsets = [0, 60, 90, 60, 0, -60, -90, -60];
     let k = 0;
-    return IX.course.units.map((u, ui2) => {
+    const firstMathUnit = IX.course.units.findIndex((u) => u.track === "math");
+    const shownUnits = trackFilter ? IX.course.units.filter((u) => (u.track || "greek") === trackFilter) : IX.course.units;
+    return shownUnits.map((u, ui2) => {
       const uNodes = nodes.filter((n) => n.unitId === u.id);
       const unlocked = E.isUnlocked(IX, S, uNodes[0].id);
-      return `<section class="unit">
+      const mathIndex = u.track === "math" ? IX.course.units.slice(0, IX.course.units.indexOf(u)).filter((x) => x.track === "math").length + 1 : 0;
+      const unitLabel = u.track === "math" ? `Μαθηματικά · Ενότητα ${mathIndex}` : `Unit ${ui2 + 1}`;
+      const mathIntro = trackFilter !== "greek" && ui2 === firstMathUnit ? `<div class="math-section"><div class="eyebrow">Πανελλήνιες 2027</div><h2>Μαθηματικά Προσανατολισμού</h2><p>Ξεχωριστή πορεία από την ελληνική ετυμολογία. Κάθε ενότητα ξεκλειδώνει με τη σειρά της.</p></div>` : "";
+      return `${mathIntro}<section class="unit ${u.track === "math" ? "math-unit" : ""}">
         <div class="unit-head ${unlocked ? "" : "locked"}">
-          <div style="min-width:0"><div class="eyebrow">Unit ${ui2 + 1}</div><h2>${esc(u.title)}</h2><p>${esc(u.blurb)}</p></div>
-          <button class="present" data-huddle="${u.id}" title="Present this unit to the team">Huddle</button>
+          <div style="min-width:0"><div class="eyebrow">${unitLabel}</div><h2>${esc(u.title)}</h2><p>${esc(u.blurb)}</p></div>
+          ${u.track === "math" ? "" : `<button class="present" data-huddle="${u.id}" title="Present this unit to the team">Huddle</button>`}
         </div>
         <div class="trail">${uNodes.map((n) => {
           const done = !!S.done[n.id];
@@ -656,6 +689,46 @@
         }).join("")}</div>
       </section>`;
     }).join("");
+  }
+
+  const MATH_RESOURCES = [
+    ["Επίσημη εξεταστέα ύλη 2027 (ΦΕΚ)", "https://www.minedu.gov.gr/publications/90176_%CE%942_06_07_26_%CE%95%CE%9E%CE%95%CE%A4%CE%91%CE%A3%CE%A4%CE%95%CE%91_%CE%A5%CE%9B%CE%97_2027.pdf"],
+    ["Επίσημο σχολικό βιβλίο, Β΄ μέρος", "https://ebooks.edu.gr/ebooks/v/pdf/8547/2604/22-0273-01_Mathimatika-Teuchos-B_G-Lykeiou-Thetikon-Spoudon-kai-Spoudon-Oikonomias-Pliroforikis_Vivlio-Mathiti/"],
+    ["Θέματα παλιών Πανελληνίων", "https://panellinies.edu.gr/themata/mathematics/gel"],
+  ];
+  function mathProgress() {
+    const units = IX.course.units.filter((u) => u.track === "math");
+    const lessons = units.flatMap((u) => u.lessons);
+    const items = lessons.flatMap((l) => l.items);
+    const doneLessons = lessons.filter((l) => S.done[l.id]);
+    const rows = items.map((it) => ({ it, st: S.items[it.id] })).filter((x) => x.st);
+    const right = rows.reduce((n, x) => n + (x.st.right || 0), 0);
+    const wrong = rows.reduce((n, x) => n + (x.st.wrong || 0), 0);
+    const attempts = right + wrong;
+    const weak = rows.filter((x) => (x.st.wrong || 0) > 0 || (x.st.box || 0) < 2).sort((a, b) => (b.st.wrong || 0) - (a.st.wrong || 0) || (a.st.box || 0) - (b.st.box || 0)).slice(0, 5);
+    return { units, lessons, items, doneLessons, right, wrong, attempts, weak };
+  }
+  function mathView() {
+    const mp = mathProgress();
+    const pct = Math.round((mp.doneLessons.length / mp.lessons.length) * 100);
+    const acc = mp.attempts ? Math.round((mp.right / mp.attempts) * 100) : null;
+    const next = E.nextTrackNode(IX, S, "math");
+    const state = pct === 100 ? "Κάλυψη ολοκληρωμένη, ετοιμότητα εξετάσεων ακόμα ανοικτή" : pct >= 60 ? "Σε εξέλιξη, χρειάζεται εμπέδωση" : pct > 0 ? "Πρώιμο / εύθραυστη βάση" : "Δεν έχει ξεκινήσει";
+    const unitRows = mp.units.map((u) => {
+      const total = u.lessons.length, done = u.lessons.filter((l) => S.done[l.id]).length;
+      return `<div class="mathunitrow"><div><b>${esc(u.title)}</b><span>${done}/${total} μαθήματα</span></div><div class="teambar"><i style="width:${Math.round(done / total * 100)}%"></i></div></div>`;
+    }).join("");
+    return `
+      <section style="display:flex;flex-direction:column;gap:6px"><div class="eyebrow">Πανελλήνιες 2027 · independent track</div><h1>Μαθηματικά Προσανατολισμού</h1><p class="muted" style="font-weight:700">Πρώτη πλήρης κάλυψη ύλης με εστίαση σε εξεταστικές δεξιότητες. Όχι ακόμα πλήρες σύστημα γραπτών αποδείξεων.</p></section>
+      <section class="card" style="display:flex;flex-direction:column;gap:12px">
+        <div class="row" style="justify-content:space-between"><div><div class="eyebrow">Exam readiness</div><h2 class="tnum">${pct}%</h2><p class="muted" style="font-weight:700">${state}</p></div><div class="resgrid mathstats"><div class="res olive"><div class="h">Μαθήματα</div><div class="v">${mp.doneLessons.length}/${mp.lessons.length}</div></div><div class="res gold"><div class="h">Ακρίβεια</div><div class="v">${acc == null ? "—" : acc + "%"}</div></div></div></div>
+        <div class="teambar"><i style="width:${pct}%"></i></div>
+        <div class="row" style="flex-wrap:wrap">${next ? `<button class="btn" data-start="${next.id}">Συνέχισε: ${esc(next.title)}</button>` : `<button class="btn" data-start="m0l1">Επανάληψη από την αρχή</button>`}<button class="btn clay" data-act="math-mock">Χρονομετρημένη εξάσκηση · 12′</button></div>
+      </section>
+      <section class="card" style="display:flex;flex-direction:column;gap:10px"><div class="eyebrow">Unit mastery</div>${unitRows}</section>
+      <section class="card" style="display:flex;flex-direction:column;gap:10px"><div class="eyebrow">Weak skills</div>${mp.weak.length ? mp.weak.map(({it, st}) => `<div class="weakrow"><b>${esc(it.title)}</b><span>${st.wrong || 0} λάθη · box ${st.box || 0}</span></div>`).join("") : `<p class="muted" style="font-weight:700">Τα αδύνατα σημεία θα εμφανιστούν αφού απαντήσεις ερωτήσεις.</p>`}</section>
+      <section class="card" style="display:flex;flex-direction:column;gap:10px"><div class="eyebrow">Free official resources</div>${MATH_RESOURCES.map(([label, url]) => `<a class="resourcelink" href="${url}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`).join("")}<p class="muted" style="font-size:13px;font-weight:700">Χρησιμοποίησε τα επίσημα κείμενα ως τελική πηγή αλήθειας. Το in-app coverage audit βρίσκεται στο repository.</p></section>
+      <div class="trailwrap">${trail("math")}</div>`;
   }
 
   // ---------- agora (team board) ----------
@@ -727,7 +800,7 @@
   // ---------- teach tab ----------
   function teachView() {
     const q = ui.teachQuery.trim().toLowerCase();
-    const items = [...IX.items.values()].filter((it) => {
+    const items = [...IX.items.values()].filter((it) => it.kind !== "math").filter((it) => {
       if (ui.teachFilter === "roots" && it.kind !== "root") return false;
       if (ui.teachFilter === "ideas" && it.kind !== "idea") return false;
       if (ui.teachFilter === "origins" && it.kind !== "origin") return false;
@@ -787,6 +860,7 @@
     const act = (a, fn) => { const el = root.querySelector(`[data-act="${a}"]`); if (el) el.addEventListener("click", fn); };
     act("practice", () => startRun("practice"));
     act("rodeo", () => startRodeo());
+    act("math-mock", () => startMathMock());
     const q = $("#teach-q");
     if (q) q.addEventListener("input", (e) => {
       ui.teachQuery = e.target.value;
@@ -862,6 +936,7 @@
     const conf = $("#confetti"); if (conf) conf.remove();
     if (confettiFrame) { cancelAnimationFrame(confettiFrame); confettiFrame = null; }
     clearTimeout(rodeoTimer);
+    clearInterval(mockTimer);
     render();
   }
 
@@ -871,7 +946,7 @@
     const prog = run.mode === "rodeo" ? 100 : (run.i / run.steps.length) * 100;
     o.innerHTML = `<div class="lesson-inner">
         <div class="lesson-top"><button class="xbtn" id="quit" aria-label="Quit">${I.x}</button>
-          ${run.mode === "rodeo" ? `<div style="flex:1;font-weight:900">Rodeo · <span class="tnum">${run.right}</span> rides</div>` : `<div class="progress" aria-hidden="true"><i style="width:${prog}%"></i></div>`}
+          ${run.mode === "rodeo" ? `<div style="flex:1;font-weight:900">Rodeo · <span class="tnum">${run.right}</span> rides</div>` : run.mode === "mock" ? `<div style="flex:1;font-weight:900">Mock · <span class="tnum" id="mockclock">12:00</span></div>` : `<div class="progress" aria-hidden="true"><i style="width:${prog}%"></i></div>`}
           <span class="combo">${run.combo >= 3 ? `${I.flame.replace("<svg", '<svg width="14" height="14"')} ${run.combo}` : ""}</span></div>
         ${run.mode === "rodeo" ? '<div class="timer"><i id="timer"></i></div>' : ""}
         <div class="stage" id="stage">${inner}</div>
@@ -894,7 +969,9 @@
     if (q.type === "intro-origin") return drawOriginIntro();
     if (q.type === "mcq") return drawMcq(q);
     if (q.type === "tf") return drawTf(q);
-    if (q.type === "build") return drawBuild(q);
+    if (q.type === "build" || q.type === "order") return drawBuild(q);
+    if (q.type === "spot") return drawSpot(q);
+    if (q.type === "type") return drawType(q);
     if (q.type === "match") return drawMatch(q);
   }
   function advance() { run.i += 1; drawStep(); }
@@ -903,7 +980,15 @@
     const it = IX.items.get(q.itemId);
     E.learn(S, it.id, today());
     let inner;
-    if (it.kind === "root") {
+    if (it.kind === "math") {
+      inner = `<div class="intro math-intro">
+        <div class="qlabel">Νέα έννοια · ${esc(it.section)}</div>
+        <div class="rootline"><span class="bigword">${esc(it.title)}</span></div>
+        <p class="meaning">${esc(it.concept)}</p>
+        <div class="texas">${lone}<span>${esc(it.example)}</span></div>
+        <p class="muted" style="font-weight:800;font-size:13px">${esc(it.say)}</p>
+      </div>`;
+    } else if (it.kind === "root") {
       inner = `<div class="intro">
         <div class="qlabel">New word part</div>
         <div class="rootline"><span class="bigword">${esc(it.root)}</span><span class="greek">${esc(it.gr)}</span></div>
@@ -950,7 +1035,8 @@
     return `<section class="hero welcome">${mascot("happy")}<div class="bubble">Howdy, I'm Homer. <b>Skepsis</b> shows you the Greek hiding in everyday English. <span class="muted">5 quick taps, about a minute. No sign-up.</span></div></section>`;
   }
   function header(q) {
-    return `${welcome(q)}<div class="qlabel ${q.guess ? "guess" : ""}">${esc(q.label)}${q.guess ? " · no penalty" : ""}</div>`;
+    const exam = q.stem ? `<div class="examstem"><div class="eyebrow">${esc(q.part || "Θέμα")}</div><p>${esc(q.stem)}</p></div>` : "";
+    return `${welcome(q)}<div class="qlabel ${q.guess ? "guess" : ""}">${esc(q.label)}${q.guess ? " · no penalty" : ""}</div>${exam}`;
   }
 
   function drawMcq(q) {
@@ -977,7 +1063,11 @@
   }
 
   function drawTf(q) {
-    const inner = `${header(q)}<p class="prompt">Is this word from Greek?</p><div class="bigword">${esc(q.word)}</div>
+    const math = !!q.math;
+    const inner = math
+      ? `${header(q)}<p class="prompt">${q.prompt}</p>
+      <div class="tfrow"><button class="opt" data-v="1"><span class="k">1</span>Σωστό</button><button class="opt" data-v="0"><span class="k">2</span>Λάθος</button></div>${kbdHint(2)}`
+      : `${header(q)}<p class="prompt">Is this word from Greek?</p><div class="bigword">${esc(q.word)}</div>
       <div class="tfrow"><button class="opt" data-v="1"><span class="k">1</span>Greek</button><button class="opt" data-v="0"><span class="k">2</span>Not Greek</button></div>${kbdHint(2)}`;
     shell(inner, "");
     document.querySelectorAll(".opt").forEach((b) => b.addEventListener("click", () => answerTf(q, b.dataset.v === "1", b)));
@@ -993,14 +1083,102 @@
       if (bv === q.answer) b.classList.add("right");
       else if (b === btn) b.classList.add("wrong");
     });
-    resolve(q, ok, v === null ? "Time's up!" : null, { chosen: v === null ? null : v ? "Greek" : "Not Greek" });
+    resolve(q, ok, v === null ? "Time's up!" : null, { chosen: v === null ? null : v ? (q.math ? "Σωστό" : "Greek") : (q.math ? "Λάθος" : "Not Greek") });
+  }
+
+  /** Exact-text fallback remains available if the lazy MathLive/CAS asset cannot load. */
+  function normTyped(v) {
+    const superscripts = { "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9", "⁻": "-" };
+    return String(v || "").trim().toLowerCase()
+      .replace(/\*\*/g, "^").replace(/[\s·]/g, "").replace(/\*/g, "")
+      .replace(/\^\s*/g, "^")
+      .replace(/[−–—]/g, "-")
+      .replace(/[ε𝑒](?=\^)/g, "e")
+      .replace(/eˣ/g, "e^x")
+      .replace(/e\^\(x\)/g, "e^x")
+      .replace(/λν/g, "ln")
+      .replace(/ημ/g, "sin")
+      .replace(/συν/g, "cos")
+      .replace(/εφ/g, "tan")
+      .replace(/\(([^()]+)\)\^2/g, "($1)^2")
+      .replace(/[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (m) => "^" + [...m].map((c) => superscripts[c]).join(""))
+      .replace(/[π𝜋]/g, "pi")
+      .replace(/∞/g, "oo")
+      .replace(/≥/g, ">=")
+      .replace(/≤/g, "<=")
+      .replace(/≠/g, "!=")
+      .replace(/∪/g, "u")
+      .replace(/×/g, "");
+  }
+  let mathInputPromise = null;
+  function ensureMathInput() {
+    if (window.SkepsisMath) return Promise.resolve();
+    if (!mathInputPromise) {
+      mathInputPromise = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "math-input.js";
+        script.async = true;
+        script.onload = () => resolve();
+        script.onerror = () => reject(new Error("math-input.js failed to load"));
+        document.head.append(script);
+      }).catch((err) => { mathInputPromise = null; throw err; });
+    }
+    return mathInputPromise;
+  }
+  function drawType(q) {
+    const useMathInput = q.cas !== false;
+    const inner = `${header(q)}<p class="prompt">${q.prompt}</p>
+      <div id="math-input-host"><input class="typein" id="typein" autocomplete="off" inputmode="text" placeholder="${esc(q.placeholder || "Type the answer")}" aria-label="Answer"></div>
+      <p class="muted" style="font-weight:700;font-size:13px">${useMathInput ? "Το math keyboard φορτώνει μόνο σε αυτή την άσκηση." : "Απλή μορφή αριθμητικής απάντησης."}</p>`;
+    shell(inner, footerBtn("Έλεγχος", "", "check", true));
+    const host = $("#math-input-host"), input = $("#typein"), check = $("#check");
+    let mathField = null;
+    const typedValue = () => mathField ? mathField.getValue("ascii-math") : input.value;
+    const updateCheck = () => { check.disabled = !typedValue().trim(); };
+    input.focus();
+    input.addEventListener("input", updateCheck);
+    input.addEventListener("keydown", (e) => { if (e.key === "Enter" && typedValue().trim()) check.click(); });
+    if (useMathInput) {
+      ensureMathInput().then(() => {
+        if (run.answered || !host.isConnected || !window.SkepsisMath) return;
+        mathField = document.createElement("math-field");
+        mathField.setAttribute("virtual-keyboard-mode", "onfocus");
+        mathField.setAttribute("keypress-vibration", "off");
+        mathField.className = "mathfield";
+        mathField.setAttribute("aria-label", "Μαθηματική απάντηση");
+        mathField.value = input.value;
+        host.innerHTML = "";
+        host.append(mathField);
+        mathField.addEventListener("input", updateCheck);
+        mathField.addEventListener("keydown", (e) => { if (e.key === "Enter" && typedValue().trim()) check.click(); });
+        mathField.focus();
+        updateCheck();
+      }).catch(() => {
+        // Keep the plain input: a failed enhancement must never consume an exam practice attempt.
+      });
+    }
+    check.addEventListener("click", () => {
+      if (run.answered) return;
+      run.answered = true;
+      const raw = mathField ? mathField.value : input.value;
+      const ascii = typedValue();
+      let ok;
+      if (mathField && window.SkepsisMath) {
+        ok = (q.accepted || [q.answer]).some((ans) => window.SkepsisMath.expressionsEqual(ascii, ans));
+      } else {
+        const got = normTyped(input.value);
+        const accepted = (q.accepted || [q.answer]).map(normTyped);
+        ok = accepted.includes(got);
+      }
+      resolve(q, ok, null, { chosen: raw });
+    });
   }
 
   function drawBuild(q) {
     const placed = [];
     const inner = `${header(q)}<p class="prompt">${q.prompt}</p><div class="slots" id="slots" aria-live="polite"></div>
       <div class="bank" id="bank">${q.tiles.map((t, i) => `<button class="chip" data-i="${i}">${esc(t)}</button>`).join("")}</div>`;
-    shell(inner, footerBtn("Check", "", "check", true));
+    shell(inner, footerBtn(q.type === "order" ? "Έλεγχος" : "Check", "", "check", true));
     const slots = $("#slots"), check = $("#check");
     const redraw = () => {
       slots.innerHTML = placed.map((i, k) => `<button class="chip placed" data-k="${k}">${esc(q.tiles[i])}</button>`).join("");
@@ -1014,8 +1192,26 @@
       run.answered = true;
       const got = placed.map((i) => q.tiles[i]);
       const ok = got.length === q.answer.length && got.every((t, i) => t === q.answer[i]);
-      resolve(q, ok, null, { chosen: got.join(" + ") });
+      resolve(q, ok, null, { chosen: got.join(q.type === "order" ? " → " : " + ") });
     });
+  }
+
+  function drawSpot(q) {
+    const inner = `${header(q)}<p class="prompt">${q.prompt}</p>
+      <div class="options spotlines" role="group">${q.lines.map((line, i) => `<button class="opt spotline" data-i="${i}"><span class="k">${i + 1}</span><span>${esc(line)}</span></button>`).join("")}</div>${kbdHint(q.lines.length)}`;
+    shell(inner, "");
+    document.querySelectorAll(".spotline").forEach((b) => b.addEventListener("click", () => {
+      if (run.answered) return;
+      run.answered = true;
+      const idx = +b.dataset.i, ok = idx === q.answer;
+      document.querySelectorAll(".spotline").forEach((x, i) => {
+        x.disabled = true;
+        if (i === q.answer) x.classList.add("right");
+        else if (i === idx) x.classList.add("wrong");
+        else x.classList.add("dim");
+      });
+      resolve(q, ok, null, { chosen: q.lines[idx] });
+    }));
   }
 
   function drawMatch(q) {
@@ -1058,7 +1254,8 @@
   /** The right answer as plain text, for analytics. */
   function answerText(q) {
     if (Array.isArray(q.answer)) return q.answer.join(" + ");
-    if (q.type === "tf") return q.answer ? "Greek" : "Not Greek";
+    if (q.type === "tf") return q.math ? (q.answer ? "Σωστό" : "Λάθος") : q.answer ? "Greek" : "Not Greek";
+    if (q.type === "spot") return q.lines[q.answer];
     return q.answer == null ? null : String(q.answer);
   }
   /** `detail` carries what the player picked (`chosen`) or, for matching, how many wrong pairs (`mistakes`). */
@@ -1086,7 +1283,7 @@
     if (q.itemId) E.grade(S, q.itemId, ok, t);
     track("question_answered", { ...answerProps, graded: true, combo: run.combo });
     if (run.mode === "rodeo") { showFeedback(ok, ok ? pick(RIGHT) : why || "Bucked off!", q); return; }
-    if (!ok && !run.requeued.has(run.i)) {
+    if (!ok && run.mode !== "mock" && !run.requeued.has(run.i)) {
       // missed questions come back at the end of the lesson
       run.requeued.add(run.steps.length);
       run.steps.push({ ...q, label: "Try again" });
@@ -1096,7 +1293,7 @@
   function showFeedback(ok, title, q, neutral = false) {
     const f = $("#footer");
     f.className = `footer ${ok ? "right" : "wrong"}`;
-    const ans = !ok && q.type === "mcq" ? `<b>Answer:</b> ${esc(q.answer)}<br>` : !ok && q.type === "build" ? `<b>Answer:</b> ${esc(q.answer.join(" + "))}<br>` : !ok && q.type === "tf" ? `<b>${q.answer ? "Greek" : "Not Greek"}.</b> ` : "";
+    const ans = !ok && q.type === "mcq" ? `<b>Answer:</b> ${esc(q.answer)}<br>` : !ok && (q.type === "build" || q.type === "order") ? `<b>Answer:</b> ${esc(q.answer.join(" → "))}<br>` : !ok && q.type === "spot" ? `<b>Λάθος βήμα:</b> ${esc(q.lines[q.answer])}<br>` : !ok && q.type === "type" ? `<b>Answer:</b> ${esc(q.answer)}<br>` : !ok && q.type === "tf" ? `<b>${q.math ? (q.answer ? "Σωστό" : "Λάθος") : q.answer ? "Greek" : "Not Greek"}.</b> ` : "";
     const lastRodeo = run.mode === "rodeo" && !ok;
     f.innerHTML = `<div class="footer-inner" role="status">
       <div class="fb-title">${ok || neutral ? I.check.replace("<svg", '<svg width="26" height="26"') : I.x.replace("<svg", '<svg width="26" height="26"')} ${esc(title)}</div>
@@ -1151,9 +1348,10 @@
   }
 
   function finishRun() {
+    clearInterval(mockTimer);
     const t = today();
     const perfect = run.misses === 0;
-    const base = { lesson: 10, roundup: 15, practice: 8 }[run.mode];
+    const base = { lesson: 10, roundup: 15, practice: 8, mock: 12 }[run.mode];
     const bonus = perfect ? 5 : 0;
     const comboBonus = run.maxCombo >= 5 ? 2 : 0;
     const gained = base + bonus + comboBonus;
@@ -1175,12 +1373,13 @@
     const acc = run.scored ? Math.round((run.right / run.scored) * 100) : 100;
     const secs = Math.round((Date.now() - run.start) / 1000);
     const star = starMoment({ perfect, goalHit: prevTodayXp < S.goal && (S.days[t] || 0) >= S.goal });
-    const nextUp = run.mode === "lesson" || run.mode === "roundup" ? E.nextNode(IX, S) : null;
+    const runUnit = run.node && IX.course.units.find((u) => u.id === run.node.unitId);
+    const nextUp = run.mode === "lesson" || run.mode === "roundup" ? E.nextTrackNode(IX, S, (runUnit && runUnit.track) || "greek") : null;
     sfx.done(); confetti();
     const streakLine = !wasActive && st.streakUp ? (st.usedFreeze ? `A freeze saved your streak. ${S.streak} days!` : S.streak > 1 ? `${S.streak}-day streak! ${before === 0 ? "" : "Keep it rolling."}` : "Day 1 of your streak. See you tomorrow.") : `Streak: ${S.streak} days.`;
     shell(`<div class="results">
       ${mascot("cheer")}
-      <h1>${perfect ? "Flawless!" : pick(["Well done, partner!", "Lesson complete!", "Yeehaw!"])}</h1>
+      <h1>${run.mode === "mock" ? "Η χρονομετρημένη εξάσκηση τελείωσε!" : perfect ? "Flawless!" : pick(["Well done, partner!", "Lesson complete!", "Yeehaw!"])}</h1>
       <div class="resgrid">
         <div class="res gold"><div class="h">XP</div><div class="v">+${gained}</div></div>
         <div class="res olive"><div class="h">Accuracy</div><div class="v">${acc}%</div></div>
@@ -1207,6 +1406,7 @@
 
   // ---------- rodeo ----------
   let rodeoTimer = null;
+  let mockTimer = null;
   const RODEO_MS = 8000;
   function startRodeo() {
     run = { mode: "rodeo", node: null, steps: [], i: 0, misses: 0, combo: 0, maxCombo: 0, right: 0, scored: 0, requeued: new Set(), answered: false, start: Date.now(), r: E.rng(seed()) };
@@ -1253,6 +1453,30 @@
     </div>`, `<div class="footer-inner"><button class="btn block gold" id="again">Ride again</button><button class="btn block ghost" id="next">Done</button></div>`);
     $("#again").addEventListener("click", startRodeo);
     $("#next").addEventListener("click", closeRun);
+  }
+
+  function buildMathMock(sd) {
+    const r = E.rng(sd);
+    const pool = IX.course.units.filter((u) => u.track === "math").flatMap((u) => u.lessons).flatMap((l) => l.items.map((x) => IX.items.get(x.id))).filter(Boolean);
+    return E.shuffle(pool, r).slice(0, 8).map((it) => {
+      const q = E.qReview(IX, it, r);
+      return q ? { ...q, label: "Χρονομετρημένη εξάσκηση" } : null;
+    }).filter(Boolean);
+  }
+  function startMathMock() {
+    const steps = buildMathMock(seed());
+    if (!steps.length) { toast("Δεν υπάρχουν ακόμα ερωτήσεις εξάσκησης"); return; }
+    run = { mode: "mock", node: null, steps, i: 0, misses: 0, combo: 0, maxCombo: 0, right: 0, scored: 0, requeued: new Set(), answered: false, start: Date.now(), deadline: Date.now() + 12 * 60 * 1000 };
+    track("math_mock_started", { questions: steps.length, minutes: 12 });
+    ui.overlay = "lesson";
+    drawStep();
+    clearInterval(mockTimer);
+    mockTimer = setInterval(() => {
+      const left = Math.max(0, run && run.deadline ? run.deadline - Date.now() : 0);
+      const el = $("#mockclock");
+      if (el) { const totalSeconds = Math.ceil(left / 1000); el.textContent = `${Math.floor(totalSeconds / 60)}:${String(totalSeconds % 60).padStart(2, "0")}`; }
+      if (left <= 0 && run && !run.finished) finishRun();
+    }, 500);
   }
 
   // ---------- huddle (present a unit at standup) ----------
