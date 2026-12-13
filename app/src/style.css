@@ -207,6 +207,23 @@ p { margin: 0; }
 :root[data-theme="dark"] .rotd .greek { color: var(--gold); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rotd .greek { color: var(--gold); } }
 
+/* ---------- daily decode ---------- */
+.ddecode { display: flex; flex-direction: column; gap: 10px; }
+.ddprompt { font-size: 18px; font-weight: 900; line-height: 1.3; }
+.ddword { font-size: 27px; font-weight: 900; color: var(--brand); overflow-wrap: anywhere; }
+.ddopts { display: grid; gap: 8px; }
+.ddopt {
+  width: 100%; min-height: 44px; padding: 9px 12px; border-radius: 12px; cursor: pointer; text-align: left;
+  border: 2px solid var(--line); background: var(--surface); color: var(--ink); font-weight: 900; box-shadow: 0 3px 0 var(--line);
+}
+.ddopt:hover { border-color: var(--brand); color: var(--brand); }
+.ddopt:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--line); }
+.dd-result { padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; }
+.dd-result.right { background: var(--olive-soft); color: var(--olive-deep); }
+.dd-result.wrong { background: var(--clay-soft); color: var(--clay-deep); }
+:root[data-theme="dark"] .dd-result.right { color: var(--olive); } :root[data-theme="dark"] .dd-result.wrong { color: var(--clay); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dd-result.right { color: var(--olive); } :root:not([data-theme="light"]) .dd-result.wrong { color: var(--clay); } }
+
 /* ---------- trail ---------- */
 .unit { display: flex; flex-direction: column; gap: 6px; }
 .unit-head {

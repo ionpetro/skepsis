@@ -96,6 +96,19 @@ test("practice and rodeo work for a learner with progress", () => {
   for (let i = 0; i < 50; i++) checkQ(E.rodeoQuestion(IX, E.freshState(), r), `rodeo new #${i}`);
 });
 
+test("daily decode is deterministic per day, valid, uses the daily root, and rotates through roots", () => {
+  const a = E.dailyDecode(IX, "2026-12-10");
+  const b = E.dailyDecode(IX, "2026-12-10");
+  assert.equal(a.item.id, b.item.id);
+  assert.deepEqual(a.question.options, b.question.options);
+  assert.equal(a.question.label, "Daily decode");
+  assert.equal(a.item.id, E.dailyRoot(IX, "2026-12-10").id, "decode and root of the day must use the same root");
+  assert.equal(E.dailyRoot(IX, "2026-12-10").kind, "root");
+  checkQ(a.question, "daily decode");
+  const seen = new Set(Array.from({ length: 30 }, (_, i) => E.dailyDecode(IX, E.addDays("2026-12-01", i)).item.id));
+  assert.ok(seen.size > 4, `only ${seen.size} distinct roots in 30 days`);
+});
+
 test("weekends never break a streak", () => {
   const s = E.freshState();
   E.touchStreak(s, "2026-10-30"); // Fri
