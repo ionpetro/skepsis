@@ -40,6 +40,15 @@ test("root meanings are distinct so multiple choice is fair", () => {
   assert.equal(new Set(ms).size, ms.length);
 });
 
+test("no two roots share the same Greek spelling", () => {
+  const byGreek = new Map();
+  for (const r of IX.roots) {
+    const prior = byGreek.get(r.gr);
+    assert.equal(prior, undefined, `${r.id}: Greek spelling '${r.gr}' already used by ${prior}`);
+    byGreek.set(r.gr, r.id);
+  }
+});
+
 function checkQ(q, where) {
   if (q.type === "mcq") {
     assert.ok(q.options.includes(q.answer), `${where}: answer missing (${q.prompt})`);
