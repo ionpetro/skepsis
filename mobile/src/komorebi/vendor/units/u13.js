@@ -10,9 +10,10 @@ const w=(a,distractors,say)=>({kind:'word',...p(a),distractors,say,src:general,s
 const s=(a,tiles,distractors,say)=>({kind:'sentence',...p(a),tiles:tiles.map(([ja,romaji])=>({ja,romaji})),distractors:distractors.map(([ja,romaji])=>({ja,romaji})),transfer:false,say,src:general,status:'general'});
 const g=(title,explanation,examples,q,options,answer,why)=>({kind:'grammar',title,explanation,examples:examples.map(p),quiz:{q,options,answer,why},say:explanation,src:general,status:'general'});
 const c=(title,place,body,q,options,answer,why)=>({kind:'culture',title,place,body,src:general,quiz:{q,options,answer,why},say:body,status:'general'});
+const cs=(title,place,body,src,q,options,answer,why)=>({kind:'culture',title,place,body,src,quiz:{q,options,answer,why},say:body,status:'sourced'});
 const q=(title,scene,prompt,options,answer)=>({kind:'scenario',title,scene,q:prompt,options:options.map(([text,why])=>({text,why})),answer,transfer:true,say:'Use what you practiced in class to choose the response that fits.',src:general,status:'general'});
 const lesson=(n,title,scene,mission,dialogue,items)=>({id:`u13l${n}`,title,scene,mission,dialogue,items:items.map((item,i)=>({id:`u13-${n}-${i+1}`,...item}))});
-const unit={id:'u13',title:'Lessons',blurb:'Practice what you covered in your live lessons with Risa. A new lesson after each class.',place:'Class with Risa',focus:'Your tutor lessons · self-introduction · word order · verb endings · particles · questions · counting people · numbers and ages · jobs and school · weekends',lessons:[
+const unit={id:'u13',title:'Lessons',blurb:'Practice what you covered in your live lessons with Risa. A new lesson after each class.',place:'Class with Risa',focus:'Your tutor lessons · self-introduction · word order · verb endings · particles · questions · counting people · numbers and ages · jobs and school · weekends · year-end holidays · scripts and history · festivals · fish · revision exams',lessons:[
 
 // Class 1 · Nov 16, 2026 · trial lesson: self-introduction, word order, wa and desu.
 lesson(1,'Class 1 · Watashi wa Ion desu','Your first class with Risa (Nov 16). She asks you to introduce yourself in Japanese.','Say out loud: Watashi wa Ion desu. Girisha-jin desu. Dōzo yoroshiku onegaishimasu. Repeat it until you can say it without looking.',[
@@ -230,6 +231,215 @@ q('End of class','Class with Risa is over. She waves goodbye, and you will see h
 ['どうぞよろしくお願いします。 (Dōzo yoroshiku onegaishimasu.)','You say this when you first meet or start working together, not as a goodbye.'],
 ['またね！ (Mata ne!)','A warm "see you soon" for someone you will see again, the goodbye Risa uses.'],
 ['こんにちは。 (Konnichiwa.)','This is hello, not goodbye.']],1)
+]),
+
+// Class 5 · Dec 16, 2026 · 年末年始, 会います vs 見ます, で / に / と, 過ごします; then three culture lessons
+// on what came up in class: where Japanese and its scripts came from, pictures, samurai and festivals,
+// and fish and food in Japan and Greece. Culture facts checked against the linked sources (Dec 17).
+lesson(12,'Class 5 · Year-end with the family','Your fifth class with Risa (Dec 16). She asks what you are doing over the year-end holidays.','Say out loud: Nenmatsu nenshi wa nani o shimasu ka. Sanjūichi-nichi ni kazoku ni aimasu. Ryōshin no uchi de kazoku to sugoshimasu.',[
+d('Risa',['年末年始は何をしますか。','ねんまつねんしはなにをしますか。','Nenmatsu nenshi wa nani o shimasu ka.','What are you doing over the year-end holidays?']),
+d('You',['三十一日に家族に会います。','さんじゅういちにちにかぞくにあいます。','Sanjūichi-nichi ni kazoku ni aimasu.','I am seeing my family on the 31st.']),
+d('Risa',['どこで過ごしますか。','どこですごしますか。','Doko de sugoshimasu ka.','Where will you spend it?']),
+d('You',['両親のうちで過ごします。','りょうしんのうちですごします。','Ryōshin no uchi de sugoshimasu.','At my parents\' house.'])],[
+w(['年末年始','ねんまつねんし','nenmatsu nenshi','the year-end and New Year holidays'],['summer vacation','the weekend','a birthday'],'年 (nen, year) + 末 (matsu, end) + 年 + 始 (shi, beginning): the end of one year and the start of the next, about Dec 29 to Jan 3.'),
+w(['会います','あいます','aimasu','meet, see (a person)'],['watch','go','spend time'],'For people, use aimasu: tomodachi ni aimasu. Mimasu is for looking at things, like a film.'),
+w(['過ごします','すごします','sugoshimasu','spend (time)'],['meet','eat','return'],'Sugoshimasu = to spend time somewhere or with someone: kazoku to sugoshimasu.'),
+w(['両親','りょうしん','ryōshin','(my) parents'],['family','friends','siblings'],'両 (ryō, both) + 親 (shin, parent). Kazoku (家族) is the whole family; ryōshin is just your parents.'),
+s(['両親のうちで家族と過ごします。','りょうしんのうちでかぞくとすごします。','Ryōshin no uchi de kazoku to sugoshimasu.','I will spend time with my family at my parents\' house.'],[['両親','ryōshin'],['の','no'],['うち','uchi'],['で','de'],['家族','kazoku'],['と','to'],['過ごします','sugoshimasu']],[['に','ni']],'Where (with で), with whom (with と), and the verb last.'),
+g('で, に and と','Three small words, three jobs. で (de) = where something happens: uchi de sugoshimasu. に (ni) = a point in time, or the person you meet: sanjūichi-nichi ni, kazoku ni aimasu. と (to) = together with: kazoku to. The verb always comes last.',[['三十一日に家族に会います。','さんじゅういちにちにかぞくにあいます。','Sanjūichi-nichi ni kazoku ni aimasu.','I am seeing my family on the 31st.'],['うちで家族と過ごします。','うちでかぞくとすごします。','Uchi de kazoku to sugoshimasu.','I spend time with my family at home.'],['東京で友達に会いました。','とうきょうでともだちにあいました。','Tōkyō de tomodachi ni aimashita.','I met a friend in Tokyo.']],'Fill in: 両親のうち＿過ごします (ryōshin no uchi __ sugoshimasu, "I will spend it at my parents\' house").',['で (de)','に (ni)','を (o)'],'で (de)','Spending time is something you do at a place, so で.'),
+cs('Nenmatsu nenshi','Class 5','Japan\'s big family holiday is not Christmas but 年末年始 (nenmatsu nenshi), the turn of the year. Many companies close from about Dec 29 to Jan 3, and people travel home to their families, much like Greeks do at Easter. Christmas Eve is more a night for couples and friends.','https://en.wikipedia.org/wiki/Japanese_New_Year','When do many Japanese companies close for the holidays?',['Around Dec 29 to Jan 3','Dec 24 to 26','The whole of January'],'Around Dec 29 to Jan 3','Nenmatsu nenshi covers the last days of December and the first days of January.'),
+q('Holiday plans','On Dec 20 a coworker in Tokyo asks: 年末年始は何をしますか (nenmatsu nenshi wa nani o shimasu ka — what are you doing over the holidays?). You will see your family.','What do you say?',[
+['家族を見ます。 (Kazoku o mimasu.)','Mimasu is for looking at things. For meeting people, use aimasu.'],
+['家族に会います。 (Kazoku ni aimasu.)','Aimasu for people, and the person you meet takes に.'],
+['家族で会いました。 (Kazoku de aimashita.)','The holidays are still ahead, so -masu, and で marks a place, not a person.']],1)
+]),
+
+lesson(13,'Class 5 culture · Three scripts and the black ships','Still in class 5. You ask Risa where Japanese comes from, and she tells you about kanji, kana and Commodore Perry.','Find one word on a Japanese menu or sign in each script: a kanji, a hiragana word and a katakana loanword. Say each out loud.',[
+d('You',['日本語はどこから来ましたか。','にほんごはどこからきましたか。','Nihongo wa doko kara kimashita ka.','Where did Japanese come from?']),
+d('Risa',['漢字は中国から来ました。','かんじはちゅうごくからきました。','Kanji wa Chūgoku kara kimashita.','Kanji came from China.']),
+d('Risa',['コーヒーはカタカナです。','コーヒーはカタカナです。','Kōhī wa katakana desu.','"Coffee" is written in katakana.'])],[
+w(['漢字','かんじ','kanji','Chinese characters (used in Japanese)'],['the Japanese alphabet','a foreign word','a picture'],'漢 (kan, Han China) + 字 (ji, character). Each kanji carries a meaning, not just a sound.'),
+w(['ひらがな','ひらがな','hiragana','the rounded script (grammar endings, native words)'],['the angular script for foreign words','Chinese characters','the Latin alphabet'],'Hiragana writes the small grammar parts: は, を, です, ます.'),
+w(['カタカナ','カタカナ','katakana','the angular script (foreign words, names)'],['the rounded script','Chinese characters','pictographs'],'Katakana writes loanwords and foreign names: コーヒー (kōhī), ギリシャ (Girisha), イオン (Ion).'),
+w(['黒船','くろふね','kurofune','the black ships (Perry\'s fleet, 1853)'],['a fishing boat','a samurai castle','a festival float'],'黒 (kuro, black) + 船 (fune, ship). Today kurofune also means a powerful outsider who shakes up a market.'),
+s(['漢字は中国から来ました。','かんじはちゅうごくからきました。','Kanji wa Chūgoku kara kimashita.','Kanji came from China.'],[['漢字','kanji'],['は','wa'],['中国','Chūgoku'],['から','kara'],['来ました','kimashita']],[['で','de']],'Kara = from, as in Girisha kara kimashita (class 2).'),
+g('Three scripts in one sentence','Japanese mixes three scripts, each with a job. Kanji carry meaning (私, 名前, 日本). Hiragana carry grammar (は, の, です, ます). Katakana carry foreign words and names (イオン, ギリシャ, コーヒー). Your own introduction uses all three.',[['私はイオンです。','わたしはイオンです。','Watashi wa Ion desu.','I am Ion. (kanji 私 · hiragana は, です · katakana イオン)'],['ギリシャのコーヒーが好きです。','ギリシャのコーヒーがすきです。','Girisha no kōhī ga suki desu.','I like Greek coffee.']],'Which script is ギリシャ (Girisha, Greece) written in?',['Katakana','Hiragana','Kanji'],'Katakana','Foreign place names go in katakana.'),
+cs('A language with one family','Class 5','Risa said the origin of Japanese is still not settled, and linguists agree. Japanese belongs to the Japonic family, and its only proven relatives are the Ryukyuan languages of Okinawa and the nearby islands. Ideas linking it to Korean or to languages of Central Asia remain unproven. Ainu, spoken in Hokkaido, is a separate language with no known relatives.','https://en.wikipedia.org/wiki/Japonic_languages','What are Japanese\'s only proven relatives?',['The Ryukyuan languages of Okinawa','Chinese','Korean'],'The Ryukyuan languages of Okinawa','Japanese borrowed thousands of words and its kanji from Chinese, but the two are not related languages. A link to Korean is unproven.'),
+cs('Kana grew out of kanji','Class 5','Kanji came to Japan from China, through Korea, starting about 1,600 to 2,000 years ago. At first Japanese was written with kanji used only for their sound (man\'yōgana, named after an 8th-century poetry collection). Around the 9th century two shortcuts grew out of them. Buddhist monks took a piece of a kanji to make katakana, and cursive brushwork gave hiragana. For example, 加 (ka) became both か and カ. In class the origin of kana came up as uncertain; this is the account most historians give.','https://en.wikipedia.org/wiki/Man%27y%C5%8Dgana','Where did hiragana and katakana come from?',['Simplified kanji, around the 9th century','The Ryukyuan languages of Okinawa','English, after Perry arrived'],'Simplified kanji, around the 9th century','Both kana are about a thousand years older than Perry; they are shortened kanji.'),
+cs('Perry and the black ships','Class 5','In July 1853 US Commodore Matthew Perry sailed into Uraga, at the mouth of Tokyo Bay, with dark, smoke-belching warships the Japanese called 黒船 (kurofune). The 1854 treaty opened the ports of Shimoda and Hakodate to American ships and ended about two centuries of near-closure. Japan remembers him without bitterness: a monument stands at Kurihama, where he landed, and Shimoda holds a Black Ship Festival every May. Katakana already existed, but the flood of Western words that followed is why so much katakana fills today\'s menus: コーヒー (kōhī), ハンバーガー (hanbāgā).','https://www.nippon.com/en/japan-topics/g02197/','What does 黒船 (kurofune) mean?',['Black ships','Black tea','Samurai armor'],'Black ships','黒 (kuro) = black, 船 (fune) = ship: the name for Perry\'s fleet.'),
+q('Reading the menu','At a café in Shimoda you see three words on the board: 抹茶, おにぎり and ハンバーガー.','Which one is an imported word, and how can you tell?',[
+['ハンバーガー (hanbāgā), because it is written in katakana.','Katakana marks loanwords: hamburger.'],
+['抹茶 (matcha), because it is written in kanji.','Kanji are Chinese in origin, but matcha is a long-established Japanese word, not a modern import.'],
+['おにぎり (onigiri), because it is written in hiragana.','Hiragana marks native words. Onigiri is a rice ball, very Japanese.']],0)
+]),
+
+lesson(14,'Class 5 culture · Pictures, samurai and festivals','Still in class 5. Risa shows how kanji began as pictures, names two famous figures, and explains the festivals for girls and boys.','Draw 山, 川 and 日 and say what each one pictures. Then say: Sangatsu mikka wa Hinamatsuri desu. Gogatsu itsuka wa Kodomo no Hi desu.',[
+d('Risa',['「絵文字」は日本語です。','「えもじ」はにほんごです。','"Emoji" wa nihongo desu.','"Emoji" is a Japanese word.']),
+d('You',['本当ですか！','ほんとうですか！','Hontō desu ka!','Really?!'])],[
+w(['絵文字','えもじ','emoji','emoji (picture + character)'],['emotion','email','animation'],'絵 (e, picture) + 文字 (moji, character). It has nothing to do with the English word "emotion".'),
+w(['侍','さむらい','samurai','samurai, warrior'],['emperor','monk','merchant'],'Samurai were the warrior class. Oda Nobunaga was the most famous of them.'),
+w(['ひな祭り','ひなまつり','Hinamatsuri','Girls\' Day doll festival (March 3)'],['Children\'s Day (May 5)','New Year','a summer fireworks festival'],'ひな (hina, doll) + 祭り (matsuri, festival).'),
+w(['こいのぼり','こいのぼり','koinobori','carp streamers (for Children\'s Day)'],['paper lanterns','doll displays','fireworks'],'鯉 (koi, carp) + のぼり (nobori, banner). Flown over houses before May 5.'),
+cs('From pictures to kanji','Class 5','Risa compared the first kanji to emoji, and she was right. The oldest kanji are 象形文字 (shōkei moji), pictographs: 山 (yama) is three peaks, 川 (kawa) is flowing water, 日 (hi) began as a circle sun, 木 (ki) is a tree. The word 絵文字 (emoji) itself comes from Japan: Shigetaka Kurita designed 176 tiny symbols for NTT Docomo phones in 1999.','https://www.sciencefriday.com/articles/the-origin-of-the-word-emoji/','What does 川 (kawa) picture?',['A river','A mountain','A tree'],'A river','Three lines of flowing water.'),
+cs('Two famous names','Class 5','Oda Nobunaga (1534–1582) was the samurai lord who began uniting Japan after a century of civil war, until a betrayal at Honnō-ji temple in Kyoto ended his life in 1582. Inō Tadataka started a second career at 55: from 1800 he walked and measured Japan\'s coasts for about 17 years, counting his steps and reading the stars. He died in 1818, and his team finished the first accurate map of Japan in 1821.','https://www.nippon.com/en/japan-topics/b07210/','How did Inō Tadataka map Japan?',['On foot, counting steps and reading the stars','From a hot-air balloon','By copying Dutch maps'],'On foot, counting steps and reading the stars','He walked the coasts for about 17 years, starting at 55.'),
+cs('Girls\' Day','Class 5','On March 3, 雛祭り (Hinamatsuri), families with daughters set out hina dolls: an emperor and empress at the top, with courtiers on red-carpeted steps below, to wish the girls health and happiness. A well-known superstition says that if the dolls are not put away soon after the festival, the daughter will marry late, so many families pack them up within days.','https://en.wikipedia.org/wiki/Hinamatsuri','What does the superstition say if the dolls stay out too long?',['The daughter will marry late','The dolls will break','The family will have bad luck with money'],'The daughter will marry late','So families tidy the dolls away soon after March 3.'),
+cs('Children\'s Day','Class 5','May 5, こどもの日 (Kodomo no Hi), is Children\'s Day, a national holiday and part of Golden Week. Families fly こいのぼり (koinobori), carp-shaped streamers, because of an old Chinese legend: a carp that swam up a waterfall turned into a dragon, so the carp stands for strength and success. Families with boys also display a samurai helmet (兜, kabuto) or armor. The koi in koinobori is the same carp as the name of your favorite sushi place in Greece.','https://en.wikipedia.org/wiki/Children%27s_Day_(Japan)','Why are the streamers carp?',['In a legend, a carp swam up a waterfall and became a dragon','Carp is the main New Year dish','Carp were the samurai\'s pets'],'In a legend, a carp swam up a waterfall and became a dragon','The carp stands for strength and pushing through hard things.'),
+s(['三月三日はひな祭りです。','さんがつみっかはひなまつりです。','Sangatsu mikka wa Hinamatsuri desu.','March 3 is Hinamatsuri.'],[['三月','sangatsu'],['三日','mikka'],['は','wa'],['ひな祭り','Hinamatsuri'],['です','desu']],[['三十日','sanjū-nichi']],'The 3rd of a month is mikka, not san-nichi: the first ten days have their own readings. May 5 is gogatsu itsuka.'),
+q('Carp over the roofs','It is early May in Japan. Over a house you see big carp-shaped flags in black, red and blue, flapping in the wind.','What is the family doing?',[
+['Getting ready for Children\'s Day on May 5, wishing their children strength.','Koinobori fly before Kodomo no Hi; the carp stands for strength.'],
+['Advertising a fish shop.','Koinobori are family decorations, not shop signs.'],
+['Celebrating Hinamatsuri.','Hinamatsuri is March 3 and uses dolls, not carp.']],0)
+]),
+
+lesson(15,'Class 5 culture · Fish, Japan and Greece','Still in class 5. You and Risa compare the fish and food of Japan and Greece.','Order three fish out loud as at a sushi counter: Saba o onegaishimasu. Sake o onegaishimasu. Iwashi o onegaishimasu. Then say: Girisha de mo sakana o tabemasu.',[
+d('Risa',['日本は島国ですから、魚をよく食べます。','にほんはしまぐにですから、さかなをよくたべます。','Nihon wa shimaguni desu kara, sakana o yoku tabemasu.','Japan is an island nation, so we eat a lot of fish.']),
+d('You',['ギリシャでも魚を食べます。','ギリシャでもさかなをたべます。','Girisha de mo sakana o tabemasu.','In Greece we eat fish too.'])],[
+w(['魚','さかな','sakana','fish'],['meat','rice','vegetables'],'Sakana = fish. The kanji 魚 began as a picture of a fish.'),
+w(['鮭','さけ','sake','salmon'],['mackerel','sardine','tuna'],'Sake (salmon) sounds like sake (rice wine) but is written differently: 鮭 vs 酒. Also read shake.'),
+w(['鯖','さば','saba','mackerel'],['salmon','squid','octopus'],'Saba is a favorite for grilling and for shime-saba sushi.'),
+w(['いわし','いわし','iwashi','sardine'],['whitebait','salmon','sea bream'],'Iwashi = sardine. Greeks know them as sardeles.'),
+w(['しらす','しらす','shirasu','whitebait (tiny young fish)'],['sardine','octopus','squid'],'Shirasu are tiny young fish, often eaten on rice (shirasu-don). Greeks eat fried whitebait as marides.'),
+s(['ギリシャでも魚を食べます。','ギリシャでもさかなをたべます。','Girisha de mo sakana o tabemasu.','In Greece we eat fish too.'],[['ギリシャ','Girisha'],['で','de'],['も','mo'],['魚','sakana'],['を','o'],['食べます','tabemasu']],[['に','ni']],'で marks where, and も adds "too": de mo = in ... too.'),
+g('Particle + も','も (mo) can sit after another particle to add "too": で + も = "in ... too", に + も = "to ... too". Only は and を disappear when mo comes; the others stay.',[['ギリシャでも魚を食べます。','ギリシャでもさかなをたべます。','Girisha de mo sakana o tabemasu.','In Greece we eat fish too.'],['日本にも行きます。','にほんにもいきます。','Nihon ni mo ikimasu.','I am going to Japan too.'],['鯖も食べます。','さばもたべます。','Saba mo tabemasu.','I eat mackerel too. (を drops out)']],'How do you say "In Japan we eat octopus too"? (octopus = タコ, tako)',['日本でもタコを食べます。 (Nihon de mo ...)','日本もでタコを食べます。 (Nihon mo de ...)','日本をもタコを食べます。 (Nihon o mo ...)'],'日本でもタコを食べます。 (Nihon de mo ...)','The place particle で comes first, then も.'),
+cs('An island that eats the sea','Class 5','Japan is an 島国 (shimaguni, island nation), so fish is at the center: salmon, mackerel, sardines, whitebait, shellfish, squid (イカ, ika) and octopus (タコ, tako). Away from the coast people eat 川魚 (kawazakana, river fish) and 山菜 (sansai, wild mountain vegetables). Greece shares much of that: sardines, whitebait and squid, plus tsipoura, the gilt-head bream, a cousin of Japan\'s celebration fish 鯛 (tai). Greece adds olive oil, grilled meat and potatoes; Japan adds rice, soy and dashi.','https://en.wikipedia.org/wiki/Japanese_cuisine','What are 山菜 (sansai)?',['Wild mountain vegetables','River fish','Pickled fish'],'Wild mountain vegetables','山 (yama/san, mountain) + 菜 (sai, vegetable).'),
+cs('Burgers, Japanese style','Class 5','American chains are everywhere in Japan (McDonald\'s, KFC, Burger King, Shake Shack), and many people find Japan\'s McDonald\'s better than the American one. The home-grown rival is MOS Burger, founded in Tokyo in 1972. It is known for teriyaki burgers, the "rice burger" with buns made of grilled rice (since 1987), and plant-based patties made from soy.','https://en.wikipedia.org/wiki/MOS_Burger','What is special about MOS Burger\'s rice burger?',['The bun is made of grilled rice','The patty is made of fish','It is served in a bowl of rice'],'The bun is made of grilled rice','Two pressed, grilled rice patties replace the bread.'),
+q('At the sushi counter','At a sushi counter in Tokyo, the chef looks at you. You want mackerel.','What do you say?',[
+['鮭をお願いします。 (Sake o onegaishimasu.)','Sake is salmon, not mackerel.'],
+['鯖をお願いします。 (Saba o onegaishimasu.)','Saba = mackerel, and o-negaishimasu makes it a polite request.'],
+['しらすをお願いします。 (Shirasu o onegaishimasu.)','Shirasu is whitebait, the tiny young fish.']],1)
+]),
+
+// Review exams · Dec 17, 2026 · revision of everything from classes 1–5, question-first (no new material).
+lesson(16,'Exam · Classes 1 and 2','Revision exam. Risa checks what you remember from your first two classes: introductions, your birthday, verb endings and particles.','Without looking: introduce yourself in three sentences, then say ikimasu, ikimashita, ikimasen, ikimasen deshita.',[
+d('Risa',['テストです。がんばって！','テストです。がんばって！','Tesuto desu. Ganbatte!','It\'s a test. Good luck!']),
+d('You',['はい、がんばります。','はい、がんばります。','Hai, ganbarimasu.','Yes, I\'ll do my best.'])],[
+q('Who are you?','Risa asks you to introduce yourself in one short sentence.','Which is correct?',[
+['私はイオンです。 (Watashi wa Ion desu.)','Topic + wa + name + desu, with desu last.'],
+['です私はイオン。 (Desu watashi wa Ion.)','Desu goes at the end, never at the start.'],
+['イオン私はです。 (Ion watashi wa desu.)','The topic with wa comes first: watashi wa, then Ion.']],0),
+q('Ending the introduction','You have said your name and that you are Greek. Now you close your introduction.','What do you add?',[
+['さようなら。 (Sayōnara.)','That is a goodbye, not the end of an introduction.'],
+['どうぞよろしくお願いします。 (Dōzo yoroshiku onegaishimasu.)','The standard close: please treat me kindly.'],
+['いただきます。 (Itadakimasu.)','Said before eating, not when meeting people.']],1),
+s(['誕生日は十二月三十日です。','たんじょうびはじゅうにがつさんじゅうにちです。','Tanjōbi wa jūni-gatsu sanjū-nichi desu.','My birthday is December 30th.'],[['誕生日','tanjōbi'],['は','wa'],['十二月','jūni-gatsu'],['三十日','sanjū-nichi'],['です','desu']],[['三日','mikka']],'Month before day, desu at the end.'),
+w(['ギリシャ人','ギリシャじん','Girisha-jin','a Greek person'],['Greece','the Greek language','a Japanese person'],'Country + jin = a person from there. Girisha = Greece, Girisha-jin = a Greek.'),
+q('Not Japanese','Someone in Tokyo asks if you are Japanese.','How do you say you are not?',[
+['日本人です。 (Nihon-jin desu.)','This says you are Japanese.'],
+['日本人じゃありません。 (Nihon-jin ja arimasen.)','Ja arimasen is the polite "am not".'],
+['日本人でした。 (Nihon-jin deshita.)','Deshita is the past: "was Japanese".']],1),
+q('Four endings: past','Risa asks what you did on Sunday. You went to church.','Which ending?',[
+['教会に行きます。 (Kyōkai ni ikimasu.)','-masu is now or future.'],
+['教会に行きませんでした。 (Kyōkai ni ikimasen deshita.)','This says you did not go.'],
+['教会に行きました。 (Kyōkai ni ikimashita.)','-mashita = did: I went.']],2),
+q('Four endings: did not','Risa asks: 昨日、働きましたか (kinō, hatarakimashita ka — did you work yesterday?). You did not.','What do you answer?',[
+['いいえ、働きませんでした。 (Iie, hatarakimasen deshita.)','-masen deshita = did not.'],
+['いいえ、働きません。 (Iie, hatarakimasen.)','-masen is "do not / will not", not the past.'],
+['はい、働きました。 (Hai, hatarakimashita.)','This says you did work.']],0),
+s(['それからバーベキューをしました。','それからバーベキューをしました。','Sore kara bābekyū o shimashita.','After that, we had a barbecue.'],[['それから','sore kara'],['バーベキュー','bābekyū'],['を','o'],['しました','shimashita']],[['に','ni']],'Sore kara links events; を marks what you did.'),
+q('Where are you from?','At a café, someone asks where you come from.','Which is right?',[
+['ギリシャを来ました。 (Girisha o kimashita.)','を marks an object, not a starting point.'],
+['ギリシャから来ました。 (Girisha kara kimashita.)','Kara = from.'],
+['ギリシャに来ました。 (Girisha ni kimashita.)','Ni marks where you arrive, so this says you came to Greece.']],1),
+q('The restroom','You need the restroom in a restaurant in Kyoto.','Fill in: お手洗い＿どこですか (o-tearai __ doko desu ka).',[
+['を (o)','を marks the object of a verb; there is no action verb here.'],
+['は (wa)','The restroom is the topic, so は; ka makes it a question.'],
+['の (no)','の joins two nouns; doko desu ka needs a topic.']],1),
+w(['先生','せんせい','sensei','teacher (also a title)'],['student','classmate','doctor\'s patient'],'Risa-sensei. Also used for doctors.'),
+q('San for whom?','A staff member asks your name at a hotel desk.','How do you answer?',[
+['イオンさんです。 (Ion-san desu.)','Never put san on your own name.'],
+['イオンです。 (Ion desu.)','Your name plus desu: polite and correct.'],
+['イオン様です。 (Ion-sama desu.)','Sama is even more respectful, and also only for others.']],1)
+]),
+
+lesson(17,'Exam · Classes 3 and 4','Revision exam. Questions with nan desu ka, counting people and ages, time words, の and も, weekends and likes.','Without looking: count people from hitori to go-nin, say your age, then say one sentence each about yesterday, today and tomorrow.',[
+d('Risa',['お名前は何ですか。','おなまえはなんですか。','O-namae wa nan desu ka.','What is your name?']),
+d('You',['イオンです。','イオンです。','Ion desu.','I\'m Ion.'])],[
+q('Swap one word','Risa asks: お仕事は何ですか (o-shigoto wa nan desu ka — what is your job?). Imagine you are a student.','What do you answer?',[
+['学生です。 (Gakusei desu.)','Swap nan for the answer: gakusei desu.'],
+['学生さんです。 (Gakusei-san desu.)','San is never used about yourself.'],
+['何学生ですか。 (Nan gakusei desu ka.)','This is a question, not an answer.']],0),
+w(['昨日','きのう','kinō','yesterday'],['today','tomorrow','last weekend'],'Kinō takes the past -mashita.'),
+q('Time picks the ending','You plan to go to church tomorrow.','Complete: 明日、教会に＿ (ashita, kyōkai ni __).',[
+['行きました (ikimashita)','Tomorrow has not happened: not the past.'],
+['行きます (ikimasu)','Ashita is ahead, so -masu.'],
+['行きませんでした (ikimasen deshita)','This is "did not go".']],1),
+q('Two of you','A waiter asks how many are in your group. It is you and one friend.','How many people?',[
+['ふたり (futari)','Two people is the special word futari.'],
+['ひとり (hitori)','Hitori is one person.'],
+['ににん (ni-nin)','The regular pattern breaks for two: futari, not ni-nin.']],0),
+q('People or things?','You want to say "There is a cat."','Which verb?',[
+['猫があります。 (Neko ga arimasu.)','Arimasu is for things, not animals.'],
+['猫がいます。 (Neko ga imasu.)','Imasu for people and animals.'],
+['猫をします。 (Neko o shimasu.)','"I do a cat" makes no sense.']],1),
+s(['友達が二人います。','ともだちがふたりいます。','Tomodachi ga futari imasu.','I have two friends (here).'],[['友達','tomodachi'],['が','ga'],['二人','futari'],['います','imasu']],[['あります','arimasu']],'People take imasu, and the count goes right before the verb.'),
+q('Your age','Risa asks how old you are. You are 28.','Which reading is right?',[
+['にじゅうはちさい (nijū-hachi-sai)','Eight changes before sai: hassai.'],
+['にじゅうはっさい (nijū-has-sai)','8 + sai becomes hassai.'],
+['にじゅうはちにん (nijū-hachi-nin)','Nin counts people, not years.']],1),
+q('Twenty','A friend in Tokyo says her sister just turned 20.','What is the special word for "20 years old"?',[
+['はたち (hatachi)','Hatachi = 20 years old, the age of adulthood celebrations.'],
+['にじゅうにち (nijū-nichi)','That is the 20th day of a month.'],
+['にじゅうにん (nijū-nin)','That is 20 people.']],0),
+s(['ジョブマシーンの社員です。','ジョブマシーンのしゃいんです。','Jobu Mashīn no shain desu.','I work for Job Machine.'],[['ジョブマシーン','Jobu Mashīn'],['の','no'],['社員','shain'],['です','desu']],[['も','mo']],'Company, の, then your role.'),
+q('Me neither','A classmate says: 週末は働きません (shūmatsu wa hatarakimasen — I don\'t work on weekends). You don\'t either.','What do you say?',[
+['私も働きます。 (Watashi mo hatarakimasu.)','This says you do work: the opposite.'],
+['私の働きません。 (Watashi no hatarakimasen.)','の joins nouns; it cannot go before a verb.'],
+['私も働きません。 (Watashi mo hatarakimasen.)','Mo + the same negative = me neither.']],2),
+q('What you like','You want to say you like games.','Fill in: ゲーム＿好きです (gēmu __ suki desu).',[
+['が (ga)','Suki takes が.'],
+['を (o)','Suki is not an action verb, so not を.'],
+['で (de)','で marks a place where something happens.']],0),
+q('Last weekend','On Monday, a coworker asks: 先週末は何をしましたか (senshūmatsu wa nani o shimashita ka). You played games with a friend.','What do you say?',[
+['友達とゲームをしました。 (Tomodachi to gēmu o shimashita.)','Last weekend is over: -mashita, and と = with.'],
+['友達とゲームをします。 (Tomodachi to gēmu o shimasu.)','-masu talks about the future.'],
+['友達のゲームをしました。 (Tomodachi no gēmu o shimashita.)','の makes it "my friend\'s game", not "with a friend".']],0)
+]),
+
+lesson(18,'Exam · Class 5','Revision exam. The year-end holidays, で / に / と, the three scripts, Japanese history, festivals and fish.','Without looking: say what you will do on the 31st and where, then name the three scripts and what each one writes.',[
+d('Risa',['年末年始は何をしますか。','ねんまつねんしはなにをしますか。','Nenmatsu nenshi wa nani o shimasu ka.','What are you doing over the holidays?']),
+d('You',['家族に会います。','かぞくにあいます。','Kazoku ni aimasu.','I\'m seeing my family.'])],[
+w(['年末年始','ねんまつねんし','nenmatsu nenshi','the year-end and New Year holidays'],['summer vacation','Golden Week','a birthday'],'年 year + 末 end + 年 + 始 beginning: about Dec 29 to Jan 3.'),
+q('Meet or watch?','You will see your friends in Athens on Saturday.','Which verb?',[
+['友達を見ます。 (Tomodachi o mimasu.)','Mimasu is for looking at things, like films.'],
+['友達に会います。 (Tomodachi ni aimasu.)','Aimasu for meeting people; the person takes に.'],
+['友達で会います。 (Tomodachi de aimasu.)','で marks a place, not a person.']],1),
+q('Time particle','You want to say "on the 31st".','Fill in: 三十一日＿家族に会います (sanjūichi-nichi __ kazoku ni aimasu).',[
+['で (de)','で is for where an action happens.'],
+['と (to)','と means with.'],
+['に (ni)','A point in time takes に.']],2),
+s(['うちで家族と過ごします。','うちでかぞくとすごします。','Uchi de kazoku to sugoshimasu.','I spend time with my family at home.'],[['うち','uchi'],['で','de'],['家族','kazoku'],['と','to'],['過ごします','sugoshimasu']],[['に','ni']],'Where (で), with whom (と), verb last.'),
+q('Which script?','You see three words on a menu: 抹茶, おにぎり, コーヒー.','Which is a loanword from a foreign language?',[
+['コーヒー (kōhī)','Katakana marks loanwords: coffee.'],
+['おにぎり (onigiri)','Hiragana: a native Japanese word.'],
+['抹茶 (matcha)','Kanji: a long-established Japanese word.']],0),
+q('Where kana came from','A friend asks where hiragana and katakana came from.','What is the usual answer historians give?',[
+['From the Ryukyuan languages of Okinawa','Ryukyuan is related to Japanese, but kana did not come from it.'],
+['From simplified kanji, around the 9th century','Katakana from pieces of kanji, hiragana from cursive kanji.'],
+['They were made for English words after Perry arrived','Kana are about a thousand years older than Perry.']],1),
+q('Language family','Someone claims Japanese is a dialect of Chinese.','What is true?',[
+['Japanese and Chinese are the same family.','Japanese borrowed kanji and many words, but the languages are not related.'],
+['Japanese has no relatives at all.','It does have relatives: the Ryukyuan languages.'],
+['Japanese\'s only proven relatives are the Ryukyuan languages of Okinawa.','Together they form the Japonic family.']],2),
+q('The black ships','In Shimoda in May you see a Black Ship Festival (黒船祭り, kurofune matsuri).','What does it remember?',[
+['Commodore Perry\'s US warships, which arrived in 1853 and opened Japan to trade','Kurofune = black ships; the 1854 treaty opened Shimoda.'],
+['A Chinese fleet that brought kanji to Japan','Kanji came gradually, through Korea, many centuries earlier.'],
+['Samurai warships under Oda Nobunaga','Nobunaga lived in the 1500s and is not linked to the black ships.']],0),
+q('Emoji','A friend says "emoji" comes from the English word "emotion".','What do you tell them?',[
+['Right, it is English.','The resemblance is a coincidence.'],
+['It is Japanese: 絵 (e, picture) + 文字 (moji, character).','Shigetaka Kurita made the first set for Japanese phones in 1999.'],
+['It is Greek.','Not this time.']],1),
+q('Walking the coast','Risa mentions Inō Tadataka.','What is he famous for?',[
+['Uniting Japan as a samurai lord','That was Oda Nobunaga.'],
+['Inventing katakana','Katakana grew out of monks\' shorthand centuries earlier.'],
+['Walking Japan\'s coasts from age 55 to make the first accurate map','He counted steps and read the stars for about 17 years.']],2),
+q('Carp in the sky','On May 5 you see carp-shaped streamers over houses.','Which day is it, and why carp?',[
+['Children\'s Day; in a legend a carp swims up a waterfall and becomes a dragon','Koinobori wish children strength.'],
+['Hinamatsuri; carp bring good marriages','Hinamatsuri is March 3 and uses dolls.'],
+['New Year; carp is the New Year dish','The streamers belong to May 5.']],0),
+q('Ordering sardines','At a sushi counter you want sardines.','What do you say?',[
+['さばをお願いします。 (Saba o onegaishimasu.)','Saba is mackerel.'],
+['さけをお願いします。 (Sake o onegaishimasu.)','Sake is salmon.'],
+['いわしをお願いします。 (Iwashi o onegaishimasu.)','Iwashi = sardine.']],2)
 ])],assessment:[
 {id:'u13-check-1',...q('Meeting Risa again','Your next class starts. Risa says こんにちは (konnichiwa — hello) and asks you to introduce yourself again, briefly.','Which introduction is best?',[
 ['私はイオンです。ギリシャ人です。誕生日は十二月三十日です。 (Watashi wa Ion desu. Girisha-jin desu. Tanjōbi wa jūni-gatsu sanjū-nichi desu.)','Watashi wa once, then short sentences, each ending in desu.'],
