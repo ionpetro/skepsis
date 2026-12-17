@@ -16,6 +16,12 @@ const NEW = `      let slotAddress = UInt(bitPattern: slot) // skepsis: Sendable
         try encode(JavaScriptValue.Slot(UnsafeMutablePointer<facebook.jsi.Value>(bitPattern: slotAddress)!), runtime)
       }`;
 
+// Same Xcode 26.1 problem in expo-modules-core once Expo modules are compiled from source
+// (ios:private sets EXPO_USE_PRECOMPILED_MODULES=0: the precompiled ones link a React.framework the
+// app does not ship, and the app crashed at launch on 2026-12-17). Swift 6.2.1 rejects "weak let".
+const REGISTRY_OLD = "  private weak let appContext: AppContext?";
+const REGISTRY_NEW = "  nonisolated(unsafe) private weak var appContext: AppContext? // skepsis: Xcode 26.1";
+
 module.exports = (config) =>
   withDangerousMod(config, [
     "ios",
@@ -24,6 +30,11 @@ module.exports = (config) =>
       if (!fs.existsSync(file)) return c;
       const text = fs.readFileSync(file, "utf8");
       if (text.includes(OLD)) fs.writeFileSync(file, text.replace(OLD, NEW));
+      const registry = path.join(c.modRequest.projectRoot, "node_modules/expo-modules-core/ios/Core/SharedObjects/SharedObjectRegistry.swift");
+      if (fs.existsSync(registry)) {
+        const r = fs.readFileSync(registry, "utf8");
+        if (r.includes(REGISTRY_OLD)) fs.writeFileSync(registry, r.replace(REGISTRY_OLD, REGISTRY_NEW));
+      }
       return c;
     },
   ]);
