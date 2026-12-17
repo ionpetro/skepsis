@@ -1,11 +1,13 @@
 // Komorebi's step views: the teaching card and the four question types its engine builds
 // (choice, sentence tiles, typed romaji, scenario). Each reports onAnswer(ok, detail?);
 // the runner owns scoring and feedback. Japanese is read aloud by the phone's own voice (expo-speech).
+import { Image } from "expo-image";
 import { useState } from "react";
 import { Pressable, TextInput, View } from "react-native";
 import { Btn, Card, Eyebrow, Icon, T } from "@/components/ui";
 import { haptic } from "@/lib/feedback";
 import { speakJapanese } from "@/lib/japanese-voice";
+import { KOMOREBI_IMAGES, type KImage } from "@/komorebi/images";
 import { KE, KIX, type KChoiceQ, type KItem, type KPhrase, type KRomajiQ, type KScenarioQ, type KTilesQ } from "@/komorebi";
 import { Label, Option } from "@/screens/lesson/questions";
 import { font, useTheme } from "@/theme";
@@ -80,6 +82,22 @@ export function Teach({ itemId }: { itemId: string }) {
           {it.phrase && <Ja p={it.phrase} size={20} />}
         </Card>
       )}
+      {KOMOREBI_IMAGES[it.id] && <Picture img={KOMOREBI_IMAGES[it.id]} />}
+    </View>
+  );
+}
+
+/** A culture picture (photo, print or stroke-order GIF) with its caption and credit. Tall pictures are capped so the card stays readable. */
+function Picture({ img }: { img: KImage }) {
+  const c = useTheme();
+  return (
+    <View style={{ gap: 6 }}>
+      <View style={{ borderRadius: 16, overflow: "hidden", backgroundColor: img.diagram ? "#fff" : c.brandSoft, alignItems: "center" }}>
+        <Image source={img.source} accessibilityLabel={img.caption} contentFit="contain" autoplay
+          style={{ width: "100%", aspectRatio: Math.max(img.ratio, 0.75), maxHeight: 420 }} />
+      </View>
+      <T w="semibold" size={14}>{img.caption}</T>
+      <T size={11} color={c.muted}>{img.credit}</T>
     </View>
   );
 }
