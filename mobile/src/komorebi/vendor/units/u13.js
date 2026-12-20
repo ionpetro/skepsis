@@ -12,8 +12,12 @@ const g=(title,explanation,examples,q,options,answer,why)=>({kind:'grammar',titl
 const c=(title,place,body,q,options,answer,why)=>({kind:'culture',title,place,body,src:general,quiz:{q,options,answer,why},say:body,status:'general'});
 const cs=(title,place,body,src,q,options,answer,why)=>({kind:'culture',title,place,body,src,quiz:{q,options,answer,why},say:body,status:'sourced'});
 const q=(title,scene,prompt,options,answer)=>({kind:'scenario',title,scene,q:prompt,options:options.map(([text,why])=>({text,why})),answer,transfer:true,say:'Use what you practiced in class to choose the response that fits.',src:general,status:'general'});
+// Exam helpers. st: a sentence build asked first, with no teaching card before it.
+// wt: a word asked first, with no teaching card before it.
+const st=(a,tiles,distractors,say)=>({...s(a,tiles,distractors,say),transfer:true});
+const wt=(a,distractors,say)=>({...w(a,distractors,say),transfer:true});
 const lesson=(n,title,scene,mission,dialogue,items)=>({id:`u13l${n}`,title,scene,mission,dialogue,items:items.map((item,i)=>({id:`u13-${n}-${i+1}`,...item}))});
-const unit={id:'u13',title:'Lessons',blurb:'Practice what you covered in your live lessons with Risa. A new lesson after each class.',place:'Class with Risa',focus:'Your tutor lessons · self-introduction · word order · verb endings · particles · questions · counting people · numbers and ages · jobs and school · weekends · year-end holidays · scripts and history · festivals · fish · revision exams',lessons:[
+const unit={id:'u13',title:'Lessons',blurb:'Practice what you covered in your live lessons with Risa. A new lesson after each class.',place:'Class with Risa',focus:'Your tutor lessons · self-introduction · word order · verb endings · particles · questions · counting people · numbers and ages · jobs and school · weekends · year-end holidays · scripts and history · festivals · fish · revision exams · levelled exams 1–4',lessons:[
 
 // Class 1 · Nov 16, 2026 · trial lesson: self-introduction, word order, wa and desu.
 lesson(1,'Class 1 · Watashi wa Ion desu','Your first class with Risa (Nov 16). She asks you to introduce yourself in Japanese.','Say out loud: Watashi wa Ion desu. Girisha-jin desu. Dōzo yoroshiku onegaishimasu. Repeat it until you can say it without looking.',[
@@ -440,7 +444,189 @@ q('Ordering sardines','At a sushi counter you want sardines.','What do you say?'
 ['さばをお願いします。 (Saba o onegaishimasu.)','Saba is mackerel.'],
 ['さけをお願いします。 (Sake o onegaishimasu.)','Sake is salmon.'],
 ['いわしをお願いします。 (Iwashi o onegaishimasu.)','Iwashi = sardine.']],2)
-])],assessment:[
+]),
+
+// Levelled exams · Dec 20, 2026 · classes 1–5 again, getting harder each level (no new material).
+// Level 1 recall and matching · Level 2 particles and endings, asked before any hint ·
+// Level 3 reading without romaji and spotting mistakes · Level 4 near-identical answers, several rules at once.
+lesson(19,'Exam · Level 1: Warm-up','Levelled exam, level 1 of 4. Everything from classes 1 to 5, mixed together. Matching and recall to warm up.','Without looking: say the four question words (nani, doko, itsu, dare), then kinō, kyō, ashita, and your birthday.',[
+d('Risa',['もう一度テストです。','もういちどテストです。','Mō ichido tesuto desu.','Another test.']),
+d('You',['はい、がんばります。','はい、がんばります。','Hai, ganbarimasu.','Yes, I\'ll do my best.'])],[
+q('The right phrase','Risa introduces you to her friend. You are meeting him for the first time.','What do you say first?',[
+['またね。 (Mata ne.)','That is "see you soon", a goodbye.'],
+['はじめまして。 (Hajimemashite.)','Said at a first meeting: nice to meet you.'],
+['そうですか。 (Sō desu ka.)','"Oh, I see": a reaction, not a greeting.']],1),
+wt(['いつ','いつ','itsu','when'],['where','who','what'],'Itsu = when. Doko = where, dare = who, nani = what.'),
+wt(['先週末','せんしゅうまつ','senshūmatsu','last weekend'],['this weekend','yesterday','tomorrow'],'先 (sen, previous) + 週末 (shūmatsu, weekend). This weekend is konshūmatsu.'),
+q('Your birthday','A new coworker asks: お誕生日はいつですか (o-tanjōbi wa itsu desu ka — when is your birthday?).','Which answer is right?',[
+['十二月三十日です。 (Jūni-gatsu sanjū-nichi desu.)','Month, then day (nichi), then desu.'],
+['三十日十二月です。 (Sanjū-nichi jūni-gatsu desu.)','The month comes before the day.'],
+['十二月三十人です。 (Jūni-gatsu sanjū-nin desu.)','Nin counts people: "December, thirty people".']],0),
+q('Tomorrow\'s plan','Risa asks what you are doing tomorrow. You have work.','Which sentence fits?',[
+['明日、働きました。 (Ashita, hatarakimashita.)','-mashita is the past; tomorrow has not happened yet.'],
+['明日、働きます。 (Ashita, hatarakimasu.)','Ashita is ahead, so -masu.'],
+['明日、働きませんでした。 (Ashita, hatarakimasen deshita.)','This is "did not work", in the past.']],1),
+s(['昨日、友達と教会に行きました。','きのう、ともだちときょうかいにいきました。','Kinō, tomodachi to kyōkai ni ikimashita.','Yesterday I went to church with a friend.'],[['昨日','kinō'],['友達','tomodachi'],['と','to'],['教会','kyōkai'],['に','ni'],['行きました','ikimashita']],[['行きます','ikimasu']],'When, with whom (と), where to (に), and the past verb last.'),
+q('A table for three','At a restaurant in Osaka the waiter asks how many you are. You are three people.','What do you say?',[
+['三つです。 (Mittsu desu.)','Mittsu counts things, not people.'],
+['三歳です。 (San-sai desu.)','That is an age: "three years old".'],
+['三人です。 (San-nin desu.)','People take nin: san-nin.']],2),
+q('At a bookshop','In a bookshop in Tokyo you want to ask if they have Japanese-language books.','What do you ask?',[
+['日本語の本がありますか。 (Nihongo no hon ga arimasu ka.)','Nihongo no hon = a Japanese book; books are things, so arimasu.'],
+['日本語の本がいますか。 (Nihongo no hon ga imasu ka.)','Imasu is for people and animals.'],
+['本の日本語がありますか。 (Hon no nihongo ga arimasu ka.)','Flipped: "the book\'s Japanese".']],0),
+q('Your name on a form','A form in Japan shows your name written as イオン.','Which script is that?',[
+['Hiragana','Hiragana is the rounded script for native words and grammar.'],
+['Katakana','Foreign names go in katakana.'],
+['Kanji','Kanji are the characters that came from China.']],1),
+q('Girls\' Day','A friend asks when Hinamatsuri, the doll festival, is.','Which date?',[
+['三月三日 (sangatsu mikka)','March 3: the doll festival for girls.'],
+['五月五日 (gogatsu itsuka)','May 5 is Children\'s Day, with carp streamers.'],
+['十二月三十一日 (jūni-gatsu sanjūichi-nichi)','Dec 31 is New Year\'s Eve.']],0),
+q('How are you?','Risa starts class: お元気ですか (o-genki desu ka — how are you?).','What do you answer?',[
+['元気さんです。 (Genki-san desu.)','San is a title for people, not for how you feel.'],
+['はい、元気ですか。 (Hai, genki desu ka.)','Ka turns your answer back into a question.'],
+['はい、元気です。 (Hai, genki desu.)','Yes, I am well.']],2)
+]),
+
+lesson(20,'Exam · Level 2: Particles and endings','Levelled exam, level 2 of 4. The small words and the verb endings. This time sentence builds come first, with no hint card before them.','Without looking: say one sentence each with に, で, と, から and も. Then say aimasu in all four endings.',[
+d('Risa',['今日は助詞のテストです。','きょうはじょしのテストです。','Kyō wa joshi no tesuto desu.','Today is a particle test.']),
+d('You',['はい、がんばります。','はい、がんばります。','Hai, ganbarimasu.','Yes, I\'ll do my best.'])],[
+q('Imasu or arimasu?','You describe your flat: there is a cat, a book, and a friend staying with you.','Which has the right verbs?',[
+['猫と本があります。友達がいます。 (Neko to hon ga arimasu. Tomodachi ga imasu.)','A cat is alive, so it takes imasu, not arimasu.'],
+['猫と友達がいます。本があります。 (Neko to tomodachi ga imasu. Hon ga arimasu.)','Cat and friend are alive: imasu. The book is a thing: arimasu.'],
+['猫がいます。本と友達があります。 (Neko ga imasu. Hon to tomodachi ga arimasu.)','A friend is a person, so imasu.']],1),
+q('Past or future?','Today is Friday, Dec 20.','Which sentence is correct?',[
+['先週末、教会に行きます。 (Senshūmatsu, kyōkai ni ikimasu.)','Last weekend is over, so it needs -mashita.'],
+['三十一日に家族に会いました。 (Sanjūichi-nichi ni kazoku ni aimashita.)','On Dec 20 the 31st is still ahead, so it needs -masu.'],
+['昨日、友達に会いました。 (Kinō, tomodachi ni aimashita.)','Yesterday is over: -mashita.']],2),
+q('Two particles at once','You met a friend in Tokyo last weekend.','Fill in: 東京＿友達＿会いました (Tōkyō __ tomodachi __ aimashita).',[
+['で … に (de … ni)','で for where it happened, に for the person you meet.'],
+['に … を (ni … o)','Aimasu does not take を for the person.'],
+['を … で (o … de)','を marks an object and で a place; here they are swapped and wrong.']],0),
+q('From and to','You tell someone you came to Japan from Greece.','Fill in: ギリシャ＿日本＿来ました (Girisha __ Nihon __ kimashita).',[
+['に … から (ni … kara)','Swapped: this says you came from Japan to Greece.'],
+['から … に (kara … ni)','Kara = from, ni = to.'],
+['を … で (o … de)','Neither marks a starting point or a destination.']],1),
+q('Me too, with suki','Risa says: 私は魚が好きです (watashi wa sakana ga suki desu — I like fish). You do too.','What do you say?',[
+['私の魚が好きです。 (Watashi no sakana ga suki desu.)','の makes it "I like my fish".'],
+['私も魚を好きです。 (Watashi mo sakana o suki desu.)','The も is right, but suki takes が, not を.'],
+['私も魚が好きです。 (Watashi mo sakana ga suki desu.)','も replaces は for "me too", and suki keeps が.']],2),
+q('Particle plus mo','Your friend is going to Kyoto. You are going to Tokyo as well.','How do you say "I am going to Tokyo too"?',[
+['東京にも行きます。 (Tōkyō ni mo ikimasu.)','に stays, and も comes after it: ni mo.'],
+['東京もに行きます。 (Tōkyō mo ni ikimasu.)','The order is reversed: the particle comes first, then も.'],
+['東京をも行きます。 (Tōkyō o mo ikimasu.)','You go to a place with に, not を.']],0),
+st(['年末年始は誰と過ごしましたか。','ねんまつねんしはだれとすごしましたか。','Nenmatsu nenshi wa dare to sugoshimashita ka.','Who did you spend the year-end holidays with?'],[['年末年始','nenmatsu nenshi'],['は','wa'],['誰','dare'],['と','to'],['過ごしました','sugoshimashita'],['か','ka']],[['に','ni'],['過ごします','sugoshimasu']],'Dare to = with whom. The holidays are over, so -mashita.'),
+st(['私も学生じゃありません。','わたしもがくせいじゃありません。','Watashi mo gakusei ja arimasen.','I am not a student either.'],[['私','watashi'],['も','mo'],['学生','gakusei'],['じゃありません','ja arimasen']],[['は','wa'],['です','desu']],'Mo with a negative = "not ... either". The negative of desu is ja arimasen.'),
+q('You did too','A coworker says: 先週末、バーベキューをしました (senshūmatsu, bābekyū o shimashita — I had a barbecue last weekend). So did you.','What do you say?',[
+['私もしました。 (Watashi mo shimashita.)','Mo + the same past ending: I did too.'],
+['私もします。 (Watashi mo shimasu.)','-masu is now or future, not last weekend.'],
+['私もしませんでした。 (Watashi mo shimasen deshita.)','This means "I didn\'t either".']],0),
+q('Whose teacher?','You want to say "my friend\'s teacher".','Which is right?',[
+['先生の友達 (sensei no tomodachi)','Flipped: this is "the teacher\'s friend".'],
+['友達の先生 (tomodachi no sensei)','Owner first, then の, then the teacher.'],
+['友達も先生 (tomodachi mo sensei)','も means "also", not "of".']],1),
+q('With Risa','You will go to church with Risa on Sunday.','Which sentence says that?',[
+['リサさんに教会と行きます。 (Risa-san ni kyōkai to ikimasu.)','The particles are swapped: "to Risa, with the church".'],
+['リサさんの教会に行きます。 (Risa-san no kyōkai ni ikimasu.)','This says you are going to Risa\'s church, not with her.'],
+['リサさんと教会に行きます。 (Risa-san to kyōkai ni ikimasu.)','と for with whom, に for where to.']],2),
+q('Asking about likes','You want to ask a new friend if they like fish.','What do you ask?',[
+['魚が好きですか。 (Sakana ga suki desu ka.)','Suki takes が, and ka makes it a question.'],
+['魚を好きですか。 (Sakana o suki desu ka.)','Suki takes が, not を.'],
+['魚が好きです。 (Sakana ga suki desu.)','Without ka this is a statement: "I like fish".']],0)
+]),
+
+lesson(21,'Exam · Level 3: Read it without romaji','Levelled exam, level 3 of 4. The answers are in Japanese script only; the romaji appears after you answer. Some questions ask you to find the mistake.','Read these out loud without romaji: きのう、ともだちと ゲームを しました。こんしゅうまつ、りょうしんの うちに いきます。',[
+d('Risa',['ローマ字なしで読んでください。','ローマじなしでよんでください。','Rōmaji nashi de yonde kudasai.','Please read it without romaji.']),
+d('You',['はい、がんばります。','はい、がんばります。','Hai, ganbarimasu.','Yes, I\'ll do my best.'])],[
+wt(['両親','りょうしん','ryōshin','parents'],['family','friends','teacher'],'両 (ryō, both) + 親 (shin, parent). Family is 家族 (kazoku).'),
+q('Read the counter','You see 四人 on a restaurant waiting list.','How is it read?',[
+['よんにん','Yon-nin: wrong. Four people has a special reading.'],
+['しにん','Shi-nin: wrong, and best avoided: shi can sound like "death".'],
+['よにん','Yo-nin: four people.']],2),
+q('What do you do?','At a meetup, someone asks: おしごとは なんですか。 You work at Job Machine.','Which answer is right?',[
+['ジョブマシーンの しゃいんです。','Jobu Mashīn no shain desu: company, の, then shain.'],
+['ジョブマシーンの せいとです。','Jobu Mashīn no seito desu: seito is a school pupil.'],
+['しゃいんの ジョブマシーンです。','Shain no Jobu Mashīn desu: flipped, "the employees\' Job Machine".']],0),
+q('Find the mistake','Three sentences about what someone has.','Which one has a mistake?',[
+['ねこが います。','Neko ga imasu: a cat is alive, so imasu. Correct.'],
+['ほんが あります。','Hon ga arimasu: a book is a thing, so arimasu. Correct.'],
+['こどもが さんにん あります。','Kodomo ga san-nin arimasu: wrong. Children are people, so it should be imasu.']],2),
+q('Find the wrong reading','Three ways to count people.','Which one is wrong?',[
+['さんにん','San-nin: three people. Correct.'],
+['よにん','Yo-nin: four people. Correct.'],
+['ににん','Ni-nin: wrong. Two people is ふたり (futari).']],2),
+q('A message from a friend','Your friend texts: きのう、ともだちと とうきょうで ゲームを しました。','What did they do?',[
+['Yesterday they played games with a friend in Tokyo.','Kinō, tomodachi to Tōkyō de gēmu o shimashita: と = with, で = where, -mashita = past.'],
+['Tomorrow they will play games with a friend in Tokyo.','Kinō is yesterday, and -mashita is the past.'],
+['Yesterday they played their friend\'s game at home.','Tomodachi to is "with a friend"; "a friend\'s" would be tomodachi no. で marks Tokyo.']],0),
+q('Weekend plans','A coworker writes: こんしゅうまつ、りょうしんの うちに いきます。','What are they doing?',[
+['Last weekend they went to their parents\' house.','Konshūmatsu is this weekend, and ikimasu is not past.'],
+['This weekend their parents are coming to their house.','The writer is the one going: ryōshin no uchi ni ikimasu.'],
+['This weekend they are going to their parents\' house.','Konshūmatsu, ryōshin no uchi ni ikimasu.']],2),
+st(['三十一日に両親のうちで家族と過ごします。','さんじゅういちにちにりょうしんのうちでかぞくとすごします。','Sanjūichi-nichi ni ryōshin no uchi de kazoku to sugoshimasu.','On the 31st I will spend time with my family at my parents\' house.'],[['三十一日に','sanjūichi-nichi ni'],['両親の','ryōshin no'],['うちで','uchi de'],['家族と','kazoku to'],['過ごします','sugoshimasu']],[['家族に','kazoku ni'],['うちを','uchi o']],'Each chunk carries its particle: when (に), whose (の), where (で), with whom (と), verb last.'),
+st(['リサさんは子供が何人いますか。','リサさんはこどもがなんにんいますか。','Risa-san wa kodomo ga nan-nin imasu ka.','Risa, how many children do you have?'],[['リサさん','Risa-san'],['は','wa'],['子供','kodomo'],['が','ga'],['何人','nan-nin'],['います','imasu'],['か','ka']],[['あります','arimasu'],['何歳','nan-sai']],'Children are people: nan-nin and imasu. Nan-sai would ask an age.'),
+q('At the hotel','You need the restroom and ask the hotel staff.','Which question fits?',[
+['トイレ、どこ？','Toire, doko?: fine with a close friend, too casual with staff.'],
+['おてあらいは どこですか。','O-tearai wa doko desu ka: the polite question.'],
+['おてあらいを どこですか。','O-tearai o doko desu ka: を needs an action verb.']],1),
+q('Where kana came from','A friend asks you where the two kana scripts came from.','Which is the usual account?',[
+['Hiragana grew from cursive kanji, katakana from pieces of kanji.','Both are shortened kanji from around the 9th century.'],
+['Katakana grew from cursive kanji, hiragana from pieces of kanji.','Swapped: monks took pieces of kanji for katakana.'],
+['Both were made in the 1850s to write English words.','Kana are about a thousand years older than Perry.']],0),
+q('Salmon or rice wine?','A menu in Tokyo shows 鮭 and 酒. Both are read さけ.','Which one is the fish, salmon?',[
+['酒','This is sake, rice wine.'],
+['鮭','鮭 (sake) is salmon: it has the fish part 魚 on the left.'],
+['鯖','This is saba, mackerel.']],1)
+]),
+
+lesson(22,'Exam · Level 4: Final challenge','Levelled exam, level 4 of 4. The wrong answers differ from the right one by a single word, and many questions need several rules at once.','Without looking: introduce yourself in four sentences (name, Greek, Job Machine, yoroshiku), then say what you did last weekend and what you will do on the 31st.',[
+d('Risa',['最後のテストです。','さいごのテストです。','Saigo no tesuto desu.','This is the last test.']),
+d('You',['がんばります！','がんばります！','Ganbarimasu!','I\'ll do my best!'])],[
+q('Me too, or that too?','Risa says: 私は鯖が好きです (I like mackerel). You like mackerel as well.','Which one says "me too"?',[
+['私は鯖も好きです。','Watashi wa saba mo suki desu: も sits on the mackerel, so it means "I like mackerel too (as well as other things)".'],
+['私も鯖が好きです。','Watashi mo saba ga suki desu: も sits on 私, so "I like it too".'],
+['私も鯖を好きです。','Watashi mo saba o suki desu: suki takes が, not を.']],1),
+q('Me neither, in the past','A friend says: 先週末、友達に会いませんでした (I didn\'t see my friends last weekend). Neither did you.','What do you say?',[
+['先週末、私も友達に会いませんでした。','Senshūmatsu, watashi mo tomodachi ni aimasen deshita: mo + the same past negative.'],
+['先週末、私も友達を見ませんでした。','Watashi mo tomodachi o mimasen deshita: mimasu is for looking at things. For people, aimasu with に.'],
+['先週末、私も友達に会いません。','Aimasen is "do not / will not meet". Last weekend needs -masen deshita.']],0),
+q('Children\'s Day in Japanese','You want to say the date of Children\'s Day.','How do you read 五月五日?',[
+['ごがつ ごにち','Gogatsu go-nichi: the first ten days have special readings.'],
+['ごがつ みっか','Mikka is the 3rd.'],
+['ごがつ いつか','Gogatsu itsuka: May 5.']],2),
+q('A first birthday','A friend in Kyoto says her son turns one tomorrow.','How do you say "one year old"?',[
+['いっさい','Issai: one + sai changes its sound.'],
+['いちさい','Ichi does not stay ichi before sai: it becomes issai.'],
+['ひとり','Hitori is one person, not one year old.']],0),
+st(['先週末、東京で両親に会いました。','せんしゅうまつ、とうきょうでりょうしんにあいました。','Senshūmatsu, Tōkyō de ryōshin ni aimashita.','Last weekend I met my parents in Tokyo.'],[['先週末','senshūmatsu'],['東京','Tōkyō'],['で','de'],['両親','ryōshin'],['に','ni'],['会いました','aimashita']],[['を','o'],['会います','aimasu']],'Time first, where (で), whom you meet (に), and the past verb last.'),
+st(['三十一日に誰に会いましたか。','さんじゅういちにちにだれにあいましたか。','Sanjūichi-nichi ni dare ni aimashita ka.','Who did you meet on the 31st?'],[['三十一日','sanjūichi-nichi'],['に','ni'],['誰','dare'],['に','ni'],['会いました','aimashita'],['か','ka']],[['で','de'],['見ました','mimashita']],'Two に with two jobs: a point in time, then the person you meet.'),
+q('Answer the right question','Risa asks: 年末年始は どこで 過ごしますか。','Which reply answers her question?',[
+['家族と過ごしました。','Kazoku to sugoshimashita: this answers "with whom", and it is in the past.'],
+['両親のうちで過ごします。','Ryōshin no uchi de sugoshimasu: doko (where) is answered with a place + で.'],
+['三十一日に過ごします。','Sanjūichi-nichi ni sugoshimasu: this answers "when", not "where".']],1),
+q('Answer the right question, again','Risa asks: だれと 来ましたか。','Which reply answers her question?',[
+['東京から来ました。','Tōkyō kara kimashita: this answers "from where".'],
+['昨日来ました。','Kinō kimashita: this answers "when".'],
+['友達と来ました。','Tomodachi to kimashita: dare to (with whom) is answered with a person + と.']],2),
+q('A full introduction','Three versions of your self-introduction.','Which one has no mistakes?',[
+['私はイオンさんです。ギリシャ人です。ジョブマシーンの社員です。どうぞよろしくお願いします。','Watashi wa Ion-san desu: never put san on your own name.'],
+['私はイオンです。ギリシャ人です。ジョブマシーンの社員です。どうぞよろしくお願いします。','Watashi wa Ion desu. Girisha-jin desu. Jobu Mashīn no shain desu. Dōzo yoroshiku onegaishimasu.'],
+['私はイオンです。ギリシャ人です。社員のジョブマシーンです。どうぞよろしくお願いします。','Shain no Jobu Mashīn desu: flipped. The company comes first: Jobu Mashīn no shain.']],1),
+q('Which is not true? History','Three statements about Japanese writing and history.','Which one is false?',[
+['Kanji came to Japan from China, through Korea.','True: starting about 1,600 to 2,000 years ago.'],
+['Perry\'s black ships arrived in 1853.','True: at Uraga, at the mouth of Tokyo Bay.'],
+['Katakana was created to write English words after Perry arrived.','False: katakana is about a thousand years older. Perry only brought more loanwords to write in it.']],2),
+q('Which is not true? Festivals','Three statements about Japanese festivals.','Which one is false?',[
+['Hina dolls should stay out all spring to bring good luck.','False: the superstition says to put them away soon, or the daughter will marry late.'],
+['Hinamatsuri is on March 3, with dolls on red steps.','True.'],
+['Koinobori fly for Children\'s Day because a carp became a dragon in a legend.','True: the carp stands for strength.']],0),
+q('Read the question','A Japanese friend writes: きのう、だれと きょうかいに いきましたか。','What are they asking?',[
+['Who are you going to church with tomorrow?','Kinō is yesterday, and -mashita is the past.'],
+['Who did you go to church with yesterday?','Kinō, dare to kyōkai ni ikimashita ka.'],
+['Where did you go with a friend yesterday?','Kyōkai ni = to church, and dare to = with whom. They already know the place.']],1)
+])
+],assessment:[
 {id:'u13-check-1',...q('Meeting Risa again','Your next class starts. Risa says こんにちは (konnichiwa — hello) and asks you to introduce yourself again, briefly.','Which introduction is best?',[
 ['私はイオンです。ギリシャ人です。誕生日は十二月三十日です。 (Watashi wa Ion desu. Girisha-jin desu. Tanjōbi wa jūni-gatsu sanjū-nichi desu.)','Watashi wa once, then short sentences, each ending in desu.'],
 ['私はイオンです。私はギリシャ人です。私は誕生日は十二月三十日です。 (Watashi wa ... watashi wa ... watashi wa ...)','Not wrong, but repeating watashi wa every time sounds unnatural, as Risa pointed out.'],
