@@ -1,7 +1,7 @@
 // The Learn tab when the Komorebi (Japanese) course is picked: continue, review, and the chapters.
 // All chapters are open from the start, like the website. "Lessons" (practice from live tutor
-// classes) is shown first.
-import { useState } from "react";
+// classes) is shown first, with its lessons under one heading per class.
+import { Fragment, useState } from "react";
 import { Pressable, View } from "react-native";
 import { router } from "expo-router";
 
@@ -40,8 +40,11 @@ function Chapter({ u, n, open, onToggle }: { u: KUnit; n: string; open: boolean;
           <T w="semibold" size={14} color={c.muted}>{u.blurb}</T>
           {u.lessons.map((l, i) => {
             const st = lessonStatus(k, l.id);
+            const heading = l.group && l.group !== u.lessons[i - 1]?.group ? l.group : null;
             return (
-              <Pressable key={l.id} onPress={() => { haptic.tap(); startLesson(l.id); }} accessibilityRole="button" accessibilityLabel={l.title}
+              <Fragment key={l.id}>
+              {heading && <T w="black" size={13} color={c.muted} style={{ marginTop: i ? 8 : 0, textTransform: "uppercase", letterSpacing: 0.6 }}>{heading}</T>}
+              <Pressable onPress={() => { haptic.tap(); startLesson(l.id); }} accessibilityRole="button" accessibilityLabel={l.title}
                 style={({ pressed }) => ({
                   flexDirection: "row", alignItems: "center", gap: 10, padding: 12, borderRadius: 12, borderCurve: "continuous",
                   borderWidth: 2, borderColor: c.line, backgroundColor: c.surface, opacity: pressed ? 0.8 : 1,
@@ -53,6 +56,7 @@ function Chapter({ u, n, open, onToggle }: { u: KUnit; n: string; open: boolean;
                 </View>
                 <Icon name="chevron.right" size={14} color={c.muted} />
               </Pressable>
+              </Fragment>
             );
           })}
         </View>

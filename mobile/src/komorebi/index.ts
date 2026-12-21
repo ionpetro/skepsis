@@ -14,7 +14,7 @@ export type KScenario = KBase & { kind: "scenario"; title: string; scene: string
 export type KSpeak = KBase & { kind: "speak"; mode: "answer" | "shadow"; title: string; prompt: KPhrase; cue?: string; answer?: KPhrase };
 export type KItem = KWord | KSentence | KGrammar | KCulture | KScenario | KSpeak;
 
-export type KLesson = { id: string; title: string; scene: string; mission?: string; dialogue?: (KPhrase & { speaker: string })[]; items: KItem[] };
+export type KLesson = { id: string; title: string; scene: string; group?: string; mission?: string; dialogue?: (KPhrase & { speaker: string })[]; items: KItem[] };
 export type KUnit = { id: string; title: string; blurb: string; place: string; focus: string; lessons: KLesson[] };
 
 type QBase = { itemId: string; kind: string; label: string; say: string; explain?: string; guess?: boolean; retrieval?: boolean };
