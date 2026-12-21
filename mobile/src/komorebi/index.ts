@@ -35,11 +35,14 @@ export type KState = {
   answered: number; correct: number;
   /** Every graded answer, oldest first, kept on the phone only (Komorebi caps it at LOG_MAX). */
   log: KLogEntry[];
+  /** Every study sitting (start, end, finished or quit), for measuring study time. */
+  sessions: KSession[];
   [k: string]: unknown;
 };
 
 /** One graded answer: what you picked, the right answer, and how long it took. */
 export type KLogEntry = { at: string; id: string; lesson: string | null; type: string; mode: string; ok: boolean; picked: string; answer: string; ms: number };
+export type KSession = { start: string; end: string; mode: string; lesson: string | null; answered: number; right: number; finished: boolean };
 /** What you do not understand yet, from KE.weakSpots. */
 export type KWeakSpots = {
   skills: { skill: string; right: number; wrong: number; total: number; accuracy: number }[];
@@ -69,6 +72,8 @@ type KEngine = {
   weakSpots(ix: KIndex, s: KState, opts?: { since?: string | null }): KWeakSpots;
   weakReport(ix: KIndex, s: KState, opts?: { since?: string | null }): string;
   buildMistakes(ix: KIndex, s: KState, seed: number, limit?: number): KQuestion[];
+  logSession(s: KState, x: KSession): void;
+  studyMinutes(s: KState): Record<string, number>;
   norm(s: string): string;
   progress(ix: KIndex, s: KState): { done: number; total: number; percent: number; learned: number };
 };

@@ -73,11 +73,19 @@ export function KomorebiRunner({ lessonId, review, mistakes }: { lessonId?: stri
     shownAt.current = Date.now();
   }, [i, step]);
 
+  /** Save this sitting (start, end, how it went) to the on-phone study log. */
+  function logSitting(finished: boolean) {
+    const r = st.current;
+    if (!r.start) return;
+    const x = { start: new Date(r.start).toISOString(), end: new Date().toISOString(), mode: mistakes ? "mistakes" : review ? "review" : "lesson", lesson: lessonId ?? null, answered: r.scored, right: r.right, finished };
+    update((s) => KE.logSession(s.komorebi, x));
+  }
+
   function quit() {
     if (phase !== "run") return router.back();
     Alert.alert("Quit this lesson?", "You'll lose this lesson's progress.", [
       { text: "Keep learning", style: "cancel" },
-      { text: "Quit", style: "destructive", onPress: () => { track("lesson_quit", { ...props, step: i, steps: steps.length }); router.back(); } },
+      { text: "Quit", style: "destructive", onPress: () => { logSitting(false); track("lesson_quit", { ...props, step: i, steps: steps.length }); router.back(); } },
     ]);
   }
 
@@ -114,6 +122,7 @@ export function KomorebiRunner({ lessonId, review, mistakes }: { lessonId?: stri
     if (i + 1 < steps.length) { setI(i + 1); return; }
     const r = st.current;
     const seconds = Math.round((Date.now() - r.start) / 1000);
+    logSitting(true);
     const o = finishRun({ mode, nodeId: lessonId, unitId, scored: r.scored, right: r.right, misses: r.misses, maxCombo: r.maxCombo, seconds, origins: 0, lessonDone: sitting + 1 >= total });
     setSecs(seconds);
     setOutcome(o);
