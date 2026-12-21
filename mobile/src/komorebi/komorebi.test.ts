@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
 
 import { finishRun } from "@/lib/progress";
-import { reminderLine } from "@/lib/private-courses";
+import { reminderLine, repairPrivate } from "@/lib/private-courses";
 import { getState, resetAll } from "@/lib/store";
 import { KE, KIX, lessonStatus, matchesSearch, nextLesson, notebook, type KWord } from "./index";
 
@@ -43,6 +43,17 @@ describe("Komorebi course inside the app", () => {
   it("survives a saved state from before Komorebi existed", () => {
     const k = KE.repairState(undefined);
     expect(k.done).toEqual({});
+  });
+
+  it("logs the five past classes with Risa once, and counts them as study time", () => {
+    const first = repairPrivate({});
+    const classes = first.komorebi.sessions.filter((x) => x.mode === "class");
+    expect(classes).toHaveLength(5);
+    expect(KE.studySummary(first.komorebi, "2026-12-21").byKind.class).toBe(225);
+    const again = repairPrivate({ komorebi: first.komorebi, pastClassesLogged: true });
+    expect(again.komorebi.sessions.filter((x) => x.mode === "class")).toHaveLength(5);
+    KE.removeClass(again.komorebi, KE.dayKey(new Date(classes[0].start)));
+    expect(repairPrivate({ komorebi: again.komorebi, pastClassesLogged: true }).komorebi.sessions.filter((x) => x.mode === "class")).toHaveLength(4);
   });
 
   it("reminds in Japanese terms only while Komorebi is picked", () => {

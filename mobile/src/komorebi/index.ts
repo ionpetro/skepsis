@@ -42,6 +42,9 @@ export type KState = {
 
 /** One graded answer: what you picked, the right answer, and how long it took. */
 export type KLogEntry = { at: string; id: string; lesson: string | null; type: string; mode: string; ok: boolean; picked: string; answer: string; ms: number };
+/** Minutes of study, from KE.studySummary. Kinds: lessons, review (review and mistake rounds), live classes. */
+export type KStudyKinds = { lesson: number; review: number; class: number };
+export type KStudy = { today: number; week: number; total: number; byKind: KStudyKinds; weeks: (KStudyKinds & { week: string })[]; classes: { day: string; minutes: number }[]; since: string | null };
 export type KSession = { start: string; end: string; mode: string; lesson: string | null; answered: number; right: number; finished: boolean };
 /** What you do not understand yet, from KE.weakSpots. */
 export type KWeakSpots = {
@@ -74,6 +77,9 @@ type KEngine = {
   buildMistakes(ix: KIndex, s: KState, seed: number, limit?: number): KQuestion[];
   logSession(s: KState, x: KSession): void;
   studyMinutes(s: KState): Record<string, number>;
+  logClass(s: KState, day: string, minutes?: number, hour?: number): void;
+  removeClass(s: KState, day: string): boolean;
+  studySummary(s: KState, today: string, weeks?: number): KStudy;
   norm(s: string): string;
   progress(ix: KIndex, s: KState): { done: number; total: number; percent: number; learned: number };
 };

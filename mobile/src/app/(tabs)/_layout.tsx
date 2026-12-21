@@ -5,6 +5,9 @@ import { questStatus } from "@/lib/quests";
 import { useApp } from "@/lib/store";
 import { useTheme } from "@/theme";
 
+// The Study tab (Japanese study time) exists only in the private build. A constant, so the tab bar never changes at runtime.
+const PRIVATE = process.env.EXPO_PUBLIC_PRIVATE_COURSES === "1";
+
 export default function TabsLayout() {
   const s = useApp();
   const c = useTheme();
@@ -24,6 +27,10 @@ export default function TabsLayout() {
       <NativeTabs.Trigger name="words">
         <NativeTabs.Trigger.Icon sf={{ default: "book", selected: "book.fill" }} md="menu_book" />
         <NativeTabs.Trigger.Label>Words</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="study" hidden={!PRIVATE}>
+        <NativeTabs.Trigger.Icon sf={{ default: "clock", selected: "clock.fill" }} md="schedule" />
+        <NativeTabs.Trigger.Label>Study</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="me">
         <NativeTabs.Trigger.Icon sf={{ default: "person.crop.circle", selected: "person.crop.circle.fill" }} md="person" />

@@ -23,9 +23,21 @@ export function freshPrivate(): Pick<AppState, "komorebi" | "logos"> {
   return { komorebi: KE.freshState(), logos: LE.freshState() };
 }
 
+/** Ion's classes with Risa before study time was tracked (start, minutes), from the Preply bookings in his
+ *  calendar. Logged once as study sessions, so the Study tab counts them; he can remove any there. */
+const PAST_CLASSES: [string, number][] = [["2026-11-17T02:00:00Z", 25], ["2026-11-23T01:30:00Z", 50], ["2026-11-26T00:30:00Z", 50], ["2026-12-09T08:30:00Z", 50], ["2026-12-16T10:00:00Z", 50]];
+
 /** Repair saved private progress (each engine whitelists what it understands). */
-export function repairPrivate(saved: Partial<AppState>): Pick<AppState, "komorebi" | "logos"> {
-  return { komorebi: KE.repairState(saved.komorebi), logos: LE.normalizeState(saved.logos, LIX) };
+export function repairPrivate(saved: Partial<AppState> & { pastClassesLogged?: boolean }): Pick<AppState, "komorebi" | "logos"> & { pastClassesLogged: true } {
+  const komorebi = KE.repairState(saved.komorebi);
+  if (!saved.pastClassesLogged) {
+    for (const [start, minutes] of PAST_CLASSES) {
+      if (komorebi.sessions.some((x) => x.mode === "class" && x.start === start)) continue;
+      KE.logSession(komorebi, { start, end: new Date(Date.parse(start) + minutes * 60000).toISOString(), mode: "class", lesson: null, answered: 0, right: 0, finished: true });
+    }
+    komorebi.sessions.sort((a, b) => a.start.localeCompare(b.start));
+  }
+  return { komorebi, logos: LE.normalizeState(saved.logos, LIX), pastClassesLogged: true };
 }
 
 /** Which course a run belongs to, for analytics. */
