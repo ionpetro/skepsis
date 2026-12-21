@@ -61,7 +61,6 @@ export default function RootLayout() {
         <Stack.Screen name="shop" options={{ ...sheet, sheetAllowedDetents: [0.8, 1] }} />
         <Stack.Screen name="word/[id]" options={{ ...sheet, sheetAllowedDetents: [0.6, 1] }} />
         <Stack.Screen name="privacy" options={{ presentation: "modal", title: "Your data" }} />
-        <Stack.Screen name="notebook" options={{ presentation: "modal", title: "My notebook" }} />
       </Stack>
     </ThemeProvider>
   );

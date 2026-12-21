@@ -1,4 +1,4 @@
-// My notebook: everything learned so far in Komorebi (Japanese), to revise at any time.
+// The Words tab when Japanese is the course: everything learned so far in Komorebi (Japanese), to revise at any time.
 // Three lists (vocabulary, expressions, grammar), grouped by lesson, with search, the phone's
 // Japanese voice, and a "hide English" switch to test yourself (tap a card to reveal it).
 import { useState } from "react";
