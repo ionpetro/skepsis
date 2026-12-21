@@ -5,6 +5,11 @@ import * as Notifications from "expo-notifications";
 import { E } from "@/course";
 import { getState } from "./store";
 
+// Private build only: Japanese reminder lines while Komorebi is picked. Inline gate, see private-courses.ts.
+const priv: typeof import("./private-courses") | null =
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  process.env.EXPO_PUBLIC_PRIVATE_COURSES === "1" ? require("./private-courses") : null;
+
 Notifications.setNotificationHandler({
   handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
 });
@@ -47,7 +52,7 @@ export async function reschedule() {
       if (i === 0 && doneToday) continue;
       const n = i === 0 ? streak : streak + i; // assume they keep going
       await Notifications.scheduleNotificationAsync({
-        content: { title: TITLES[(at.getDate() + i) % TITLES.length], body: LINES[(at.getDate() * 3 + i) % LINES.length](n) },
+        content: priv?.reminderLine(s, at.getDate() + i, n) ?? { title: TITLES[(at.getDate() + i) % TITLES.length], body: LINES[(at.getDate() * 3 + i) % LINES.length](n) },
         trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at },
       });
     }

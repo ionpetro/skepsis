@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
 
 import { finishRun } from "@/lib/progress";
+import { reminderLine } from "@/lib/private-courses";
 import { getState, resetAll } from "@/lib/store";
 import { KE, KIX, lessonStatus, matchesSearch, nextLesson, notebook, type KWord } from "./index";
 
@@ -42,6 +43,16 @@ describe("Komorebi course inside the app", () => {
   it("survives a saved state from before Komorebi existed", () => {
     const k = KE.repairState(undefined);
     expect(k.done).toEqual({});
+  });
+
+  it("reminds in Japanese terms only while Komorebi is picked", () => {
+    const s = getState();
+    expect(reminderLine({ ...s, course: "skepsis" }, 1, 3)).toBeNull();
+    const k = { ...s, course: "komorebi" as const };
+    const bodies = Array.from({ length: 7 }, (_, d) => reminderLine(k, d, 3)!.body);
+    expect(new Set(bodies).size).toBe(7);
+    expect(bodies.join(" ")).toContain("3 days in a row");
+    expect(bodies.join(" ")).not.toMatch(/[\u3040-\u30ff\u4e00-\u9fff]/); // romaji only
   });
 
   it("keeps the answer log across a restart and turns it into weak spots", () => {

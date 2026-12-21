@@ -12,7 +12,7 @@
 // Never import this file (or "@/komorebi", "@/logos", "@/screens/komorebi", "@/screens/logos")
 // with a plain top-level `import` from code the public build loads. `npm run check:public`
 // exports the public bundle and fails if any private marker is in it.
-import { KE } from "@/komorebi";
+import { KE, KIX, nextLesson } from "@/komorebi";
 import { LE, LIX } from "@/logos";
 import type { LBadge } from "@/logos";
 import type { RunSummary } from "./progress";
@@ -74,4 +74,26 @@ export function applyRun(s: AppState, r: RunSummary, t: string, perfect: boolean
     return { xp: LE.XP[kind], coins: kind === "exam" ? 15 : 5, practice: kind === "refresh", perfectQuest: false, courseBadges: LE.awardBadges(L, t, LIX) };
   }
   return null;
+}
+
+const K_TITLES = ["Komorebi", "Japanese practice", "Time for Japanese", "Homework for Risa"];
+
+/** The daily reminder while the Japanese course is picked: built from real progress (cards due, the
+ *  latest mix-up, the next lesson), romaji only. Null for the other courses, which keep their own lines. */
+export function reminderLine(s: AppState, day: number, streak: number): { title: string; body: string } | null {
+  if (s.course !== "komorebi") return null;
+  const k = s.komorebi;
+  const due = KE.dueItems(k, KE.dayKey()).filter((id) => KIX.items.has(id)).length;
+  const mix = KE.weakSpots(KIX, k).confusions[0];
+  const next = nextLesson(k);
+  const lines = [
+    due > 0 ? `${due} Japanese cards are waiting for review. Five minutes keeps them fresh.` : "Konbanwa! Five minutes of Japanese before your next class with Risa?",
+    mix ? `You keep mixing up "${mix.picked}" and "${mix.answer}". One quick round of your mistakes?` : "One short round of your mistakes, then you are done for today.",
+    next ? `Next up: ${next.title}. About five minutes.` : "Every lesson done! A review round keeps it all fresh.",
+    streak > 1 ? `${streak} days in a row. Ganbatte! (keep going)` : "Ganbatte! (go for it) One lesson keeps your Japanese warm.",
+    "Say it out loud first: Watashi wa Ion desu. Girisha-jin desu. Then one quick lesson.",
+    "Otsukaresama desu! Time for a quick Japanese round.",
+    "Risa will ask what you did this week. Practise saying it with -mashita.",
+  ];
+  return { title: K_TITLES[day % K_TITLES.length], body: lines[day % lines.length] };
 }
