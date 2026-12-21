@@ -85,6 +85,7 @@ export function KomorebiLearn() {
         </View>
         {next && <Btn label={`${p.done || Object.keys(k.sittings).length ? "Continue" : "Start"} · ${next.title}`} onPress={() => startLesson(next.id)} />}
         <Btn label={due ? `Review · ${due} due` : "Review · nothing due"} tone="ghost" small disabled={!due} onPress={() => router.push({ pathname: "/komorebi", params: { review: "1" } })} />
+        <Btn label="My notebook · words, expressions, grammar" icon="book.fill" tone="ghost" small onPress={() => router.push("/notebook")} />
       </Card>
       {ORDER.map((u) => <Chapter key={u.id} u={u} n={u.id.slice(1)} open={open.has(u.id)} onToggle={() => toggle(u.id)} />)}
       <T w="semibold" size={13} color={c.muted} style={{ textAlign: "center" }}>

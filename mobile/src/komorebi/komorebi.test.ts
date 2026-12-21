@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "@jest/globals";
 
 import { finishRun } from "@/lib/progress";
 import { getState, resetAll } from "@/lib/store";
-import { KE, KIX, lessonStatus, nextLesson } from "./index";
+import { KE, KIX, lessonStatus, matchesSearch, nextLesson, notebook, type KWord } from "./index";
 
 beforeEach(() => resetAll());
 
@@ -42,5 +42,43 @@ describe("Komorebi course inside the app", () => {
   it("survives a saved state from before Komorebi existed", () => {
     const k = KE.repairState(undefined);
     expect(k.done).toEqual({});
+  });
+});
+
+describe("notebook (what you have learned so far)", () => {
+  const ids = (secs: ReturnType<typeof notebook>) => secs.flatMap((x) => x.items.map((it) => it.id));
+
+  it("is empty before any lesson", () => {
+    const k = getState().komorebi;
+    for (const tab of ["vocab", "expressions", "grammar"] as const) expect(notebook(k, tab)).toEqual([]);
+  });
+
+  it("lists every word, sentence and grammar point of a finished lesson, in the right tab", () => {
+    const k = getState().komorebi;
+    k.done.u1l1 = { at: "2026-12-01", perfect: true };
+    const lesson = KIX.lessonById.get("u1l1")!;
+    const want = (kinds: string[]) => lesson.items.filter((it) => kinds.includes(it.kind)).map((it) => it.id);
+    expect(ids(notebook(k, "vocab"))).toEqual(want(["word", "character"]));
+    expect(ids(notebook(k, "expressions"))).toEqual(want(["sentence"]));
+    expect(ids(notebook(k, "grammar"))).toEqual(want(["grammar"]));
+    expect(ids(notebook(k, "vocab")).length).toBeGreaterThan(0);
+  });
+
+  it("includes items already taught in a lesson you have started, but not the rest of it", () => {
+    const k = getState().komorebi;
+    const word = KIX.lessonById.get("u1l2")!.items.find((it) => it.kind === "word")!;
+    KE.learn(k, word.id, KE.dayKey());
+    expect(ids(notebook(k, "vocab"))).toEqual([word.id]);
+  });
+
+  it("searches romaji without accents, English and Japanese", () => {
+    const k = getState().komorebi;
+    for (const l of KIX.lessons) k.done[l.id] = { at: "2026-12-01", perfect: true };
+    const all = notebook(k, "vocab").flatMap((x) => x.items);
+    const w = all.find((it) => it.kind !== "grammar" && /ō/.test(it.romaji))! as KWord;
+    expect(matchesSearch(w, w.romaji.replace(/ō/g, "o"))).toBe(true);
+    expect(matchesSearch(w, w.meaning.slice(0, 4))).toBe(true);
+    expect(matchesSearch(w, w.ja)).toBe(true);
+    expect(matchesSearch(w, "zzzqqq")).toBe(false);
   });
 });

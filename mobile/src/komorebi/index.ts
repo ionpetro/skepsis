@@ -68,3 +68,41 @@ export function lessonStatus(s: KState, lessonId: string) {
 export function nextLesson(s: KState): KLesson | null {
   return KIX.lessons.find((l) => !s.done[l.id]) ?? null;
 }
+
+/** The notebook's three lists. Characters count as vocabulary; full sentences are expressions. */
+export type NotebookTab = "vocab" | "expressions" | "grammar";
+export type NotebookItem = KWord | KSentence | KGrammar;
+export type NotebookSection = { lesson: KLesson; unit: KUnit; items: NotebookItem[] };
+
+const TAB_OF: Record<string, NotebookTab> = { word: "vocab", character: "vocab", sentence: "expressions", grammar: "grammar" };
+
+/** True when the item matches a search: Japanese, kana, romaji (accents ignored) or English. */
+// NFD then dropping marks folds ō to o; kana are decomposed the same way on both sides, so they still match.
+const fold = (t: string) => KE.norm(t.normalize("NFD").replace(/\p{M}/gu, ""));
+
+export function matchesSearch(it: NotebookItem, query: string): boolean {
+  const q = fold(query);
+  if (!q) return true;
+  const fields = it.kind === "grammar"
+    ? [it.title, it.explanation, ...it.examples.flatMap((e) => [e.ja, e.kana, e.romaji, e.meaning])]
+    : [it.ja, it.kana, it.romaji, it.meaning];
+  return fields.some((f) => fold(f).includes(q));
+}
+
+/**
+ * What you have learned so far, lesson by lesson: every item of a finished lesson, plus the items
+ * already taught in a lesson you have started. Tutor-class lessons (u13) come first, like the Learn tab.
+ */
+export function notebook(s: KState, tab: NotebookTab, query = ""): NotebookSection[] {
+  const order = [...KIX.units.filter((u) => u.id === "u13"), ...KIX.units.filter((u) => u.id !== "u13")];
+  const out: NotebookSection[] = [];
+  for (const unit of order) {
+    for (const lesson of unit.lessons) {
+      const finished = !!s.done[lesson.id];
+      const items = lesson.items.filter((it): it is NotebookItem =>
+        TAB_OF[it.kind] === tab && (finished || it.id in s.items) && matchesSearch(it as NotebookItem, query));
+      if (items.length) out.push({ lesson, unit, items });
+    }
+  }
+  return out;
+}
