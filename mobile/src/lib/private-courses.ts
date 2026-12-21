@@ -23,21 +23,32 @@ export function freshPrivate(): Pick<AppState, "komorebi" | "logos"> {
   return { komorebi: KE.freshState(), logos: LE.freshState() };
 }
 
-/** Ion's classes with Risa before study time was tracked (start, minutes), from the Preply bookings in his
- *  calendar. Logged once as study sessions, so the Study tab counts them; he can remove any there. */
-const PAST_CLASSES: [string, number][] = [["2026-11-17T02:00:00Z", 25], ["2026-11-23T01:30:00Z", 50], ["2026-11-26T00:30:00Z", 50], ["2026-12-09T08:30:00Z", 50], ["2026-12-16T10:00:00Z", 50]];
+/** Ion's classes with Risa (start, minutes), copied from the Preply bookings in his calendar. Claude adds each
+ *  new booking (and drops a cancelled one) when it adds the class's lessons. A class counts as study time once
+ *  it has ended: syncClasses keeps the "class" study sessions equal to this list, so nobody logs them by hand. */
+export const CLASSES: [string, number][] = [
+  ["2026-11-17T02:00:00Z", 25], // trial
+  ["2026-11-23T01:30:00Z", 50],
+  ["2026-11-26T00:30:00Z", 50],
+  ["2026-12-09T08:30:00Z", 50],
+  ["2026-12-16T10:00:00Z", 50],
+  ["2026-12-22T08:00:00Z", 50],
+];
+
+/** Make the class sessions match CLASSES that have ended by `now`. Safe to call often. */
+export function syncClasses(k: AppState["komorebi"], now = Date.now()) {
+  const want = CLASSES.filter(([start, min]) => Date.parse(start) + min * 60000 <= now)
+    .map(([start, min]) => ({ start, end: new Date(Date.parse(start) + min * 60000).toISOString(), mode: "class", lesson: null, answered: 0, right: 0, finished: true }));
+  const have = k.sessions.filter((x) => x.mode === "class");
+  if (have.length === want.length && have.every((x, i) => x.start === want[i].start && x.end === want[i].end)) return;
+  k.sessions = [...k.sessions.filter((x) => x.mode !== "class"), ...want].sort((x, y) => x.start.localeCompare(y.start));
+}
 
 /** Repair saved private progress (each engine whitelists what it understands). */
-export function repairPrivate(saved: Partial<AppState> & { pastClassesLogged?: boolean }): Pick<AppState, "komorebi" | "logos"> & { pastClassesLogged: true } {
+export function repairPrivate(saved: Partial<AppState>): Pick<AppState, "komorebi" | "logos"> {
   const komorebi = KE.repairState(saved.komorebi);
-  if (!saved.pastClassesLogged) {
-    for (const [start, minutes] of PAST_CLASSES) {
-      if (komorebi.sessions.some((x) => x.mode === "class" && x.start === start)) continue;
-      KE.logSession(komorebi, { start, end: new Date(Date.parse(start) + minutes * 60000).toISOString(), mode: "class", lesson: null, answered: 0, right: 0, finished: true });
-    }
-    komorebi.sessions.sort((a, b) => a.start.localeCompare(b.start));
-  }
-  return { komorebi, logos: LE.normalizeState(saved.logos, LIX), pastClassesLogged: true };
+  syncClasses(komorebi);
+  return { komorebi, logos: LE.normalizeState(saved.logos, LIX) };
 }
 
 /** Which course a run belongs to, for analytics. */

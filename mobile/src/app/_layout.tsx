@@ -14,6 +14,11 @@ import { font, palettes } from "@/theme";
 
 SplashScreen.preventAutoHideAsync();
 
+// Private build only: count classes with Risa that have ended (see private-courses.ts). Inline gate.
+const priv: typeof import("@/lib/private-courses") | null =
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  process.env.EXPO_PUBLIC_PRIVATE_COURSES === "1" ? require("@/lib/private-courses") : null;
+
 export default function RootLayout() {
   const scheme = useColorScheme();
   const c = palettes[scheme === "dark" ? "dark" : "light"];
@@ -35,7 +40,7 @@ export default function RootLayout() {
     reschedule();
     const sub = AppState.addEventListener("change", (st) => {
       if (st !== "active") return;
-      update((s) => { ensureQuests(s); });
+      update((s) => { ensureQuests(s); priv?.syncClasses(s.komorebi); });
       reschedule();
     });
     return () => sub.remove();

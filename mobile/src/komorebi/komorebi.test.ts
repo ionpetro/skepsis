@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
 
 import { finishRun } from "@/lib/progress";
-import { reminderLine, repairPrivate } from "@/lib/private-courses";
+import { reminderLine, repairPrivate, syncClasses } from "@/lib/private-courses";
 import { getState, resetAll } from "@/lib/store";
 import { KE, KIX, lessonStatus, matchesSearch, nextLesson, notebook, type KWord } from "./index";
 
@@ -45,15 +45,18 @@ describe("Komorebi course inside the app", () => {
     expect(k.done).toEqual({});
   });
 
-  it("logs the five past classes with Risa once, and counts them as study time", () => {
-    const first = repairPrivate({});
-    const classes = first.komorebi.sessions.filter((x) => x.mode === "class");
-    expect(classes).toHaveLength(5);
-    expect(KE.studySummary(first.komorebi, "2026-12-21").byKind.class).toBe(225);
-    const again = repairPrivate({ komorebi: first.komorebi, pastClassesLogged: true });
-    expect(again.komorebi.sessions.filter((x) => x.mode === "class")).toHaveLength(5);
-    KE.removeClass(again.komorebi, KE.dayKey(new Date(classes[0].start)));
-    expect(repairPrivate({ komorebi: again.komorebi, pastClassesLogged: true }).komorebi.sessions.filter((x) => x.mode === "class")).toHaveLength(4);
+  it("counts classes with Risa once they have ended, with no buttons", () => {
+    const k = KE.freshState();
+    const before = Date.parse("2026-12-22T08:30:00Z"), after = Date.parse("2026-12-22T09:00:00Z");
+    syncClasses(k, before);
+    expect(k.sessions.filter((x) => x.mode === "class")).toHaveLength(5);
+    expect(KE.studySummary(k, "2026-12-21").byKind.class).toBe(225);
+    syncClasses(k, after);
+    syncClasses(k, after);
+    expect(k.sessions.filter((x) => x.mode === "class")).toHaveLength(6);
+    syncClasses(k, before); // a class that has not happened yet (or was dropped from the list) does not count
+    expect(k.sessions.filter((x) => x.mode === "class")).toHaveLength(5);
+    expect(repairPrivate({}).komorebi.sessions.every((x) => x.mode === "class")).toBe(true);
   });
 
   it("reminds in Japanese terms only while Komorebi is picked", () => {

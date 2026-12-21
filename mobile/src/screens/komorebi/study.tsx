@@ -1,11 +1,11 @@
 // The Study tab (private build only): how much Japanese you have studied. App time comes from the
 // study sessions Komorebi saves (each lesson, review or mistakes round, capped at 60 min a sitting);
-// classes with Risa are logged here by hand. Everything stays on the phone.
-import { Alert, ScrollView, View } from "react-native";
+// classes with Risa count by themselves once they end (from the calendar bookings in private-courses.ts).
+// Everything stays on the phone.
+import { ScrollView, View } from "react-native";
 
-import { Btn, Card, Eyebrow, Icon, T } from "@/components/ui";
-import { haptic } from "@/lib/feedback";
-import { update, useApp } from "@/lib/store";
+import { Card, Eyebrow, Icon, T } from "@/components/ui";
+import { useApp } from "@/lib/store";
 import { KE, type KStudyKinds } from "@/komorebi";
 import { useTheme } from "@/theme";
 
@@ -14,7 +14,6 @@ const MILESTONES = [
   { label: "Survival Japanese (A1 / JLPT N5)", low: 325, high: 600 },
   { label: "Conversational (B1 / JLPT N3)", low: 950, high: 1700 },
 ];
-const CLASS_MINUTES = 50;
 
 const hm = (min: number) => {
   const m = Math.round(min);
@@ -45,15 +44,6 @@ export function KomorebiStudy() {
   const recent = st.weeks.slice(-4).reduce((n, w) => n + sum(w), 0) / 4 / 60; // hours a week, last 4 weeks
   const hours = st.total / 60;
   const appSince = s.komorebi.sessions.filter((x) => x.mode !== "class").map((x) => KE.dayKey(new Date(x.start))).sort()[0];
-
-  const logClass = () => {
-    haptic.tap();
-    update((x) => KE.logClass(x.komorebi, today, CLASS_MINUTES, Math.max(0, new Date().getHours() - 1)));
-  };
-  const remove = (day: string) => Alert.alert("Remove this class?", `The class on ${short(day)} will no longer count.`, [
-    { text: "Keep", style: "cancel" },
-    { text: "Remove", style: "destructive", onPress: () => update((x) => { KE.removeClass(x.komorebi, day); }) },
-  ]);
 
   return (
     <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{ padding: 16, paddingBottom: 120, gap: 18 }}>
@@ -117,16 +107,15 @@ export function KomorebiStudy() {
 
       <Card style={{ gap: 12 }}>
         <Eyebrow>Classes with Risa</Eyebrow>
-        <Btn label={`Log today's class · ${CLASS_MINUTES} min`} icon="plus" onPress={logClass} />
         {[...st.classes].reverse().map((x, i) => (
           <View key={`${x.day}${i}`} style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
             <Icon name="person.2.fill" size={16} color={c.gold} />
             <T w="semibold" size={15} style={{ flex: 1 }}>{short(x.day)}</T>
             <T w="bold" size={14} color={c.muted}>{x.minutes} min</T>
-            <Btn label="Remove" tone="ghost" small block={false} onPress={() => remove(x.day)} />
           </View>
         ))}
-        {!st.classes.length && <T w="semibold" size={14} color={c.muted}>No classes logged yet.</T>}
+        {!st.classes.length && <T w="semibold" size={14} color={c.muted}>No classes yet.</T>}
+        <T w="semibold" size={12} color={c.muted}>Each class counts by itself once it ends, from your Preply bookings.</T>
       </Card>
     </ScrollView>
   );
