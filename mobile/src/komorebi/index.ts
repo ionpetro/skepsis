@@ -33,7 +33,21 @@ export type KState = {
   items: Record<string, { box: number; due: string; right: number; wrong: number }>;
   mistakes: Record<string, number>;
   answered: number; correct: number;
+  /** Every graded answer, oldest first, kept on the phone only (Komorebi caps it at LOG_MAX). */
+  log: KLogEntry[];
   [k: string]: unknown;
+};
+
+/** One graded answer: what you picked, the right answer, and how long it took. */
+export type KLogEntry = { at: string; id: string; lesson: string | null; type: string; mode: string; ok: boolean; picked: string; answer: string; ms: number };
+/** What you do not understand yet, from KE.weakSpots. */
+export type KWeakSpots = {
+  skills: { skill: string; right: number; wrong: number; total: number; accuracy: number }[];
+  confusionKinds: { kind: string; count: number }[];
+  confusions: { kind: string; picked: string; answer: string; count: number; items: string[] }[];
+  missed: { id: string; skill: string; label: string; meaning: string; wrong: number; right: number; open: boolean }[];
+  slow: { id: string; ms: number }[];
+  logged: { answered: number; right: number; since: string | null };
 };
 
 export type KIndex = { units: KUnit[]; lessons: KLesson[]; items: Map<string, KItem>; lessonById: Map<string, KLesson>; unitById: Map<string, KUnit> };
@@ -50,6 +64,11 @@ type KEngine = {
   learn(s: KState, id: string, today: string): void;
   grade(s: KState, id: string, correct: boolean, today: string): void;
   acceptsRomaji(expected: string, typed: string): boolean;
+  logAnswer(s: KState, e: Omit<KLogEntry, "at"> & { at?: string }): void;
+  answerText(q: KQuestion): string;
+  weakSpots(ix: KIndex, s: KState, opts?: { since?: string | null }): KWeakSpots;
+  weakReport(ix: KIndex, s: KState, opts?: { since?: string | null }): string;
+  buildMistakes(ix: KIndex, s: KState, seed: number, limit?: number): KQuestion[];
   norm(s: string): string;
   progress(ix: KIndex, s: KState): { done: number; total: number; percent: number; learned: number };
 };

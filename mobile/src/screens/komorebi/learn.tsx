@@ -2,7 +2,7 @@
 // All chapters are open from the start, like the website. "Lessons" (practice from live tutor
 // classes) is shown first, with its lessons under one heading per class.
 import { Fragment, useState } from "react";
-import { Pressable, View } from "react-native";
+import { Pressable, Share, View } from "react-native";
 import { router } from "expo-router";
 
 import { Btn, Card, Eyebrow, Icon, T } from "@/components/ui";
@@ -10,6 +10,53 @@ import { haptic } from "@/lib/feedback";
 import { useApp } from "@/lib/store";
 import { KE, KIX, lessonStatus, nextLesson, type KUnit } from "@/komorebi";
 import { useTheme } from "@/theme";
+
+/** What you get wrong, from every card's right/wrong counts and the answer log (kept on the phone). */
+function WeakSpots() {
+  const s = useApp();
+  const c = useTheme();
+  const k = s.komorebi;
+  const [all, setAll] = useState(false);
+  const w = KE.weakSpots(KIX, k);
+  const open = Object.keys(k.mistakes).filter((id) => KIX.items.has(id)).length;
+  const skills = w.skills.filter((x) => x.total >= 5).slice(0, all ? 99 : 3);
+  const mixups = w.confusions.slice(0, all ? 10 : 3);
+  const missed = w.missed.slice(0, all ? 12 : 0);
+  if (!w.skills.length) return null;
+  const share = () => { haptic.tap(); Share.share({ message: KE.weakReport(KIX, k) }); };
+  return (
+    <Card style={{ gap: 12 }}>
+      <Eyebrow>Your weak spots</Eyebrow>
+      <T w="black" size={18}>What to practise next</T>
+      {skills.map((x) => (
+        <View key={x.skill} style={{ gap: 4 }}>
+          <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+            <T w="heavy" size={14}>{x.skill}</T>
+            <T w="bold" size={13} color={c.muted}>{x.accuracy}% · {x.right} of {x.total}</T>
+          </View>
+          <View style={{ height: 8, borderRadius: 999, backgroundColor: c.surface2, overflow: "hidden" }}>
+            <View style={{ width: `${x.accuracy}%`, height: "100%", backgroundColor: x.accuracy < 70 ? c.clay : x.accuracy < 85 ? c.gold : c.olive }} />
+          </View>
+        </View>
+      ))}
+      <T w="heavy" size={14} style={{ marginTop: 4 }}>What you mix up</T>
+      {mixups.length ? mixups.map((m) => (
+        <T key={`${m.kind}${m.picked}${m.answer}`} w="semibold" size={14}>
+          <T w="bold" size={12} color={c.muted}>{m.kind.toUpperCase()}  </T>you said <T w="black" size={14} color={c.clay}>{m.picked}</T> instead of <T w="black" size={14} color={c.olive}>{m.answer}</T>{m.count > 1 ? ` · ${m.count}×` : ""}
+        </T>
+      )) : <T w="semibold" size={13} color={c.muted}>Nothing yet. From now on every answer is saved on this phone, so mix-ups like ni vs de show up here.</T>}
+      {missed.length > 0 && <T w="heavy" size={14} style={{ marginTop: 4 }}>Cards you miss most</T>}
+      {missed.map((m) => (
+        <T key={m.id} w="semibold" size={13}>{m.label}{m.meaning ? ` = ${m.meaning}` : ""} <T w="bold" size={12} color={c.muted}>· wrong {m.wrong}×, right {m.right}×</T></T>
+      ))}
+      <Btn label={open ? `Practise my mistakes · ${open}` : "Practise my mistakes · none open"} disabled={!open} icon="arrow.counterclockwise" onPress={() => router.push({ pathname: "/komorebi", params: { mistakes: "1" } })} />
+      <View style={{ flexDirection: "row", gap: 8 }}>
+        <Btn label={all ? "Show less" : "Show everything"} tone="ghost" small block={false} style={{ flex: 1 }} onPress={() => { haptic.tap(); setAll(!all); }} />
+        <Btn label="Share report" icon="square.and.arrow.up" tone="ghost" small block={false} style={{ flex: 1 }} onPress={share} />
+      </View>
+    </Card>
+  );
+}
 
 const startLesson = (id: string) => router.push({ pathname: "/komorebi", params: { lesson: id } });
 const LESSONS_UNIT = "u13";
@@ -90,6 +137,7 @@ export function KomorebiLearn() {
         {next && <Btn label={`${p.done || Object.keys(k.sittings).length ? "Continue" : "Start"} · ${next.title}`} onPress={() => startLesson(next.id)} />}
         <Btn label={due ? `Review · ${due} due` : "Review · nothing due"} tone="ghost" small disabled={!due} onPress={() => router.push({ pathname: "/komorebi", params: { review: "1" } })} />
       </Card>
+      <WeakSpots />
       {ORDER.map((u) => <Chapter key={u.id} u={u} n={u.id.slice(1)} open={open.has(u.id)} onToggle={() => toggle(u.id)} />)}
       <T w="semibold" size={13} color={c.muted} style={{ textAlign: "center" }}>
         Komorebi is free and open source (MIT), also at komorebi.tryskepsis.com. Audio uses your phone’s Japanese voice.

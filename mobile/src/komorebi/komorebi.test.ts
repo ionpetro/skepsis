@@ -43,6 +43,19 @@ describe("Komorebi course inside the app", () => {
     const k = KE.repairState(undefined);
     expect(k.done).toEqual({});
   });
+
+  it("keeps the answer log across a restart and turns it into weak spots", () => {
+    const k = KE.freshState();
+    k.items["u13-1-1"] = { box: 1, due: "2026-12-22", right: 1, wrong: 2 };
+    k.mistakes["u13-1-1"] = 2;
+    KE.logAnswer(k, { id: "u13-1-1", lesson: "u13l1", type: "choice", mode: "lesson", ok: false, picked: "家族に (kazoku ni)", answer: "家族と (kazoku to)", ms: 3000 });
+    const back = KE.repairState(JSON.parse(JSON.stringify(k)));
+    expect(back.log).toHaveLength(1);
+    const w = KE.weakSpots(KIX, back);
+    expect(w.confusions[0]).toMatchObject({ kind: "particles", picked: "ni", answer: "to" });
+    expect(KE.buildMistakes(KIX, back, 1).map((q) => q.itemId)).toEqual(["u13-1-1"]);
+    expect(KE.weakReport(KIX, back)).toContain("instead of");
+  });
 });
 
 describe("notebook (what you have learned so far)", () => {

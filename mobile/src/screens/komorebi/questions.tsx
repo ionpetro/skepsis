@@ -1,5 +1,5 @@
 // Komorebi's step views: the teaching card and the four question types its engine builds
-// (choice, sentence tiles, typed romaji, scenario, speak). Each reports onAnswer(ok, detail?);
+// (choice, sentence tiles, typed romaji, scenario, speak). Each reports onAnswer(ok, ..., picked) with what was chosen, for the answer log;
 // the runner owns scoring and feedback. Japanese is read aloud by the phone's own voice (expo-speech).
 import { Image } from "expo-image";
 import { useState } from "react";
@@ -104,7 +104,7 @@ function Picture({ img }: { img: KImage }) {
 
 type St = "idle" | "right" | "wrong" | "dim";
 
-export function Choice({ q, onAnswer }: { q: KChoiceQ; onAnswer: (ok: boolean) => void }) {
+export function Choice({ q, onAnswer }: { q: KChoiceQ; onAnswer: (ok: boolean, picked: string) => void }) {
   const [picked, setPicked] = useState<number | null>(null);
   const st = (i: number): St => (picked === null ? "idle" : q.options[i] === q.answer ? "right" : i === picked ? "wrong" : "dim");
   return (
@@ -115,14 +115,14 @@ export function Choice({ q, onAnswer }: { q: KChoiceQ; onAnswer: (ok: boolean) =
       {!!q.ja && <Ja p={{ ja: q.ja, kana: q.kana, romaji: q.romaji }} meaning={false} />}
       <View style={{ gap: 10 }}>
         {q.options.map((o, i) => (
-          <Option key={o} label={o} k={i + 1} state={st(i)} onPress={() => { setPicked(i); onAnswer(o === q.answer); }} />
+          <Option key={o} label={o} k={i + 1} state={st(i)} onPress={() => { setPicked(i); onAnswer(o === q.answer, o); }} />
         ))}
       </View>
     </View>
   );
 }
 
-export function Scenario({ q, onAnswer }: { q: KScenarioQ; onAnswer: (ok: boolean, why: string) => void }) {
+export function Scenario({ q, onAnswer }: { q: KScenarioQ; onAnswer: (ok: boolean, why: string, picked: string) => void }) {
   const c = useTheme();
   const [picked, setPicked] = useState<number | null>(null);
   const st = (i: number): St => (picked === null ? "idle" : i === q.answer ? "right" : i === picked ? "wrong" : "dim");
@@ -134,14 +134,14 @@ export function Scenario({ q, onAnswer }: { q: KScenarioQ; onAnswer: (ok: boolea
       <T w="heavy" size={19}>{q.prompt}</T>
       <View style={{ gap: 10 }}>
         {q.options.map((o, i) => (
-          <Option key={i} label={o.text} k={i + 1} state={st(i)} onPress={() => { setPicked(i); onAnswer(i === q.answer, o.why); }} />
+          <Option key={i} label={o.text} k={i + 1} state={st(i)} onPress={() => { setPicked(i); onAnswer(i === q.answer, o.why, o.text); }} />
         ))}
       </View>
     </View>
   );
 }
 
-export function Tiles({ q, onAnswer }: { q: KTilesQ; onAnswer: (ok: boolean) => void }) {
+export function Tiles({ q, onAnswer }: { q: KTilesQ; onAnswer: (ok: boolean, picked: string) => void }) {
   const c = useTheme();
   const [chosen, setChosen] = useState<number[]>([]);
   const [checked, setChecked] = useState(false);
@@ -150,7 +150,8 @@ export function Tiles({ q, onAnswer }: { q: KTilesQ; onAnswer: (ok: boolean) => 
   const check = () => {
     setChecked(true);
     const built = chosen.map((k) => byKey.get(k)!.ja).join("");
-    onAnswer(plain(built) === plain(q.answer.join("")));
+    const romaji = chosen.map((k) => byKey.get(k)!.romaji).join(" ");
+    onAnswer(plain(built) === plain(q.answer.join("")), `${built} (${romaji})`);
   };
   const tile = (k: number, onPress: () => void, used = false) => {
     const t = byKey.get(k)!;
@@ -181,11 +182,11 @@ export function Tiles({ q, onAnswer }: { q: KTilesQ; onAnswer: (ok: boolean) => 
   );
 }
 
-export function Romaji({ q, onAnswer }: { q: KRomajiQ; onAnswer: (ok: boolean) => void }) {
+export function Romaji({ q, onAnswer }: { q: KRomajiQ; onAnswer: (ok: boolean, picked: string) => void }) {
   const c = useTheme();
   const [text, setText] = useState("");
   const [checked, setChecked] = useState(false);
-  const check = () => { if (!text.trim() || checked) return; setChecked(true); onAnswer(KE.acceptsRomaji(q.answer, text)); };
+  const check = () => { if (!text.trim() || checked) return; setChecked(true); onAnswer(KE.acceptsRomaji(q.answer, text), text.trim()); };
   return (
     <View style={{ gap: 18 }}>
       <Label text={q.label} />
@@ -218,7 +219,7 @@ function Line({ who, p }: { who: string; p: KPhrase }) {
  * Talk with Risa: hear her line, answer out loud from the English cue, then reveal the model answer and grade
  * yourself (the grade only decides when the card comes back). Shadow mode: hear a line and say it right after.
  */
-export function Speak({ q, onAnswer }: { q: KSpeakQ; onAnswer: (ok: boolean) => void }) {
+export function Speak({ q, onAnswer }: { q: KSpeakQ; onAnswer: (ok: boolean, picked: string) => void }) {
   const c = useTheme();
   const shadow = q.mode === "shadow";
   const [shown, setShown] = useState(shadow);
@@ -237,8 +238,8 @@ export function Speak({ q, onAnswer }: { q: KSpeakQ; onAnswer: (ok: boolean) => 
         <View style={{ gap: 10 }}>
           {!shadow && <Line who="You could say" p={q.model} />}
           <T w="semibold" size={13} color={c.muted}>Be honest: this only decides when the card comes back.</T>
-          <Option label="I said it (close is fine)" k={1} state={st(0)} onPress={() => { setPicked(0); onAnswer(true); }} />
-          <Option label="Not yet, show it again soon" k={2} state={st(1)} onPress={() => { setPicked(1); onAnswer(false); }} />
+          <Option label="I said it (close is fine)" k={1} state={st(0)} onPress={() => { setPicked(0); onAnswer(true, "said it"); }} />
+          <Option label="Not yet, show it again soon" k={2} state={st(1)} onPress={() => { setPicked(1); onAnswer(false, "not yet"); }} />
         </View>
       )}
     </View>
