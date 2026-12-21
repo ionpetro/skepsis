@@ -18,7 +18,7 @@ import { KE, KIX, lessonStatus, nextLesson, type KQuestion, type KStep } from "@
 import { Results, StreakCelebration } from "@/screens/lesson/celebrate";
 import { TopBar } from "@/screens/lesson/chrome";
 import { useTheme } from "@/theme";
-import { Choice, Romaji, Scenario, Teach, Tiles } from "./questions";
+import { Choice, Romaji, Scenario, Speak, Teach, Tiles } from "./questions";
 
 const RIGHT = ["That's right!", "いいですね! (ii desu ne, nice!)", "Spot on.", "You're on a roll.", "すごい! (sugoi, great!)"];
 const WRONG = ["Not quite. It'll come back around.", "Close. Read the note below.", "Shake it off, you'll see it again."];
@@ -39,6 +39,7 @@ function answerText(q: KQuestion): string | null {
   if (q.type === "choice") return q.answer;
   if (q.type === "tiles") return `${q.ja} (${q.romaji})`;
   if (q.type === "romaji") return q.answer;
+  if (q.type === "speak") return `${q.model.ja} (${q.model.romaji})`;
   return q.options[q.answer]?.text ?? null;
 }
 
@@ -146,6 +147,7 @@ export function KomorebiRunner({ lessonId, review }: { lessonId?: string; review
           {step.type === "scenario" && <Scenario q={step} onAnswer={(ok, why) => answer(step, ok, why)} />}
           {step.type === "tiles" && <Tiles q={step} onAnswer={(ok) => answer(step, ok)} />}
           {step.type === "romaji" && <Romaji q={step} onAnswer={(ok) => answer(step, ok)} />}
+          {step.type === "speak" && <Speak q={step} onAnswer={(ok) => answer(step, ok)} />}
         </Animated.View>
       </ScrollView>
       {isTeach && (

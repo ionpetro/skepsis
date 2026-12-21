@@ -1,5 +1,5 @@
 // Komorebi's step views: the teaching card and the four question types its engine builds
-// (choice, sentence tiles, typed romaji, scenario). Each reports onAnswer(ok, detail?);
+// (choice, sentence tiles, typed romaji, scenario, speak). Each reports onAnswer(ok, detail?);
 // the runner owns scoring and feedback. Japanese is read aloud by the phone's own voice (expo-speech).
 import { Image } from "expo-image";
 import { useState } from "react";
@@ -8,14 +8,14 @@ import { Btn, Card, Eyebrow, Icon, T } from "@/components/ui";
 import { haptic } from "@/lib/feedback";
 import { speakJapanese } from "@/lib/japanese-voice";
 import { KOMOREBI_IMAGES, type KImage } from "@/komorebi/images";
-import { KE, KIX, type KChoiceQ, type KItem, type KPhrase, type KRomajiQ, type KScenarioQ, type KTilesQ } from "@/komorebi";
+import { KE, KIX, type KChoiceQ, type KItem, type KPhrase, type KRomajiQ, type KScenarioQ, type KSpeakQ, type KTilesQ } from "@/komorebi";
 import { Label, Option } from "@/screens/lesson/questions";
 import { font, useTheme } from "@/theme";
 
 const JA_FONT = "Hiragino Sans";
 
-export function speak(text: string) {
-  speakJapanese(text).catch(() => {});
+export function speak(text: string, rate?: number) {
+  speakJapanese(text, rate).catch(() => {});
 }
 
 export function SpeakBtn({ text }: { text: string }) {
@@ -196,6 +196,51 @@ export function Romaji({ q, onAnswer }: { q: KRomajiQ; onAnswer: (ok: boolean) =
         style={{ fontFamily: font.heavy, fontSize: 20, color: c.ink, padding: 14, borderRadius: 14, borderWidth: 2, borderColor: c.line, backgroundColor: c.surface }} />
       <T w="semibold" size={13} color={c.muted}>Long vowels: type ō as ou or oo, ū as uu.</T>
       {!checked && <Btn label="Check" disabled={!text.trim()} onPress={check} />}
+    </View>
+  );
+}
+
+/** One spoken line with normal and slow playback. */
+function Line({ who, p }: { who: string; p: KPhrase }) {
+  const c = useTheme();
+  return (
+    <Card style={{ gap: 8 }}>
+      <Eyebrow>{who}</Eyebrow>
+      <Ja p={p} size={24} />
+      <Pressable accessibilityRole="button" accessibilityLabel="Slow replay" hitSlop={8} onPress={() => { haptic.tap(); speak(p.ja, 0.5); }}>
+        <T w="heavy" size={14} color={c.brand}>Slow replay</T>
+      </Pressable>
+    </Card>
+  );
+}
+
+/**
+ * Talk with Risa: hear her line, answer out loud from the English cue, then reveal the model answer and grade
+ * yourself (the grade only decides when the card comes back). Shadow mode: hear a line and say it right after.
+ */
+export function Speak({ q, onAnswer }: { q: KSpeakQ; onAnswer: (ok: boolean) => void }) {
+  const c = useTheme();
+  const shadow = q.mode === "shadow";
+  const [shown, setShown] = useState(shadow);
+  const [picked, setPicked] = useState<number | null>(null);
+  const st = (i: number): St => (picked === null ? "idle" : i === picked ? (i === 0 ? "right" : "wrong") : "dim");
+  return (
+    <View style={{ gap: 16 }}>
+      <Label text={q.label} />
+      <T w="black" size={19}>{q.title}</T>
+      <Line who={shadow ? "Listen, then say it right after" : "Risa"} p={q.risa} />
+      {shadow
+        ? <T w="semibold" size={16}>Play it, say it straight after at the same speed, then once more with the slow replay.</T>
+        : <View style={{ gap: 4 }}><T w="heavy" size={15} color={c.muted}>Answer out loud</T><T w="heavy" size={21}>{q.prompt}</T></View>}
+      {!shown && <Btn label="I said it, show the answer" onPress={() => { haptic.tap(); setShown(true); speak(q.model.ja); }} />}
+      {shown && (
+        <View style={{ gap: 10 }}>
+          {!shadow && <Line who="You could say" p={q.model} />}
+          <T w="semibold" size={13} color={c.muted}>Be honest: this only decides when the card comes back.</T>
+          <Option label="I said it (close is fine)" k={1} state={st(0)} onPress={() => { setPicked(0); onAnswer(true); }} />
+          <Option label="Not yet, show it again soon" k={2} state={st(1)} onPress={() => { setPicked(1); onAnswer(false); }} />
+        </View>
+      )}
     </View>
   );
 }

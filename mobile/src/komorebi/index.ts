@@ -10,7 +10,9 @@ export type KSentence = KBase & KPhrase & { kind: "sentence"; tiles: { ja: strin
 export type KGrammar = KBase & { kind: "grammar"; title: string; explanation: string; examples: KPhrase[] };
 export type KCulture = KBase & { kind: "culture"; title: string; place: string; body: string; phrase?: KPhrase };
 export type KScenario = KBase & { kind: "scenario"; title: string; scene: string; q: string };
-export type KItem = KWord | KSentence | KGrammar | KCulture | KScenario;
+/** Speaking practice: hear Risa's line (prompt), answer out loud from the English cue, then compare with the model answer. Shadow mode repeats the line. */
+export type KSpeak = KBase & { kind: "speak"; mode: "answer" | "shadow"; title: string; prompt: KPhrase; cue?: string; answer?: KPhrase };
+export type KItem = KWord | KSentence | KGrammar | KCulture | KScenario | KSpeak;
 
 export type KLesson = { id: string; title: string; scene: string; mission?: string; dialogue?: (KPhrase & { speaker: string })[]; items: KItem[] };
 export type KUnit = { id: string; title: string; blurb: string; place: string; focus: string; lessons: KLesson[] };
@@ -20,8 +22,9 @@ export type KChoiceQ = QBase & { type: "choice"; prompt: string; options: string
 export type KTilesQ = QBase & { type: "tiles"; prompt: string; ja: string; kana: string; romaji: string; meaning: string; tiles: { ja: string; romaji: string; key: number }[]; answer: string[] };
 export type KScenarioQ = QBase & { type: "scenario"; prompt: string; title: string; scene: string; options: { text: string; why: string }[]; answer: number };
 export type KRomajiQ = QBase & { type: "romaji"; prompt: string; ja: string; answer: string; note: string };
+export type KSpeakQ = QBase & { type: "speak"; mode: "answer" | "shadow"; title: string; prompt: string; risa: KPhrase; model: KPhrase; answer: "got" };
 export type KTeach = { type: "teach"; itemId: string; kind: string };
-export type KQuestion = KChoiceQ | KTilesQ | KScenarioQ | KRomajiQ;
+export type KQuestion = KChoiceQ | KTilesQ | KScenarioQ | KRomajiQ | KSpeakQ;
 export type KStep = KQuestion | KTeach;
 
 export type KState = {

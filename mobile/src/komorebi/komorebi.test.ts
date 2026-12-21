@@ -6,7 +6,7 @@ import { KE, KIX, lessonStatus, matchesSearch, nextLesson, notebook, type KWord 
 
 beforeEach(() => resetAll());
 
-const SHOWN = new Set(["teach", "choice", "tiles", "romaji", "scenario"]);
+const SHOWN = new Set(["teach", "choice", "tiles", "romaji", "scenario", "speak"]);
 
 describe("Komorebi course inside the app", () => {
   it("loads all chapters, including Lessons from tutor classes", () => {

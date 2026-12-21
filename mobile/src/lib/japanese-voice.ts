@@ -31,8 +31,9 @@ function japaneseVoiceId(): Promise<string | undefined> {
   return voicePromise;
 }
 
-export async function speakJapanese(text: string): Promise<void> {
+/** rate 0.85 is the normal speaking speed; pass about 0.5 for a slow replay. */
+export async function speakJapanese(text: string, rate = 0.85): Promise<void> {
   Speech.stop();
   const voice = await japaneseVoiceId();
-  Speech.speak(text, { language: "ja-JP", voice, rate: 0.85, useApplicationAudioSession: false });
+  Speech.speak(text, { language: "ja-JP", voice, rate, useApplicationAudioSession: false });
 }
