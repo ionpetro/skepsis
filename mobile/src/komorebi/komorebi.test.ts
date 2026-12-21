@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
 
 import { finishRun } from "@/lib/progress";
+import { DAILY, PICKS, pickFor } from "@/komorebi/listening";
 import { reminderLine, reminderPlan, repairPrivate, studiedToday, syncClasses } from "@/lib/private-courses";
 import { getState, resetAll } from "@/lib/store";
 import { KE, KIX, lessonStatus, matchesSearch, nextLesson, notebook, type KWord } from "./index";
@@ -133,5 +134,11 @@ describe("notebook (what you have learned so far)", () => {
     expect(matchesSearch(w, w.meaning.slice(0, 4))).toBe(true);
     expect(matchesSearch(w, w.ja)).toBe(true);
     expect(matchesSearch(w, "zzzqqq")).toBe(false);
+  });
+  it("picks one listening item a day, a different one tomorrow, all https", () => {
+    expect(pickFor("2026-12-22")).toBe(pickFor("2026-12-22"));
+    expect(pickFor("2026-12-22")).not.toBe(pickFor("2026-12-23"));
+    expect(new Set(Array.from({ length: PICKS.length }, (_, d) => pickFor(new Date(Date.UTC(2026, 11, 22 + d)).toISOString().slice(0, 10)).url)).size).toBe(PICKS.length);
+    expect([DAILY, ...PICKS].every((l) => l.url.startsWith("https://"))).toBe(true);
   });
 });

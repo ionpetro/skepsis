@@ -2,13 +2,14 @@
 // All chapters are open from the start, like the website. "Lessons" (practice from live tutor
 // classes) is shown first, with its lessons under one heading per class.
 import { Fragment, useState } from "react";
-import { Pressable, Share, View } from "react-native";
+import { Linking, Pressable, Share, View } from "react-native";
 import { router } from "expo-router";
 
 import { Btn, Card, Eyebrow, Icon, T } from "@/components/ui";
 import { haptic } from "@/lib/feedback";
-import { useApp } from "@/lib/store";
+import { update, useApp } from "@/lib/store";
 import { KE, KIX, lessonStatus, nextLesson, type KUnit } from "@/komorebi";
+import { DAILY, pickFor, type Listen } from "@/komorebi/listening";
 import { useTheme } from "@/theme";
 
 /** What you get wrong, from every card's right/wrong counts and the answer log (kept on the phone). */
@@ -61,6 +62,36 @@ function WeakSpots() {
 const startLesson = (id: string) => router.push({ pathname: "/komorebi", params: { lesson: id } });
 const LESSONS_UNIT = "u13";
 const ORDER: KUnit[] = [...KIX.units.filter((u) => u.id === LESSONS_UNIT), ...KIX.units.filter((u) => u.id !== LESSONS_UNIT)];
+
+/** Today's listening: the daily podcast plus one video matched to a class topic. "Done" logs it as study time. */
+function ListenToday() {
+  const s = useApp();
+  const c = useTheme();
+  const today = KE.dayKey();
+  const items = [DAILY, pickFor(today)];
+  const done = (l: Listen) => s.komorebi.sessions.some((x) => x.mode === "listen" && x.lesson === l.url && KE.dayKey(new Date(x.start)) === today);
+  const finish = (l: Listen) => {
+    haptic.tap();
+    const end = new Date(), start = new Date(end.getTime() - l.minutes * 6e4);
+    update((x) => KE.logSession(x.komorebi, { start: start.toISOString(), end: end.toISOString(), mode: "listen", lesson: l.url, answered: 0, right: 0, finished: true }));
+  };
+  return (
+    <Card style={{ gap: 12 }}>
+      <Eyebrow>Listen today</Eyebrow>
+      <T w="bold" size={14} color={c.muted}>Don’t translate in your head. Picture it and get the gist: half is the right level.</T>
+      {items.map((l) => (
+        <View key={l.url} style={{ gap: 6 }}>
+          <T w="heavy" size={15}>{l.title}</T>
+          <T w="semibold" size={13} color={c.muted}>{l.fits} · {l.minutes} min</T>
+          <View style={{ flexDirection: "row", gap: 8 }}>
+            <Btn small block={false} label="Open" onPress={() => { haptic.tap(); Linking.openURL(l.url); }} />
+            <Btn small block={false} tone="ghost" label={done(l) ? "Listened ✓" : "Done"} disabled={done(l)} onPress={() => finish(l)} />
+          </View>
+        </View>
+      ))}
+    </Card>
+  );
+}
 
 function Chapter({ u, n, open, onToggle }: { u: KUnit; n: string; open: boolean; onToggle: () => void }) {
   const s = useApp();
@@ -137,6 +168,7 @@ export function KomorebiLearn() {
         {next && <Btn label={`${p.done || Object.keys(k.sittings).length ? "Continue" : "Start"} · ${next.title}`} onPress={() => startLesson(next.id)} />}
         <Btn label={due ? `Review · ${due} due` : "Review · nothing due"} tone="ghost" small disabled={!due} onPress={() => router.push({ pathname: "/komorebi", params: { review: "1" } })} />
       </Card>
+      <ListenToday />
       <WeakSpots />
       {ORDER.map((u) => <Chapter key={u.id} u={u} n={u.id.slice(1)} open={open.has(u.id)} onToggle={() => toggle(u.id)} />)}
       <T w="semibold" size={13} color={c.muted} style={{ textAlign: "center" }}>
