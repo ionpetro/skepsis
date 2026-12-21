@@ -44,6 +44,24 @@ export async function reschedule() {
     const doneToday = (s.days[today] || 0) >= s.goal;
     const streak = E.liveStreak(s, today);
     const now = new Date();
+    // Japanese (private build): two reminders a day, a morning lesson and a review before bed,
+    // matching the study events in the calendar. Each is skipped today once that sitting is done.
+    const plan = priv?.reminderPlan(s);
+    if (plan) {
+      for (let i = 0; i < 7; i++) {
+        for (const t of plan) {
+          const at = new Date(now);
+          at.setDate(now.getDate() + i);
+          at.setHours(t.hour, t.minute, 0, 0);
+          if (at <= now) continue;
+          if (i === 0 && priv?.studiedToday(s, t.kind)) continue;
+          const line = priv?.reminderLine(s, at.getDate() + i, i === 0 ? streak : streak + i, t.kind);
+          if (!line) continue;
+          await Notifications.scheduleNotificationAsync({ content: line, trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at } });
+        }
+      }
+      return;
+    }
     for (let i = 0; i < 7; i++) {
       const at = new Date(now);
       at.setDate(now.getDate() + i);

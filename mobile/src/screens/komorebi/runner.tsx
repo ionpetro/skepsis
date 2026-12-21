@@ -13,6 +13,7 @@ import { Btn, Icon, T } from "@/components/ui";
 import { track } from "@/lib/analytics";
 import { sfx } from "@/lib/feedback";
 import { finishRun, maybeAskReview, type Outcome } from "@/lib/progress";
+import { reschedule } from "@/lib/reminders";
 import { getState, update } from "@/lib/store";
 import { KE, KIX, lessonStatus, nextLesson, type KQuestion, type KStep } from "@/komorebi";
 import { Results, StreakCelebration } from "@/screens/lesson/celebrate";
@@ -79,6 +80,7 @@ export function KomorebiRunner({ lessonId, review, mistakes }: { lessonId?: stri
     if (!r.start) return;
     const x = { start: new Date(r.start).toISOString(), end: new Date().toISOString(), mode: mistakes ? "mistakes" : review ? "review" : "lesson", lesson: lessonId ?? null, answered: r.scored, right: r.right, finished };
     update((s) => KE.logSession(s.komorebi, x));
+    if (finished) reschedule(); // skip today's reminder for a sitting already done
   }
 
   function quit() {

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
 
 import { finishRun } from "@/lib/progress";
-import { reminderLine, repairPrivate, syncClasses } from "@/lib/private-courses";
+import { reminderLine, reminderPlan, repairPrivate, studiedToday, syncClasses } from "@/lib/private-courses";
 import { getState, resetAll } from "@/lib/store";
 import { KE, KIX, lessonStatus, matchesSearch, nextLesson, notebook, type KWord } from "./index";
 
@@ -63,10 +63,25 @@ describe("Komorebi course inside the app", () => {
     const s = getState();
     expect(reminderLine({ ...s, course: "skepsis" }, 1, 3)).toBeNull();
     const k = { ...s, course: "komorebi" as const };
-    const bodies = Array.from({ length: 7 }, (_, d) => reminderLine(k, d, 3)!.body);
-    expect(new Set(bodies).size).toBe(7);
+    const bodies = Array.from({ length: 4 }, (_, d) => reminderLine(k, d, 3)!.body);
+    const nights = Array.from({ length: 3 }, (_, d) => reminderLine(k, d, 3, "review")!);
+    expect(new Set(bodies).size).toBe(4);
+    expect(new Set(nights.map((x) => x.body)).size).toBe(3);
+    expect(nights[0].title).toBe("Review before bed");
     expect(bodies.join(" ")).toContain("3 days in a row");
-    expect(bodies.join(" ")).not.toMatch(/[\u3040-\u30ff\u4e00-\u9fff]/); // romaji only
+    expect([...bodies, ...nights.map((x) => x.body)].join(" ")).not.toMatch(/[\u3040-\u30ff\u4e00-\u9fff]/); // romaji only
+  });
+
+  it("plans a 9:00 lesson and a 22:00 review for Japanese, skipped once done today", () => {
+    const s = getState();
+    expect(reminderPlan({ ...s, course: "skepsis" })).toBeNull();
+    const k = { ...s, course: "komorebi" as const, komorebi: KE.freshState() };
+    expect(reminderPlan(k)!.map((t) => `${t.kind} ${t.hour}:${t.minute}`)).toEqual(["lesson 9:0", "review 22:0"]);
+    expect(studiedToday(k, "lesson")).toBe(false);
+    const now = new Date().toISOString();
+    KE.logSession(k.komorebi, { start: now, end: now, mode: "mistakes", lesson: null, answered: 5, right: 4, finished: true });
+    expect(studiedToday(k, "review")).toBe(true);
+    expect(studiedToday(k, "lesson")).toBe(false);
   });
 
   it("keeps the answer log across a restart and turns it into weak spots", () => {

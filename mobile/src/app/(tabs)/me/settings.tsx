@@ -40,7 +40,10 @@ export default function Settings() {
             update((x) => { x.reminders.on = v && ok; });
             reschedule();
           }} />
-          {s.reminders.on && (
+          {s.reminders.on && s.course === "komorebi" && (
+            <T w="regular" size={14} style={{ opacity: 0.7 }}>Japanese: 9:00 am new lesson and 10:00 pm review, like your calendar. Skipped once done.</T>
+          )}
+          {s.reminders.on && s.course !== "komorebi" && (
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
               {TIMES.map(([h, m]) => {
                 const on = s.reminders.hour === h && s.reminders.minute === m;

@@ -99,24 +99,46 @@ export function applyRun(s: AppState, r: RunSummary, t: string, perfect: boolean
   return null;
 }
 
-const K_TITLES = ["Komorebi", "Japanese practice", "Time for Japanese", "Homework for Risa"];
+/** Japanese study times, the same as the two daily events in Ion's Google Calendar (Athens time):
+ *  a new lesson in the morning, and a short review before bed (sleep helps new words stick). */
+export const STUDY_TIMES = [
+  { kind: "lesson", hour: 9, minute: 0 },
+  { kind: "review", hour: 22, minute: 0 },
+] as const;
+export type StudyKind = (typeof STUDY_TIMES)[number]["kind"];
 
-/** The daily reminder while the Japanese course is picked: built from real progress (cards due, the
- *  latest mix-up, the next lesson), romaji only. Null for the other courses, which keep their own lines. */
-export function reminderLine(s: AppState, day: number, streak: number): { title: string; body: string } | null {
+/** The reminder times while Japanese is picked, or null to keep the app's one daily reminder. */
+export function reminderPlan(s: AppState): typeof STUDY_TIMES | null {
+  return s.course === "komorebi" ? STUDY_TIMES : null;
+}
+
+/** Whether today's sitting of that kind is already done (then today's reminder is skipped). */
+export function studiedToday(s: AppState, kind: StudyKind): boolean {
+  const today = KE.dayKey();
+  return s.komorebi.sessions.some((x) => KE.dayKey(new Date(x.start)) === today && x.mode !== "class" && (kind === "review" ? x.mode === "review" || x.mode === "mistakes" : x.mode === "lesson"));
+}
+
+/** A Japanese reminder for a morning lesson or an evening review, built from real progress (cards due,
+ *  the latest mix-up, the next lesson), romaji only. Null for the other courses, which keep their own lines. */
+export function reminderLine(s: AppState, day: number, streak: number, kind: StudyKind = "lesson"): { title: string; body: string } | null {
   if (s.course !== "komorebi") return null;
   const k = s.komorebi;
-  const due = KE.dueItems(k, KE.dayKey()).filter((id) => KIX.items.has(id)).length;
-  const mix = KE.weakSpots(KIX, k).confusions[0];
+  if (kind === "review") {
+    const due = KE.dueItems(k, KE.dayKey()).filter((id) => KIX.items.has(id)).length;
+    const mix = KE.weakSpots(KIX, k).confusions[0];
+    const lines = [
+      due > 0 ? `${due} Japanese cards are waiting. Five minutes before bed helps them stick.` : "Five minutes of review before bed helps today's words stick.",
+      mix ? `You keep mixing up "${mix.picked}" and "${mix.answer}". One quick round of your mistakes before bed?` : "One short round of your mistakes, then sleep on it.",
+      "Oyasuminasai soon! First, five minutes of review.",
+    ];
+    return { title: "Review before bed", body: lines[day % lines.length] };
+  }
   const next = nextLesson(k);
   const lines = [
-    due > 0 ? `${due} Japanese cards are waiting for review. Five minutes keeps them fresh.` : "Konbanwa! Five minutes of Japanese before your next class with Risa?",
-    mix ? `You keep mixing up "${mix.picked}" and "${mix.answer}". One quick round of your mistakes?` : "One short round of your mistakes, then you are done for today.",
-    next ? `Next up: ${next.title}. About five minutes.` : "Every lesson done! A review round keeps it all fresh.",
+    next ? `Next up: ${next.title}. About fifteen minutes.` : "Every lesson done! A review round keeps it all fresh.",
     streak > 1 ? `${streak} days in a row. Ganbatte! (keep going)` : "Ganbatte! (go for it) One lesson keeps your Japanese warm.",
-    "Say it out loud first: Watashi wa Ion desu. Girisha-jin desu. Then one quick lesson.",
-    "Otsukaresama desu! Time for a quick Japanese round.",
+    "Ohayō gozaimasu! Say it out loud first: Watashi wa Ion desu. Then one new lesson.",
     "Risa will ask what you did this week. Practise saying it with -mashita.",
   ];
-  return { title: K_TITLES[day % K_TITLES.length], body: lines[day % lines.length] };
+  return { title: "Japanese lesson", body: lines[day % lines.length] };
 }
