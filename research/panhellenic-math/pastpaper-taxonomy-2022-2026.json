@@ -1,0 +1,132 @@
+{
+  "status": "draft taxonomy, manually read from official June papers; needs second mathematical review before becoming course content",
+  "source": "https://panellinies.edu.gr/themata/mathematics/gel",
+  "localFolder": "~/scratch/panhellenic-plan/math-papers/",
+  "papers": [
+    {
+      "year": 2022,
+      "date": "2022-06-06",
+      "file": "math2022.pdf",
+      "questions": [
+        { "id": "A1", "marks": 7, "type": "theory-proof", "skills": ["antiderivative", "constant-difference-of-antiderivatives"] },
+        { "id": "A2", "marks": 4, "type": "theory-statement", "skills": ["fermat-theorem"] },
+        { "id": "A3", "marks": 4, "type": "definition", "skills": ["vertical-asymptote"] },
+        { "id": "A4", "marks": 10, "type": "true-false", "skills": ["theory-conditions", "functions", "limits", "derivatives", "integrals"] },
+        { "id": "B1", "marks": 6, "type": "standard-computation", "skills": ["composition", "domain"] },
+        { "id": "B2", "marks": 9, "type": "proof-computation", "skills": ["one-to-one", "inverse-function"] },
+        { "id": "B3", "marks": 10, "type": "proof", "skills": ["continuity", "intermediate-value-theorem", "piecewise-function"] },
+        { "id": "C1", "marks": 6, "type": "reconstruction", "skills": ["antiderivative", "piecewise-function", "initial-condition"] },
+        { "id": "C2", "marks": 5, "type": "equation", "skills": ["tangent-line", "derivative"] },
+        { "id": "C3", "marks": 6, "type": "application", "skills": ["related-rates", "area-model"] },
+        { "id": "C4", "marks": 8, "type": "limit", "skills": ["limits-at-infinity", "trigonometric-limit", "algebraic-simplification"] },
+        { "id": "D1", "marks": 8, "type": "proof", "skills": ["number-of-roots", "monotonicity", "bolzano", "convexity"] },
+        { "id": "D2", "marks": 7, "type": "proof", "skills": ["area", "definite-integral", "roots"] },
+        { "id": "D3", "marks": 4, "type": "proof", "skills": ["inequality", "function-sign", "root-relationships"] },
+        { "id": "D4", "marks": 6, "type": "proof", "skills": ["equation-existence", "derivative", "synthesis"] }
+      ]
+    },
+    {
+      "year": 2023,
+      "date": "2023-06-02",
+      "file": "math2023.pdf",
+      "questions": [
+        { "id": "A1", "marks": 6, "type": "theory-proof", "skills": ["derivative-rules", "product-rule"] },
+        { "id": "A2", "marks": 4, "type": "definition", "skills": ["local-extremum"] },
+        { "id": "A3", "marks": 5, "type": "theory-statement", "skills": ["rolle-theorem", "geometric-interpretation"] },
+        { "id": "A4", "marks": 10, "type": "true-false", "skills": ["theory-conditions", "functions", "limits", "derivatives", "integrals"] },
+        { "id": "B1", "marks": 5, "type": "standard-computation", "skills": ["composition", "domain", "logarithm"] },
+        { "id": "B2", "marks": 8, "type": "proof", "skills": ["monotonicity", "inequality-using-monotonicity"] },
+        { "id": "B3", "marks": 6, "type": "standard-computation", "skills": ["asymptotes"] },
+        { "id": "B4", "marks": 6, "type": "limit", "skills": ["limit-at-infinity", "bounded-trigonometric-expression"] },
+        { "id": "C1", "marks": 4, "type": "parameter", "skills": ["definite-integral", "piecewise-function"] },
+        { "id": "C2", "marks": 8, "type": "proof-computation", "skills": ["differentiability-at-point", "tangent-line", "angle-of-line"] },
+        { "id": "C3", "marks": 6, "type": "proof", "skills": ["one-to-one", "range"] },
+        { "id": "C4", "marks": 7, "type": "computation", "skills": ["area", "definite-integral", "piecewise-function"] },
+        { "id": "D1", "marks": 4, "type": "parameter", "skills": ["finite-limit", "derivative-like-limit"] },
+        { "id": "D2", "marks": 6, "type": "proof", "skills": ["number-of-roots", "monotonicity", "bolzano"] },
+        { "id": "D3", "marks": 6, "type": "proof", "skills": ["mean-value-theorem", "tangent-slope", "uniqueness"] },
+        { "id": "D4", "marks": 9, "type": "proof", "skills": ["antiderivatives", "root-equation", "rolle-or-mvt", "synthesis"] }
+      ]
+    },
+    {
+      "year": 2024,
+      "date": "2024-06-04",
+      "file": "math2024.pdf",
+      "questions": [
+        { "id": "A1", "marks": 6, "type": "theory-proof", "skills": ["intermediate-value-theorem"] },
+        { "id": "A2", "marks": 4, "type": "definition", "skills": ["convexity"] },
+        { "id": "A3", "marks": 5, "type": "theory-statement", "skills": ["fundamental-theorem-calculus"] },
+        { "id": "A4", "marks": 10, "type": "true-false", "skills": ["composition-domain", "inequalities", "derivative-formulas", "extrema", "integral-sign"] },
+        { "id": "B1", "marks": 6, "type": "standard-computation", "skills": ["function-operations", "domain"] },
+        { "id": "B2", "marks": 7, "type": "proof-computation", "skills": ["inverse-function", "self-inverse"] },
+        { "id": "B3", "marks": 6, "type": "standard-computation", "skills": ["asymptotes"] },
+        { "id": "B4", "marks": 6, "type": "equation", "skills": ["inverse-function", "algebraic-equation"] },
+        { "id": "C1", "marks": 5, "type": "parameter", "skills": ["continuity-piecewise", "parameter"] },
+        { "id": "C2", "marks": 6, "type": "proof", "skills": ["strict-monotonicity", "local-extrema"] },
+        { "id": "C3", "marks": 8, "type": "proof-computation", "skills": ["mean-value-theorem", "differentiability-piecewise", "parallel-tangent"] },
+        { "id": "C4", "marks": 6, "type": "application", "skills": ["related-rates", "angle-rate", "intersection-with-graph"] },
+        { "id": "D1", "marks": 4, "type": "parameter", "skills": ["range", "extremum", "parameter"] },
+        { "id": "D2", "marks": 6, "type": "proof", "skills": ["unique-root", "monotonicity", "bolzano"] },
+        { "id": "D3", "marks": 8, "type": "proof-inequality", "skills": ["number-of-solutions", "inequality", "monotonicity"] },
+        { "id": "D4", "marks": 7, "type": "computation", "skills": ["area", "definite-integral", "composition", "exponential"] }
+      ]
+    },
+    {
+      "year": 2025,
+      "date": "2025-06-02",
+      "file": "math2025.pdf",
+      "questions": [
+        { "id": "A1", "marks": 6, "type": "theory-proof", "skills": ["antiderivative", "constant-difference-of-antiderivatives"] },
+        { "id": "A2", "marks": 5, "type": "theory-statement", "skills": ["intermediate-value-theorem"] },
+        { "id": "A3", "marks": 4, "type": "definition", "skills": ["vertical-asymptote"] },
+        { "id": "A4", "marks": 10, "type": "true-false", "skills": ["theory-conditions", "functions", "limits", "derivatives", "integrals"] },
+        { "id": "B1", "marks": 5, "type": "parameter", "skills": ["local-extremum", "derivative-zero"] },
+        { "id": "B2", "marks": 10, "type": "proof", "skills": ["three-positive-roots", "bolzano", "monotonicity", "sign-analysis"] },
+        { "id": "B3", "marks": 6, "type": "standard-analysis", "skills": ["convexity", "inflection-points", "second-derivative"] },
+        { "id": "B4", "marks": 4, "type": "proof", "skills": ["tangent-lines", "intersection-on-y-axis"] },
+        { "id": "C1", "marks": 6, "type": "proof", "skills": ["continuity-at-point", "differentiability-at-point", "piecewise-function"] },
+        { "id": "C2", "marks": 7, "type": "standard-computation", "skills": ["asymptotes", "piecewise-function"] },
+        { "id": "C3", "marks": 5, "type": "proof", "skills": ["intersection-existence", "bolzano", "trigonometric-sign"] },
+        { "id": "C4", "marks": 7, "type": "application", "skills": ["related-rates", "chain-rule", "existence"] },
+        { "id": "D1", "marks": 6, "type": "proof", "skills": ["constant-function", "derivative-zero", "antiderivative-relation"] },
+        { "id": "D2", "marks": 9, "type": "proof-computation", "skills": ["limit", "logarithm", "antiderivative", "closed-form"] },
+        { "id": "D3", "marks": 5, "type": "proof-equation", "skills": ["monotonicity", "functional-equation"] },
+        { "id": "D4", "marks": 5, "type": "proof", "skills": ["area-inequality", "definite-integral", "lower-bound"] }
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "2026-06-03",
+      "file": "math2026.pdf",
+      "questions": [
+        { "id": "A1", "marks": 6, "type": "theory-proof", "skills": ["derivative-zero-implies-constant"] },
+        { "id": "A2", "marks": 5, "type": "theory-statement", "skills": ["squeeze-theorem"] },
+        { "id": "A3", "marks": 4, "type": "definition", "skills": ["antiderivative"] },
+        { "id": "A4", "marks": 10, "type": "true-false", "skills": ["one-to-one", "differentiability-implies-continuity", "convexity", "chain-rule", "trigonometric-derivative"] },
+        { "id": "B1", "marks": 8, "type": "standard-computation", "skills": ["composition", "domain", "logarithm", "square-root"] },
+        { "id": "B2", "marks": 9, "type": "proof-computation", "skills": ["inverse-function", "strict-monotonicity"] },
+        { "id": "B3", "marks": 8, "type": "limit", "skills": ["zero-over-zero-limit", "logarithmic-limit", "product-limit"] },
+        { "id": "C1", "marks": 8, "type": "parameter-proof", "skills": ["horizontal-asymptote", "tangency-at-origin", "parameters"] },
+        { "id": "C2", "marks": 11, "type": "function-study", "skills": ["monotonicity", "local-extrema", "derivative-sign"] },
+        { "id": "C3", "marks": 6, "type": "integral-sequence", "skills": ["definite-integral", "recurrence-or-computation"] },
+        { "id": "D1", "marks": 6, "type": "proof", "skills": ["unique-root", "bolzano", "strict-monotonicity"] },
+        { "id": "D2", "marks": 2, "type": "parameter", "skills": ["use-root-equation", "parameter"] },
+        { "id": "D3", "marks": 7, "type": "proof", "skills": ["inequalities", "monotonicity", "root-comparison"] },
+        { "id": "D4", "marks": 10, "type": "proof", "skills": ["sign-of-function", "area", "definite-integral", "synthesis"] }
+      ]
+    }
+  ],
+  "skillFrequencyApprox": {
+    "composition-or-inverse": 5,
+    "continuity-or-piecewise": 5,
+    "root-existence-or-count": 5,
+    "monotonicity-or-extrema": 5,
+    "asymptotes-or-limits": 5,
+    "tangent-or-related-rates": 4,
+    "integral-or-area": 5,
+    "antiderivative-or-ftc": 4,
+    "convexity-or-inflection": 2,
+    "mvt-rolle-ivt": 5
+  },
+  "frequencyNote": "Approximate manual count over June 2022-2026. Treat as course-weighting evidence, not prediction."
+}
