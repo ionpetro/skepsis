@@ -9,6 +9,8 @@ export const DAILY: Listen = { title: "Nihongo con Teppei (beginner podcast)", u
 
 /** One of these a day, in turn. Newest class topics first. */
 export const PICKS: Listen[] = [
+  { title: "Asking what something is (absolute beginner)", url: "https://www.japanesepod101.com/lesson/learn-japanese-grammar-video-absolute-beginner-3-asking-what-something-is-in-japanese", fits: "Kore, sore, are and nan desu ka (class 6)", minutes: 10 },
+  { title: "Asking where something is (absolute beginner)", url: "https://www.japanesepod101.com/lesson/learn-japanese-grammar-video-absolute-beginner-5-asking-where-something-is-in-japanese", fits: "Koko, soko, asoko and doko (class 6)", minutes: 10 },
   { title: "お正月の日本語 · New Year Japanese", url: "https://www.youtube.com/watch?v=_jHMHFCy5Ig", fits: "Holiday plans (class 5), New Year (class 7)", minutes: 10 },
   { title: "Easy Japanese: お正月", url: "https://www.youtube.com/watch?v=H7ZlUDYypWE", fits: "New Year customs", minutes: 10 },
   { title: "どうやって行く？ How do you get there?", url: "https://nijapanese.com/video/119", fits: "By car, by plane (class 5)", minutes: 10 },
