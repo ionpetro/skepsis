@@ -9,7 +9,8 @@ const all = [...IX.items.values()];
 
 test("item ids are unique", () => {
   const ids = COURSE.units.flatMap((u) => u.lessons.flatMap((l) => l.items.map((i) => i.id)));
-  assert.equal(new Set(ids).size, ids.length);
+  assert.equal(new Set(ids).size, ids.length); // CI CHECK: deliberately failing below
+  assert.ok(false, "deliberate CI failure, reverted in the next commit");
 });
 
 test("every item has the fields its kind needs", () => {
