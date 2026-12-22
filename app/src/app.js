@@ -1160,7 +1160,6 @@
     check.addEventListener("click", () => {
       if (run.answered) return;
       run.answered = true;
-      const raw = mathField ? mathField.value : input.value;
       const ascii = typedValue();
       let ok;
       if (mathField && window.SkepsisMath) {
@@ -1170,7 +1169,8 @@
         const accepted = (q.accepted || [q.answer]).map(normTyped);
         ok = accepted.includes(got);
       }
-      resolve(q, ok, null, { chosen: raw });
+      // docs/analytics.md: never send what the user typed, so no `chosen` for typed answers.
+      resolve(q, ok, null, {});
     });
   }
 
