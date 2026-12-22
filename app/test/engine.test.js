@@ -99,6 +99,19 @@ test("every lesson and roundup builds valid questions across many seeds", () => 
   }
 });
 
+test("the first lesson's warm-up taps a neutral word everybody knows: telephone (tele = far)", () => {
+  const s = E.freshState();
+  for (let seed = 1; seed <= 20; seed++) {
+    const steps = E.buildLesson(IX, s, "u1l0", seed, { short: true });
+    const w = steps[0];
+    assert.ok(w.warmup && w.guess && w.type === "mcq", "first step is the warm-up tap");
+    assert.equal(w.word, "telephone", `seed ${seed}: warm-up word`);
+    assert.equal(w.answer, "tele", `seed ${seed}: warm-up answer`);
+    assert.ok(w.options.includes("tele"), `seed ${seed}: tele is one of the parts`);
+    assert.ok(w.prompt.includes("far, at a distance"), `seed ${seed}: the hint names the meaning`);
+  }
+});
+
 test("the short first lesson opens with a one-tap warm-up, skips the guess and practice, keeps intros, checks and the match", () => {
   const s = E.freshState();
   for (let seed = 1; seed <= 30; seed++) {
