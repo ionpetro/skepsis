@@ -28,7 +28,7 @@ export type CourseIndex = {
 
 export type PathNode = { id: string; unitId: string; title: string; letter: string; kind: "lesson" | "roundup" };
 
-type QBase = { itemId: string | null; label: string; explain?: string; family?: string; guess?: boolean };
+type QBase = { itemId: string | null; label: string; explain?: string; family?: string; guess?: boolean; warmup?: boolean };
 export type McqQ = QBase & { type: "mcq"; prompt: string; options: string[]; answer: string; greek?: string; word?: string; hl?: string };
 export type TfQ = QBase & { type: "tf"; word: string; answer: boolean };
 export type BuildQ = QBase & { type: "build"; prompt: string; tiles: string[]; answer: string[]; word: string };
