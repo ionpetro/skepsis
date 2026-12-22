@@ -14,6 +14,7 @@ import { sfx } from "@/lib/feedback";
 import { startNode } from "@/lib/nav";
 import { finishRun, maybeAskReview, type Mode, type Outcome } from "@/lib/progress";
 import { getState, update } from "@/lib/store";
+import { stepProps, type RunProps } from "@/lib/step-props";
 import { useTheme } from "@/theme";
 import { ReminderAsk } from "@/screens/onboarding/reminder-ask";
 import { Results, StreakCelebration } from "./celebrate";
@@ -51,9 +52,9 @@ export function LessonRunner({ mode, nodeId, auto, from }: { mode: Mode; nodeId?
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [secs, setSecs] = useState(0);
   const [combo, setCombo] = useState(0);
-  const st = useRef({ scored: 0, right: 0, misses: 0, combo: 0, maxCombo: 0, origins: 0, requeued: new Set<number>(), start: 0, finished: false });
+  const st = useRef({ scored: 0, right: 0, misses: 0, combo: 0, maxCombo: 0, origins: 0, requeued: new Set<number>(), start: 0, finished: false, stepAt: 0 });
   const scroll = useRef<ScrollViewInstance>(null);
-  const props = { mode, lesson_id: node?.id ?? null, unit_id: node?.unitId ?? null, short_lesson: short, start_from: from ?? "tap" };
+  const props = { mode, lesson_id: node?.id ?? null, unit_id: node?.unitId ?? null, short_lesson: short, start_from: from ?? "tap" } satisfies RunProps;
 
   useEffect(() => { st.current.start = Date.now(); track("lesson_started", props); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -61,13 +62,16 @@ export function LessonRunner({ mode, nodeId, auto, from }: { mode: Mode; nodeId?
   useEffect(() => {
     if (step?.type === "intro") update((s) => E.learn(s, step.itemId, E.dayKey()));
     scroll.current?.scrollTo({ y: 0, animated: false });
-  }, [i, step]);
+    // Same event the website sends on every step, so web and iPhone funnels can be compared.
+    st.current.stepAt = Date.now();
+    track("lesson_step_viewed", stepProps(props, steps, i));
+  }, [i, step]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function quit() {
     if (phase !== "run") return router.back();
     Alert.alert("Quit this lesson?", "You'll lose this lesson's progress. Homer will be sad.", [
       { text: "Keep learning", style: "cancel" },
-      { text: "Quit", style: "destructive", onPress: () => { track("lesson_quit", { ...props, step: i, steps: steps.length, answered: st.current.scored }); router.back(); } },
+      { text: "Quit", style: "destructive", onPress: () => { track("lesson_quit", { ...props, step: i, steps: steps.length, answered: st.current.scored, seconds_on_step: st.current.stepAt ? Math.round((Date.now() - st.current.stepAt) / 1000) : null }); router.back(); } },
     ]);
   }
 
