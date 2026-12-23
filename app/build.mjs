@@ -17,6 +17,7 @@ const out = r("./src/shell.html")
   .replace("/*STYLE*/", () => r("./src/style.css"))
   .replace("/*CONTENT*/", () => strip(r("./src/content.js")))
   .replace("/*ENGINE*/", () => strip(r("./src/engine.js")))
+  .replace("/*EVENTS*/", () => r("./src/events.js"))
   .replace("/*APP*/", () => r("./src/app.js"));
 mkdirSync(new URL("./dist/", import.meta.url), { recursive: true });
 writeFileSync(new URL("./dist/index.html", import.meta.url), out);
