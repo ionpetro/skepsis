@@ -40,7 +40,7 @@ No measurement, no merge. Content-only and test-only PRs are exempt.
 | `onboarding_completed` | intro finished (on the public site: fires automatically on first load, `auto: true`) | `goal_xp` |
 | `lesson_started` | a lesson, roundup or practice starts | `mode`, `lesson_id`, `unit_id`, `start_from` (`auto`, `next_lesson`, `tap`), `short_lesson` |
 | `lesson_step_viewed` | every screen in a lesson or rodeo | `step`, `steps`, `step_type`, `item_id`, `item_kind`, `item_label`, `retry`, `guess`, `warmup` |
-| `question_answered` | every answer, guesses too (`graded: false`) | step properties + `correct`, `chosen`, `answer`, `ms`, `timed_out`, `mistakes`, `combo` |
+| `question_answered` | every answer, guesses too (`graded: false`) | step properties + `correct`, `chosen` (predefined choices only — mcq, tf, build, spot; **never typed answers**, #20), `answer`, `ms`, `timed_out`, `mistakes`, `combo` |
 | `lesson_quit` / `rodeo_quit` | closed before the end | step properties + `answered`, `right`, `misses`, `seconds`, `seconds_on_step`, `on_feedback` |
 | `lesson_completed` | lesson finished | `accuracy`, `perfect`, `xp`, `seconds`, `misses`, `retries`, `first_time`, `streak` |
 | `daily_goal_reached` | today's XP crosses the goal | `goal_xp`, `today_xp` |
