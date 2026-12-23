@@ -398,3 +398,15 @@ test("the welcome bubble types out, and honours reduced motion", () => {
   assert.ok(fn.includes("Math.random"), "typewrite varies the rhythm (human, not metronome)");
   assert.ok(fn.includes('",;"') && fn.includes('".!?"'), "typewrite pauses at punctuation");
 });
+
+test("short MCQ options go side by side on desktop, longer ones keep rows", () => {
+  const src = fs.readFileSync(path.join(__dirname, "..", "src", "app.js"), "utf8");
+  assert.ok(src.includes('options${cols}'), "drawMcq adds the cols class to the options grid");
+  assert.ok(src.includes('o.length <= 14'), "cols applies only to short option text");
+  const css = fs.readFileSync(path.join(__dirname, "..", "src", "style.css"), "utf8");
+  const desktop = css.slice(css.indexOf("@media (min-width: 1024px)"));
+  for (const rule of [".options.cols { grid-template-columns", ".lesson-inner { max-width: 720px", "justify-content: safe center", ]) {
+    assert.ok(desktop.includes(rule), `desktop block has: ${rule}`);
+  }
+  assert.ok(!/\.options\.cols[^}]*(1fr 1fr)/.test(css.slice(0, css.indexOf("@media (min-width: 1024px)"))), "mobile keeps single-column rows");
+});
