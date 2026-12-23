@@ -32,23 +32,27 @@ export function Welcome() {
   const [n, setN] = useState(0);
   const [showSub, setShowSub] = useState(false);
   useEffect(() => {
-    let iv: ReturnType<typeof setInterval> | null = null;
+    let t: ReturnType<typeof setTimeout> | null = null;
     let cancelled = false;
     // Asked async (not during render): if the OS asks for reduced motion, Homer says it all at once.
     AccessibilityInfo.isReduceMotionEnabled().then((reduce) => {
       if (cancelled) return;
       if (reduce) { setN(MAIN.length); setShowSub(true); return; }
-      iv = setInterval(() => {
-        setN((x) => {
-          if (x + 1 >= MAIN.length) {
-            if (iv) clearInterval(iv);
-            setShowSub(true);
-          }
-          return Math.min(x + 1, MAIN.length);
-        });
-      }, 18);
+      // Human speech rhythm: a char at a time with jitter, a beat after commas, a real stop
+      // after periods, a breath between the sentence and the sub line. Same feel as typewrite().
+      const step = (i: number) => {
+        if (cancelled) return;
+        setN(i);
+        if (i >= MAIN.length) { t = setTimeout(() => setShowSub(true), 300); return; }
+        const ch = MAIN[i - 1] ?? "";
+        let d = 32 + Math.random() * 22;
+        if (",;".includes(ch)) d += 140;
+        if (".!?".includes(ch)) d += 280;
+        t = setTimeout(() => step(i + 1), d);
+      };
+      t = setTimeout(() => step(1), 140);
     });
-    return () => { cancelled = true; if (iv) clearInterval(iv); };
+    return () => { cancelled = true; if (t) clearTimeout(t); };
   }, []);
   // The invisible full line holds the bubble's final height from the start, so the question
   // below never jumps while Homer is talking; the typed text is laid over it.

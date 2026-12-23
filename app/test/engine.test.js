@@ -392,7 +392,9 @@ test("the welcome bubble types out, and honours reduced motion", () => {
   assert.ok(src.includes('id="welcome-bubble"'), "welcome bubble has the typing hook");
   assert.ok(/function typewrite/.test(src), "typewrite exists");
   assert.ok(/typewrite\(\$\("#welcome-bubble"\)\)/.test(src), "warm-up step triggers the typing");
-  const fn = src.slice(src.indexOf("function typewrite"), src.indexOf("function typewrite") + 900);
+  const fn = src.slice(src.indexOf("function typewrite"), src.indexOf("function typewrite") + 1600);
   assert.ok(fn.includes("prefers-reduced-motion: reduce"), "typewrite checks reduced motion");
-  assert.ok(fn.includes("clearInterval"), "typewrite cleans up its interval");
+  assert.ok(fn.includes("clearTimeout"), "typewrite cleans up its timer");
+  assert.ok(fn.includes("Math.random"), "typewrite varies the rhythm (human, not metronome)");
+  assert.ok(fn.includes('",;"') && fn.includes('".!?"'), "typewrite pauses at punctuation");
 });

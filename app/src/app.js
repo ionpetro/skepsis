@@ -949,7 +949,8 @@
     if (!q.warmup) return "";
     return `<section class="hero welcome">${mascot("happy")}<div class="bubble" id="welcome-bubble">Howdy, I'm Homer. <b>Skepsis</b> shows you the Greek hiding in everyday English. <span class="muted">5 quick taps, about a minute. No sign-up.</span></div></section>`;
   }
-  /** Type the welcome bubble out, like Homer is saying it. Reserved height, so nothing below jumps. */
+  /** Type the welcome bubble out, like Homer is saying it: a char at a time, human jitter,
+      a beat after commas and a real stop after periods. Height reserved, so nothing jumps. */
   function typewrite(root) {
     if (!root || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const nodes = [];
@@ -958,17 +959,29 @@
     root.style.minHeight = `${root.offsetHeight}px`;
     nodes.forEach(([n]) => { n.textContent = ""; });
     root.classList.add("typing");
-    let i = 0, j = 0;
-    const iv = setInterval(() => {
-      if (!root.isConnected) { clearInterval(iv); return; }
-      for (let k = 0; k < 2; k++) {
-        if (i >= nodes.length) { clearInterval(iv); root.classList.remove("typing"); root.style.minHeight = ""; return; }
-        const [node, text] = nodes[i];
-        j += 2;
-        node.textContent = text.slice(0, j);
-        if (j >= text.length) { i += 1; j = 0; }
-      }
-    }, 22);
+    const mascotEl = root.closest(".hero") && root.closest(".hero").querySelector(".mascot");
+    if (mascotEl) mascotEl.classList.add("talking");
+    let i = 0, j = 0, t = null;
+    const stop = () => {
+      clearTimeout(t);
+      root.classList.remove("typing");
+      root.style.minHeight = "";
+      if (mascotEl) mascotEl.classList.remove("talking");
+    };
+    const step = () => {
+      if (!root.isConnected) return stop();
+      if (i >= nodes.length) return stop();
+      const [node, text] = nodes[i];
+      j += 1;
+      node.textContent = text.slice(0, j);
+      let d = 32 + Math.random() * 22;
+      const ch = text[j - 1];
+      if (ch && ",;".includes(ch)) d += 140;
+      if (ch && ".!?".includes(ch)) d += 280;
+      if (j >= text.length) { i += 1; j = 0; d += 60; }
+      t = setTimeout(step, d);
+    };
+    t = setTimeout(step, 140);
   }
   function header(q) {
     return `${welcome(q)}<div class="qlabel ${q.guess ? "guess" : ""}">${esc(q.label)}${q.guess ? " · no penalty" : ""}</div>`;

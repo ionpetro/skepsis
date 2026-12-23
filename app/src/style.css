@@ -187,6 +187,7 @@ p { margin: 0; }
   content: "▌"; margin-left: 1px; color: var(--muted); animation: caret 0.9s steps(1) infinite;
 }
 @keyframes caret { 50% { opacity: 0; } }
+.mascot.talking { animation: bob 1.3s ease-in-out infinite; }
 
 .goalring { display: flex; align-items: center; gap: 14px; }
 .goalring svg { width: 58px; height: 58px; flex: none; transform: rotate(-90deg); }
