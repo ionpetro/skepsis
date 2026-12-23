@@ -401,7 +401,7 @@
   }
 
   // ---------- UI state ----------
-  const ui = { tab: "learn", overlay: null, teachFilter: "all", teachQuery: "", boardMode: "week", confirmReset: false };
+  const ui = { tab: "learn", overlay: null, teachFilter: "all", teachQuery: "", boardMode: "week", confirmReset: false, confirmWipe: false };
   // The team board needs claude.ai's shared storage; the public website gets the anonymous weekly board instead.
   const TABS = [
     { id: "learn", label: "Learn", icon: I.trail },
@@ -769,6 +769,7 @@
         <div class="setting"><div><label for="set-sound">Sounds</label><small>Dings and buzzes</small></div><input type="checkbox" class="switch" id="set-sound" ${S.sound ? "checked" : ""}></div>
         <div class="setting"><div><label>Streak freezes: ${S.freezes}</label><small>One free each week; earn another every 7-day streak (max 2)</small></div></div>
         <div class="setting"><div><label>Start over</label><small>Erase your progress on this account</small></div>${ui.confirmReset ? `<div class="row"><button class="btn clay small" id="reset-yes">Erase</button><button class="btn ghost small" id="reset-no">Keep</button></div>` : `<button class="btn ghost small" id="reset">Reset</button>`}</div>
+        <div class="setting"><div><label>Reset my data</label><small>Erase everything Skepsis keeps on this device — progress, streaks and settings — and start fresh. Even the Oracle can't undo this one.</small></div>${ui.confirmWipe ? `<div class="row"><button class="btn clay small" id="wipe-yes">Yes, erase everything</button><button class="btn ghost small" id="wipe-no">Keep</button></div>` : `<button class="btn ghost small" id="wipe-all">Reset my data</button>`}</div>
       </section>
       <p class="muted" style="font-size:13px;font-weight:700;text-align:center">${IN_CLAUDE ? "Progress saves to your account when you're signed in, and to this device either way." : "Progress saves in this browser."}</p>`;
   }
@@ -800,6 +801,14 @@
     const rs = $("#reset"); if (rs) rs.addEventListener("click", () => { ui.confirmReset = true; render(); });
     const rn = $("#reset-no"); if (rn) rn.addEventListener("click", () => { ui.confirmReset = false; render(); });
     const ry = $("#reset-yes"); if (ry) ry.addEventListener("click", () => { track("progress_reset", progressProps()); const keep = { board: S.board, sound: S.sound }; S = Object.assign(E.freshState(), keep); ui.confirmReset = false; save(); render(); });
+    const wb = $("#wipe-all");
+    if (wb) wb.addEventListener("click", () => {
+      if (!ui.confirmWipe) { ui.confirmWipe = true; render(); return; }
+      track("device_data_wiped", progressProps());
+      try { wipeDeviceStorage(localStorage); } catch { /* storage blocked: nothing to erase */ }
+      location.reload();
+    });
+    const wy = $("#wipe-yes"); if (wy) wy.addEventListener("click", () => { track("device_data_wiped", progressProps()); try { wipeDeviceStorage(localStorage); } catch { /* storage blocked: nothing to erase */ } location.reload(); });
   }
 
   // ---------- lesson runner ----------
