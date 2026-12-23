@@ -955,10 +955,13 @@
 
   function drawMcq(q) {
     const it = q.itemId ? IX.items.get(q.itemId) : null;
+    // Short options (single words, ≤4 of them) go side by side on desktop — rows are a thumb-reach
+    // pattern; on touch widths .cols has no effect and the rows stay. Same rule .tfrow already uses.
+    const cols = q.options.length <= 4 && q.options.every((o) => o.length <= 14) ? " cols" : "";
     const top = q.word
       ? `<p class="prompt">${q.prompt}</p><div class="bigword">${q.guess ? esc(q.word) : hl(q.word, it ? it.root : "")}</div>`
       : `<p class="prompt">${q.prompt}</p>${q.greek ? `<div class="greek" style="font-size:26px;color:var(--muted)">${esc(q.greek)}</div>` : ""}`;
-    const inner = `${header(q)}${top}<div class="options" role="group">${q.options.map((o, i) => `<button class="opt" data-i="${i}"><span class="k">${i + 1}</span><span>${esc(o)}</span></button>`).join("")}</div>${kbdHint(q.options.length)}`;
+    const inner = `${header(q)}${top}<div class="options${cols}" role="group">${q.options.map((o, i) => `<button class="opt" data-i="${i}"><span class="k">${i + 1}</span><span>${esc(o)}</span></button>`).join("")}</div>${kbdHint(q.options.length)}`;
     shell(inner, "");
     document.querySelectorAll(".opt").forEach((b) => b.addEventListener("click", () => answerMcq(q, +b.dataset.i)));
     if (run.mode === "rodeo") startTimer(() => answerMcq(q, -1));
