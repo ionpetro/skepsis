@@ -219,12 +219,46 @@ function contactPage() {
 function privacyPage() {
   const body = `<h1>Privacy</h1>
     <p class="say">Short version: no account, no ads, nothing sold. Your progress stays on your device. We measure how the app is used so we can make it better.</p>
-    <h2>What stays on your device</h2><p>Your lessons, XP, streak and settings are saved in your browser's local storage. They never leave your device unless you clear them. If you use the Skepsis MCP server with an AI agent, progress is saved in a file on your own computer (<code>~/.skepsis/progress.json</code>).</p>
+    <h2>Who is responsible</h2><p>${NAME} is run by <a href="${AUTHOR_URL}">${AUTHOR}</a>, who decides how any personal data is handled ("the controller"). No account, no email collection, no ads, no ad trackers. We do not sell or share data with advertisers.</p>
+    <h2>What stays on your device</h2><p>Your lessons, XP, streak and settings are saved in your browser's local storage. They never leave your device unless you clear them (Me › Reset my data, or clear this site's data in your browser). If you use the Skepsis MCP server with an AI agent, progress is saved in a file on your own computer (<code>~/.skepsis/progress.json</code>).</p>
     <h2>What we measure</h2><p>${POSTHOG_KEY ? `The website uses <a href="https://posthog.com/privacy">PostHog</a> (hosted in the US) to count visits and see how lessons go: which screens you open, which answers are right or wrong, how long a lesson takes, your streak and XP. Visitors are anonymous: we do not ask for your name or email and do not create person profiles. Session recordings are on, with everything you type masked. A weekly scoreboard shows XP next to a scrambled (hashed) version of the anonymous id, never a name.` : `This build sends no analytics.`}</p>
-    <h2>What we do not do</h2><ul><li>No sign-up, no email collection, no ads, no ad trackers.</li><li>We do not sell or share data with advertisers.</li><li>We do not send anything you type.</li></ul>
-    <h2>Your choices</h2><p>Use a browser tracker blocker and the app still works. To erase your progress, use Settings › Reset progress, or clear this site's data in your browser. Questions: see <a href="/contact">Contact</a>.</p>
+    <h2>Approximate country from your IP</h2><p>When you use the site, your IP address is seen by our hosting provider (Vercel) and, for anonymous usage analytics, by PostHog. The analytics keep only the country an IP roughly maps to, never the address itself. IPs are processed because it is technically unavoidable when your browser talks to a server (legal basis: legitimate interest, GDPR Art. 6(1)(f)); we keep them no longer than the analytics provider does.</p>
+    <h2>Retention</h2><p>Progress in your browser stays until you erase it. Analytics events are kept by PostHog on their default retention (about a year), then deleted.</p>
+    <h2>Your rights</h2><p>You can see everything we keep: your progress is in this browser (Me › Reset my data erases it in one click), and analytics are anonymous. You have the right to access, correct, erase and export your data, and to object to processing, under the GDPR — write to us and we will answer within 30 days. If you are in Greece or the EEA and believe your rights were violated, you can complain to the <a href="https://www.dpa.gr">Hellenic Data Protection Authority</a> (or your local authority).</p>
+    <h2>No data protection officer</h2><p>Skepsis is a small, free, open-source project run by one person, processing no special-category data at scale, so no Data Protection Officer is appointed (GDPR Art. 37 does not require one here). Reach us instead: see <a href="/contact">Contact</a>.</p>
     <p style="color:var(--muted)">The code that does all this is public: <a href="${REPO}">${REPO.replace("https://", "")}</a>.</p>`;
   return page({ title: `Privacy | ${NAME}`, desc: `What ${NAME} stores and measures: progress stays in your browser, anonymous usage analytics, no accounts, no ads.`, path: "/privacy", body, jsonld: [{ "@context": "https://schema.org", "@type": "WebPage", name: `${NAME} privacy`, url: `${SITE}/privacy` }] });
+}
+
+/** Markdown twin of the privacy policy, for AI agents (served at /privacy.md). Same text as privacyPage(), no HTML. */
+function privacyMarkdown() {
+  return `# Privacy policy
+
+> Short version: no account, no ads, nothing sold. Your progress stays on your device. We measure how the app is used so we can make it better.
+
+## Who is responsible
+${NAME} is run by [${AUTHOR}](${AUTHOR_URL}), who decides how any personal data is handled ("the controller"). No account, no email collection, no ads, no ad trackers.
+
+## What stays on your device
+Your lessons, XP, streak and settings are saved in your browser's local storage. They never leave your device unless you clear them (Me › Reset my data, or clear this site's data in your browser). If you use the Skepsis MCP server with an AI agent, progress is saved in a file on your own computer (~/.skepsis/progress.json).
+
+## What we measure
+${POSTHOG_KEY ? "The website uses [PostHog](https://posthog.com/privacy) (hosted in the US) to count visits and see how lessons go: which screens you open, which answers are right or wrong, how long a lesson takes, your streak and XP. Visitors are anonymous: we do not ask for your name or email and do not create person profiles. Session recordings are on, with everything you type masked. A weekly scoreboard shows XP next to a scrambled (hashed) version of the anonymous id, never a name." : "This build sends no analytics."}
+
+## Approximate country from your IP
+When you use the site, your IP address is seen by our hosting provider (Vercel) and, for anonymous usage analytics, by PostHog. The analytics keep only the country an IP roughly maps to, never the address itself. IPs are processed because it is technically unavoidable when your browser talks to a server (legal basis: legitimate interest, GDPR Art. 6(1)(f)); we keep them no longer than the analytics provider does.
+
+## Retention
+Progress in your browser stays until you erase it. Analytics events are kept by PostHog on their default retention (about a year), then deleted.
+
+## Your rights
+You can see everything we keep: your progress is in this browser (Me › Reset my data erases it in one click), and analytics are anonymous. You have the right to access, correct, erase and export your data, and to object to processing, under the GDPR — write to us and we will answer within 30 days. If you are in Greece or the EEA and believe your rights were violated, you can complain to the [Hellenic Data Protection Authority](https://www.dpa.gr) (or your local authority).
+
+## No data protection officer
+Skepsis is a small, free, open-source project run by one person, processing no special-category data at scale, so no Data Protection Officer is appointed (GDPR Art. 37 does not require one here). Reach us instead: see the contact page.
+
+The code that does all this is public: ${REPO}.
+`;
 }
 
 /** Markdown version of the homepage, served when an agent sends Accept: text/markdown. */
@@ -381,6 +415,8 @@ export function buildSite(appMarkup, outDir) {
   w("404.html", notFound());
   w("contact.html", contactPage());
   w("privacy.html", privacyPage());
+  w("privacy.md", privacyMarkdown());
+  w("privacy.md", privacyMarkdown());
   w("index.md", homeMarkdown(all));
   w("404.md", `# Page not found (404)\n\nThis page does not exist on ${NAME}. Try:\n\n- [Home](${SITE}/)\n- [All words](${SITE}/words)\n- [llms.txt](${SITE}/llms.txt)\n- [Sitemap](${SITE}/sitemap.xml)\n`);
   w("llms.txt", generateLlmsTxt(all));
@@ -406,6 +442,7 @@ export function buildSite(appMarkup, outDir) {
       { src: "/index\\.html", status: 308, headers: { Location: "/" } },
       { src: "/(.*)\\.html", status: 308, headers: { Location: "/$1" } },
       { src: "/", has: MD, dest: "/index.md", headers: mdHeaders },
+      { src: "/privacy", has: MD, dest: "/privacy.md", headers: mdHeaders },
       { handle: "filesystem" },
       { src: "/(.+?)/?", dest: "/$1.html", check: true },
       { src: "/.*", has: MD, dest: "/404.md", status: 404, headers: mdHeaders },
