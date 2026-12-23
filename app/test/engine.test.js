@@ -385,3 +385,28 @@ test("short MCQ options go side by side on desktop, longer ones keep rows", () =
   }
   assert.ok(!/\.options\.cols[^}]*(1fr 1fr)/.test(css.slice(0, css.indexOf("@media (min-width: 1024px)"))), "mobile keeps single-column rows");
 });
+
+test("desktop round 2: teach, me and the first-visit CTA use the desk layout only at >=1024px", () => {
+  const css = fs.readFileSync(path.join(__dirname, "..", "src", "style.css"), "utf8");
+  const cut = css.indexOf("@media (min-width: 1024px)");
+  assert.ok(cut > 0, "style.css has a desktop block");
+  const desktop = css.slice(cut);
+  const mobile = css.slice(0, cut);
+  // Teach tab: lexicon becomes two masonry columns on desktop only.
+  assert.ok(desktop.includes(".lex { display: block; columns: 2"), "desktop block: lexicon in two columns");
+  assert.ok(mobile.includes(".lex { display: flex; flex-direction: column"), "mobile keeps the flex lexicon stack");
+  assert.ok(!mobile.includes("columns: 2"), "mobile has no column split");
+  // Me tab: four stat cards in a row; laurels fill the wider column.
+  assert.ok(desktop.includes(".grid2 { grid-template-columns: repeat(4"), "desktop block: stats in four columns");
+  assert.ok(desktop.includes(".badges { grid-template-columns: repeat(auto-fill, minmax(150px"), "desktop block: laurels auto-fill");
+  assert.ok(mobile.includes(".grid2 { display: grid; grid-template-columns: 1fr 1fr"), "mobile keeps 2x2 stats");
+  // First-visit CTA: no full-width thumb button on desktop.
+  assert.ok(desktop.includes(".view-learn > .l-start { width: auto"), "desktop block: CTA auto width");
+  // The words directory gets the wide wrap on the static site too.
+  const site = fs.readFileSync(path.join(__dirname, "..", "site.mjs"), "utf8");
+  assert.ok(site.includes("@media (min-width:1024px){.wrap.wide{max-width:1000px}}"), "words directory wrap widens at >=1024px");
+  assert.ok(site.includes("wide: true"), "words directory page opts into the wide wrap");
+  // Negative control for the wide-wrap claim: word detail pages keep the reading width.
+  const tele = site.slice(site.indexOf("function wordPage"), site.indexOf("function indexPage"));
+  assert.ok(!tele.includes("wide: true"), "word detail pages keep the 720px reading width");
+});
