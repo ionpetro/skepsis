@@ -947,7 +947,41 @@
    */
   function welcome(q) {
     if (!q.warmup) return "";
-    return `<section class="hero welcome">${mascot("happy")}<div class="bubble">Howdy, I'm Homer. <b>Skepsis</b> shows you the Greek hiding in everyday English. <span class="muted">5 quick taps, about a minute. No sign-up.</span></div></section>`;
+    return `<section class="hero welcome">${mascot("happy")}<div class="bubble" id="welcome-bubble">Howdy, I'm Homer. <b>Skepsis</b> shows you the Greek hiding in everyday English. <span class="muted">5 quick taps, about a minute. No sign-up.</span></div></section>`;
+  }
+  /** Type the welcome bubble out, like Homer is saying it: a char at a time, human jitter,
+      a beat after commas and a real stop after periods. Height reserved, so nothing jumps. */
+  function typewrite(root) {
+    if (!root || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const nodes = [];
+    (function collect(n) { for (const c of n.childNodes) { if (c.nodeType === 3) nodes.push([c, c.textContent]); else collect(c); } })(root);
+    if (!nodes.length) return;
+    root.style.minHeight = `${root.offsetHeight}px`;
+    nodes.forEach(([n]) => { n.textContent = ""; });
+    root.classList.add("typing");
+    const mascotEl = root.closest(".hero") && root.closest(".hero").querySelector(".mascot");
+    if (mascotEl) mascotEl.classList.add("talking");
+    let i = 0, j = 0, t = null;
+    const stop = () => {
+      clearTimeout(t);
+      root.classList.remove("typing");
+      root.style.minHeight = "";
+      if (mascotEl) mascotEl.classList.remove("talking");
+    };
+    const step = () => {
+      if (!root.isConnected) return stop();
+      if (i >= nodes.length) return stop();
+      const [node, text] = nodes[i];
+      j += 1;
+      node.textContent = text.slice(0, j);
+      let d = 32 + Math.random() * 22;
+      const ch = text[j - 1];
+      if (ch && ",;".includes(ch)) d += 140;
+      if (ch && ".!?".includes(ch)) d += 280;
+      if (j >= text.length) { i += 1; j = 0; d += 60; }
+      t = setTimeout(step, d);
+    };
+    t = setTimeout(step, 140);
   }
   function header(q) {
     return `${welcome(q)}<div class="qlabel ${q.guess ? "guess" : ""}">${esc(q.label)}${q.guess ? " · no penalty" : ""}</div>`;
@@ -960,6 +994,7 @@
       : `<p class="prompt">${q.prompt}</p>${q.greek ? `<div class="greek" style="font-size:26px;color:var(--muted)">${esc(q.greek)}</div>` : ""}`;
     const inner = `${header(q)}${top}<div class="options" role="group">${q.options.map((o, i) => `<button class="opt" data-i="${i}"><span class="k">${i + 1}</span><span>${esc(o)}</span></button>`).join("")}</div>${kbdHint(q.options.length)}`;
     shell(inner, "");
+    if (q.warmup) typewrite($("#welcome-bubble"));
     document.querySelectorAll(".opt").forEach((b) => b.addEventListener("click", () => answerMcq(q, +b.dataset.i)));
     if (run.mode === "rodeo") startTimer(() => answerMcq(q, -1));
   }

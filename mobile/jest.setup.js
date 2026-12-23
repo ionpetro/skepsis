@@ -25,3 +25,7 @@ jest.mock("expo-notifications", () => ({
   SchedulableTriggerInputTypes: { DATE: "date" },
 }));
 jest.mock("expo-speech", () => ({ speak: () => {}, stop: () => {} }));
+jest.mock("expo-audio", () => ({
+  createAudioPlayer: () => ({ play: () => {}, seekTo: () => {}, release: () => {} }),
+  setAudioModeAsync: async () => {},
+}));

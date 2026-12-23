@@ -1,5 +1,7 @@
 // Run: node --test test/
 const test = require("node:test");
+const fs = require("node:fs");
+const path = require("node:path");
 const assert = require("node:assert/strict");
 const { COURSE } = require("../src/content.js");
 const { Engine: E } = require("../src/engine.js");
@@ -96,6 +98,19 @@ test("every lesson and roundup builds valid questions across many seeds", () => 
       if (roots >= 2) assert.ok(steps.filter((q) => q.label === "New word: decode it").length >= 2, `${l.id}: needs 2 transfer items`);
     }
     for (const u of COURSE.units) E.buildRoundup(IX, s, u.id, seed).forEach((q, i) => checkQ(q, `${u.id} roundup #${i}`));
+  }
+});
+
+test("the first lesson's warm-up taps a neutral word everybody knows: telephone (tele = far)", () => {
+  const s = E.freshState();
+  for (let seed = 1; seed <= 20; seed++) {
+    const steps = E.buildLesson(IX, s, "u1l0", seed, { short: true });
+    const w = steps[0];
+    assert.ok(w.warmup && w.guess && w.type === "mcq", "first step is the warm-up tap");
+    assert.equal(w.word, "telephone", `seed ${seed}: warm-up word`);
+    assert.equal(w.answer, "tele", `seed ${seed}: warm-up answer`);
+    assert.ok(w.options.includes("tele"), `seed ${seed}: tele is one of the parts`);
+    assert.ok(w.prompt.includes("far, at a distance"), `seed ${seed}: the hint names the meaning`);
   }
 });
 
@@ -370,4 +385,16 @@ test("content integrity: ideas have prompts, answers and distinct origin words",
   }
   const origins = IX.origins.map((o) => o.w.toLowerCase());
   assert.equal(new Set(origins).size, origins.length, "origin words must be unique");
+});
+
+test("the welcome bubble types out, and honours reduced motion", () => {
+  const src = fs.readFileSync(path.join(__dirname, "..", "src", "app.js"), "utf8");
+  assert.ok(src.includes('id="welcome-bubble"'), "welcome bubble has the typing hook");
+  assert.ok(/function typewrite/.test(src), "typewrite exists");
+  assert.ok(/typewrite\(\$\("#welcome-bubble"\)\)/.test(src), "warm-up step triggers the typing");
+  const fn = src.slice(src.indexOf("function typewrite"), src.indexOf("function typewrite") + 1600);
+  assert.ok(fn.includes("prefers-reduced-motion: reduce"), "typewrite checks reduced motion");
+  assert.ok(fn.includes("clearTimeout"), "typewrite cleans up its timer");
+  assert.ok(fn.includes("Math.random"), "typewrite varies the rhythm (human, not metronome)");
+  assert.ok(fn.includes('",;"') && fn.includes('".!?"'), "typewrite pauses at punctuation");
 });
