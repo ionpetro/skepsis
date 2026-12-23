@@ -530,7 +530,7 @@
       </div>`;
     return `
       <section style="display:flex;flex-direction:column;gap:6px"><div class="eyebrow">The Agora · all time</div><h1>Leaderboard</h1>
-        <p class="muted" style="font-weight:700">Every XP you've ever earned counts. Everyone shows up under a made-up name. Yours is <b>${esc(nickname(meH))}</b>.</p></section>
+        <p class="muted" style="font-weight:700;max-width:64ch">Every XP you've ever earned counts. Everyone shows up under a made-up name. Yours is <b>${esc(nickname(meH))}</b>.</p></section>
       <section class="card" style="display:flex;flex-direction:column;gap:6px">
         ${rank ? `<h3>You're #${rank} of ${total}${total >= 5 ? ` · top ${Math.max(1, Math.ceil((rank / total) * 100))}%` : ""}</h3>` : `<h3>Finish a lesson to join the board</h3>`}
         <p class="muted" style="font-weight:700;font-size:14px">${myXp} XP all time · board updated ${hrs < 1 ? "under an hour" : hrs === 1 ? "1 hour" : hrs + " hours"} ago</p>
@@ -598,7 +598,7 @@
       return `
       <section class="hero">${mascot("cheer")}<div class="bubble">Y'all already speak a little Greek: telephone, Metroplex, astronaut. Three minutes a day and you'll see it everywhere.</div></section>
       <button class="btn block l-start" data-start="${next.id}">Start lesson 1 · 2 min</button>
-      <p class="muted l-hint" style="text-align:center;font-size:13px;font-weight:700;margin-top:-8px">No sign-up. No hearts, no penalties.</p>
+      <p class="muted l-hint" style="font-size:13px;font-weight:700;margin-top:-8px">No sign-up. No hearts, no penalties.</p>
       ${learnRail(learned, due, rod, "home_new", false)}
       <div class="trailwrap">${trail()}</div>`;
     }
@@ -680,7 +680,7 @@
     const val = (p) => ui.boardMode === "week" ? `${p.weekXp} XP` : ui.boardMode === "rodeo" ? `${p.rodeoBest || 0} rides` : `${p.xp} XP`;
     const joinCard = S.board ? "" : `<section class="card" style="display:flex;flex-direction:column;gap:10px"><h3>You're keeping it private</h3><p class="muted" style="font-weight:700">Join to add your XP to the team goal and show up on the board.</p><button class="btn" id="join-board">Join the team board</button></section>`;
     return `
-      <section style="display:flex;flex-direction:column;gap:6px"><div class="eyebrow">The Agora · week of ${esc(fmtDay(wk))}</div><h1>Team board</h1><p class="muted" style="font-weight:700">The agora was Athens' town square. Resets every Monday. Everyone starts even.</p></section>
+      <section style="display:flex;flex-direction:column;gap:6px"><div class="eyebrow">The Agora · week of ${esc(fmtDay(wk))}</div><h1>Team board</h1><p class="muted" style="font-weight:700;max-width:64ch">The agora was Athens' town square. Resets every Monday. Everyone starts even.</p></section>
       <section class="card" style="display:flex;flex-direction:column;gap:10px">
         <div class="row" style="justify-content:space-between"><h3>Team goal this week</h3><b class="tnum">${teamWeek} / ${goal} XP</b></div>
         <div class="teambar"><i style="width:${Math.min(100, (teamWeek / goal) * 100).toFixed(0)}%"></i></div>
@@ -737,7 +737,7 @@
     });
     const unitTitle = (id) => IX.course.units.find((u) => u.id === id)?.title || "";
     return `
-      <section style="display:flex;flex-direction:column;gap:6px"><div class="eyebrow">For whoever's teaching</div><h1>Teach it in 30 seconds</h1><p class="muted" style="font-weight:700">Every root and idea with a one-breath line, a Texas example and a Slack-ready copy. Tap Huddle on any unit to present it at standup.</p></section>
+      <section style="display:flex;flex-direction:column;gap:6px"><div class="eyebrow">For whoever's teaching</div><h1>Teach it in 30 seconds</h1><p class="muted" style="font-weight:700;max-width:64ch">Every root and idea with a one-breath line, a Texas example and a Slack-ready copy. Tap Huddle on any unit to present it at standup.</p></section>
       <input class="search" id="teach-q" type="search" placeholder="Search: tele, hubris, rodeo…" value="${esc(ui.teachQuery)}" aria-label="Search">
       <div class="chips" role="group" aria-label="Filter">${[["all", "All"], ["roots", "Roots"], ["ideas", "Ideas & myths"], ["origins", "Is it Greek?"], ["learned", "I've learned"]].map(([k, l]) => `<button class="fchip" data-filter="${k}" aria-pressed="${ui.teachFilter === k}">${l}</button>`).join("")}</div>
       <div class="chips">${IX.course.units.map((u, i) => `<button class="fchip" data-huddle="${u.id}">Huddle: unit ${i + 1}</button>`).join("")}</div>
@@ -955,10 +955,13 @@
 
   function drawMcq(q) {
     const it = q.itemId ? IX.items.get(q.itemId) : null;
+    // Short options (single words, ≤4 of them) go side by side on desktop — rows are a thumb-reach
+    // pattern; on touch widths .cols has no effect and the rows stay. Same rule .tfrow already uses.
+    const cols = q.options.length <= 4 && q.options.every((o) => o.length <= 14) ? " cols" : "";
     const top = q.word
       ? `<p class="prompt">${q.prompt}</p><div class="bigword">${q.guess ? esc(q.word) : hl(q.word, it ? it.root : "")}</div>`
       : `<p class="prompt">${q.prompt}</p>${q.greek ? `<div class="greek" style="font-size:26px;color:var(--muted)">${esc(q.greek)}</div>` : ""}`;
-    const inner = `${header(q)}${top}<div class="options" role="group">${q.options.map((o, i) => `<button class="opt" data-i="${i}"><span class="k">${i + 1}</span><span>${esc(o)}</span></button>`).join("")}</div>${kbdHint(q.options.length)}`;
+    const inner = `${header(q)}${top}<div class="options${cols}" role="group">${q.options.map((o, i) => `<button class="opt" data-i="${i}"><span class="k">${i + 1}</span><span>${esc(o)}</span></button>`).join("")}</div>${kbdHint(q.options.length)}`;
     shell(inner, "");
     document.querySelectorAll(".opt").forEach((b) => b.addEventListener("click", () => answerMcq(q, +b.dataset.i)));
     if (run.mode === "rodeo") startTimer(() => answerMcq(q, -1));

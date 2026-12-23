@@ -528,6 +528,8 @@ a.goalopt:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--app); }
 
 .trailwrap { display: flex; flex-direction: column; gap: 18px; }
 .learn-rail { display: contents; }
+/* The "No sign-up" line under the first-visit CTA: centered under the button on touch widths. */
+.l-hint { text-align: center; }
 
 .keyhint, .kbd-hint { display: none; }
 @media (hover: hover) and (pointer: fine) {
@@ -570,7 +572,34 @@ a.goalopt:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--app); }
     .tab:not([aria-current="page"]):hover { background: var(--surface-2); }
   }
 
-  .view:not(.view-learn) { width: 100%; max-width: 720px; margin-inline: auto; }
+  .view:not(.view-learn) { width: 100%; max-width: 800px; margin-inline: auto; }
+
+  /* ---------- lesson on a desk: a desk layout, not a stretched phone screen ---------- */
+  .lesson-inner { max-width: 720px; }
+  .footer-inner { max-width: 720px; }
+  /* The stage centers when it fits and scrolls when it doesn't — no dead bottom half. */
+  .stage { justify-content: safe center; gap: 22px; }
+  .results { max-width: 640px; }
+  /* Short options (single words) sit side by side; longer options keep rows. */
+  .options.cols { grid-template-columns: 1fr 1fr; }
+  .options.cols .opt { justify-content: flex-start; min-height: 64px; }
+  @media (hover: hover) and (pointer: fine) {
+    .options .opt:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 4px 0 var(--line); border-color: var(--muted); }
+    .opt:disabled { cursor: default; }
+  }
+
+  /* ---------- round 2 (#27): the other tabs stop being tall phone columns ---------- */
+  /* Teach: 130+ lexicon cards were one endless 800px column, ~10 screens of scroll at 1280.
+     Two masonry columns read like a print index; touch widths keep the single stack. */
+  .lex { display: block; columns: 2; column-gap: 14px; }
+  .lex > * { break-inside: avoid; margin-bottom: 10px; }
+  /* Me: four stat cards in a row instead of 2×2; laurels flow to fill the wider column. */
+  .grid2 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .badges { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  /* First-visit CTA: a 690px-wide button is a thumb pattern on a desk; auto width, under the hero.
+     (Grid items stretch by default, so the stretch itself is what to turn off.) */
+  .view-learn > .l-start { width: auto; min-width: 300px; justify-self: start; }
+  .view-learn .l-hint { text-align: left; }
 
   .view-learn {
     display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
