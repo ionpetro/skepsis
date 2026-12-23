@@ -1,5 +1,7 @@
 // Run: node --test test/
 const test = require("node:test");
+const fs = require("node:fs");
+const path = require("node:path");
 const assert = require("node:assert/strict");
 const { COURSE } = require("../src/content.js");
 const { Engine: E } = require("../src/engine.js");
@@ -383,4 +385,14 @@ test("content integrity: ideas have prompts, answers and distinct origin words",
   }
   const origins = IX.origins.map((o) => o.w.toLowerCase());
   assert.equal(new Set(origins).size, origins.length, "origin words must be unique");
+});
+
+test("the welcome bubble types out, and honours reduced motion", () => {
+  const src = fs.readFileSync(path.join(__dirname, "..", "src", "app.js"), "utf8");
+  assert.ok(src.includes('id="welcome-bubble"'), "welcome bubble has the typing hook");
+  assert.ok(/function typewrite/.test(src), "typewrite exists");
+  assert.ok(/typewrite\(\$\("#welcome-bubble"\)\)/.test(src), "warm-up step triggers the typing");
+  const fn = src.slice(src.indexOf("function typewrite"), src.indexOf("function typewrite") + 900);
+  assert.ok(fn.includes("prefers-reduced-motion: reduce"), "typewrite checks reduced motion");
+  assert.ok(fn.includes("clearInterval"), "typewrite cleans up its interval");
 });

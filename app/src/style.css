@@ -183,6 +183,10 @@ p { margin: 0; }
   content: ""; position: absolute; left: -9px; top: 50%; width: 14px; height: 14px; transform: translateY(-50%) rotate(45deg);
   background: var(--surface); border-left: 2px solid var(--line); border-bottom: 2px solid var(--line);
 }
+.bubble.typing::after {
+  content: "▌"; margin-left: 1px; color: var(--muted); animation: caret 0.9s steps(1) infinite;
+}
+@keyframes caret { 50% { opacity: 0; } }
 
 .goalring { display: flex; align-items: center; gap: 14px; }
 .goalring svg { width: 58px; height: 58px; flex: none; transform: rotate(-90deg); }
