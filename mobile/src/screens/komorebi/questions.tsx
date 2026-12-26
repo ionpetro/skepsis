@@ -146,24 +146,24 @@ export function Tiles({ q, onAnswer }: { q: KTilesQ; onAnswer: (ok: boolean, pic
   const [chosen, setChosen] = useState<number[]>([]);
   const [checked, setChecked] = useState(false);
   const byKey = new Map(q.tiles.map((t) => [t.key, t]));
-  const plain = (x: string) => x.replace(/[\p{P}\p{Z}\s]/gu, "");
   const check = () => {
     setChecked(true);
-    const built = chosen.map((k) => byKey.get(k)!.ja).join("");
-    const romaji = chosen.map((k) => byKey.get(k)!.romaji).join(" ");
-    onAnswer(plain(built) === plain(q.answer.join("")), `${built} (${romaji})`);
+    // Tiles for a line to say are romaji words, without Japanese script.
+    const picked = chosen.map((k) => byKey.get(k)!), script = picked.some((t) => t.romaji);
+    const words = picked.map((t) => t.romaji || t.ja).join(" ");
+    onAnswer(KE.buildOk(q, chosen), script ? `${picked.map((t) => t.ja).join("")} (${words})` : words);
   };
   const tile = (k: number, onPress: () => void, used = false) => {
     const t = byKey.get(k)!;
     return (
-      <Pressable key={k} disabled={checked || used} onPress={() => { haptic.tap(); onPress(); }} accessibilityRole="button" accessibilityLabel={t.romaji}
+      <Pressable key={k} disabled={checked || used} onPress={() => { haptic.tap(); onPress(); }} accessibilityRole="button" accessibilityLabel={t.romaji || t.ja}
         style={({ pressed }) => ({
           paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, borderCurve: "continuous", borderWidth: 2, borderColor: c.line,
           backgroundColor: used ? c.surface2 : c.surface, opacity: used ? 0.35 : 1, boxShadow: `0 ${pressed ? 1 : 3}px 0 ${c.line}`,
           transform: [{ translateY: pressed ? 2 : 0 }], alignItems: "center",
         })}>
         <T style={{ fontFamily: JA_FONT, fontWeight: "700", fontSize: 20 }}>{t.ja}</T>
-        <T w="bold" size={11} color={c.muted}>{t.romaji}</T>
+        {!!t.romaji && <T w="bold" size={11} color={c.muted}>{t.romaji}</T>}
       </Pressable>
     );
   };

@@ -104,7 +104,7 @@ export function KomorebiRunner({ lessonId, review, mistakes }: { lessonId?: stri
     setCombo(r.combo);
     const t = KE.dayKey();
     const ms = Date.now() - shownAt.current;
-    const logMode = mistakes ? "mistakes" : review ? "review" : q.retrieval ? "retry" : "lesson";
+    const logMode = q.support ? "support" : mistakes ? "mistakes" : review ? "review" : q.retrieval ? "retry" : "lesson";
     update((s) => {
       s.answered += 1; if (ok) s.correct += 1;
       if (q.itemId && !q.retrieval) KE.grade(s.komorebi, q.itemId, ok, t);

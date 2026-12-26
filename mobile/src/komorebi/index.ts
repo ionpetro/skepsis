@@ -17,7 +17,7 @@ export type KItem = KWord | KSentence | KGrammar | KCulture | KScenario | KSpeak
 export type KLesson = { id: string; title: string; scene: string; group?: string; mission?: string; dialogue?: (KPhrase & { speaker: string })[]; items: KItem[] };
 export type KUnit = { id: string; title: string; blurb: string; place: string; focus: string; lessons: KLesson[] };
 
-type QBase = { itemId: string; kind: string; label: string; say: string; explain?: string; guess?: boolean; retrieval?: boolean };
+type QBase = { itemId: string; kind: string; label: string; say: string; explain?: string; guess?: boolean; retrieval?: boolean; /** Help before saying a line alone (hear it, build it). Not graded. */ support?: boolean };
 export type KChoiceQ = QBase & { type: "choice"; prompt: string; options: string[]; answer: string; ja?: string; kana?: string; romaji?: string; title?: string };
 export type KTilesQ = QBase & { type: "tiles"; prompt: string; ja: string; kana: string; romaji: string; meaning: string; tiles: { ja: string; romaji: string; key: number }[]; answer: string[] };
 export type KScenarioQ = QBase & { type: "scenario"; prompt: string; title: string; scene: string; options: { text: string; why: string }[]; answer: number };
@@ -74,7 +74,11 @@ type KEngine = {
   answerText(q: KQuestion): string;
   weakSpots(ix: KIndex, s: KState, opts?: { since?: string | null }): KWeakSpots;
   weakReport(ix: KIndex, s: KState, opts?: { since?: string | null }): string;
+  /** Mistakes still to practise today: one answered right today rests until tomorrow. */
+  openMistakes(ix: KIndex, s: KState, today?: string): string[];
   buildMistakes(ix: KIndex, s: KState, seed: number, limit?: number): KQuestion[];
+  /** Is a built sentence right? Free Japanese word order counts. `keys`: the chosen tiles, in order. */
+  buildOk(q: KTilesQ, keys: number[]): boolean;
   logSession(s: KState, x: KSession): void;
   studyMinutes(s: KState): Record<string, number>;
   logClass(s: KState, day: string, minutes?: number, hour?: number): void;

@@ -75,7 +75,8 @@ export function KomorebiLearn() {
   const done = lessons.filter((l) => k.done[l.id]).length;
   const next = nextLesson(k);
   const due = KE.dueItems(k, KE.dayKey()).filter((id) => KIX.items.has(id)).length;
-  const mistakes = Object.keys(k.mistakes).filter((id) => KIX.items.has(id)).length;
+  const mistakes = KE.openMistakes(KIX, k).length;
+  const resting = !mistakes && Object.keys(k.mistakes).some((id) => KIX.items.has(id)); // all right today, back tomorrow
   // Only the class you are working on starts open.
   const [open, setOpen] = useState<Set<string>>(() => new Set([currentClass(k)?.name ?? ""]));
 
@@ -92,7 +93,7 @@ export function KomorebiLearn() {
         </View>
         {next && <Btn label={`${done || Object.keys(k.sittings).length ? "Continue" : "Start"} · ${next.title}`} onPress={() => startLesson(next.id)} />}
         <Btn label={due ? `Review · ${due} due` : "Review · nothing due"} tone="ghost" small disabled={!due} onPress={() => router.push({ pathname: "/komorebi", params: { review: "1" } })} />
-        <Btn label={mistakes ? `Practise my mistakes · ${mistakes}` : "Practise my mistakes · none open"} tone="ghost" small disabled={!mistakes} onPress={() => router.push({ pathname: "/komorebi", params: { mistakes: "1" } })} />
+        <Btn label={mistakes ? `Practise my mistakes · ${mistakes}` : resting ? "Mistakes · done for today" : "Practise my mistakes · none open"} tone="ghost" small disabled={!mistakes} onPress={() => router.push({ pathname: "/komorebi", params: { mistakes: "1" } })} />
       </Card>
       {CLASS_GROUPS.map((g) => <ClassCard key={g.name} g={g} open={open.has(g.name)} onToggle={() => setOpen((o) => flip(o, g.name))} />)}
       <T w="semibold" size={13} color={c.muted} style={{ textAlign: "center" }}>
