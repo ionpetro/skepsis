@@ -151,7 +151,7 @@ export function KomorebiRunner({ lessonId, review, mistakes }: { lessonId?: stri
     const up = practice ? null : !lessonDone ? lesson : nextLesson(getState().komorebi);
     if (!up) return <Results o={outcome} title={title} seconds={secs} onNext={done} />;
     const goNext = () => router.replace({ pathname: "/komorebi", params: { lesson: up.id } });
-    const label = up.id === lessonId ? `Part ${sitting + 2} · ${up.title}` : `Next lesson · ${up.title}`;
+    const label = up.id === lessonId ? `Next · part ${sitting + 2} of ${total}` : "Next lesson";
     // The morning routine is one lesson part, then one short review: offer the review first.
     const cards = quickReview(getState().komorebi);
     if (!cards) return <Results o={outcome} title={title} seconds={secs} primary={label} onNext={goNext} secondary="Done for now" onSecondary={done} />;
