@@ -41,7 +41,7 @@ export default function Settings() {
             reschedule();
           }} />
           {s.reminders.on && s.course === "komorebi" && (
-            <T w="regular" size={14} style={{ opacity: 0.7 }}>Japanese: 9:00 am new lesson and 10:00 pm review, like your calendar. Skipped once done.</T>
+            <T w="regular" size={14} style={{ opacity: 0.7 }}>Japanese: 9:00 am, only on days you have not practised yet.</T>
           )}
           {s.reminders.on && s.course !== "komorebi" && (
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>

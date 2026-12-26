@@ -77,8 +77,8 @@ function Res({ h, v, color }: { h: string; v: string; color: string }) {
   );
 }
 
-export function Results({ o, title, seconds, onNext, extra, primary = "Continue", onSecondary, secondary }: {
-  o: Outcome; title: string; seconds?: number; onNext: () => void; extra?: React.ReactNode; primary?: string; onSecondary?: () => void; secondary?: string;
+export function Results({ o, title, seconds, onNext, extra, primary = "Continue", more, onSecondary, secondary }: {
+  o: Outcome; title: string; seconds?: number; onNext: () => void; extra?: React.ReactNode; primary?: string; /** An extra choice between the two buttons. */ more?: { label: string; onPress: () => void }; onSecondary?: () => void; secondary?: string;
 }) {
   const c = useTheme();
   const s = useApp();
@@ -109,6 +109,7 @@ export function Results({ o, title, seconds, onNext, extra, primary = "Continue"
       </ScrollView>
       <View style={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 12, gap: 10 }}>
         <Btn label={primary} tone="gold" onPress={onNext} />
+        {more && <Btn label={more.label} tone="ghost" onPress={more.onPress} />}
         {onSecondary && <Btn label={secondary ?? "Done"} tone="ghost" onPress={onSecondary} />}
       </View>
       {(o.accuracy >= 0.5 || o.newBest) && <Confetti />}

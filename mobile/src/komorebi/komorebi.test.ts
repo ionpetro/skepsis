@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
 
 import { finishRun } from "@/lib/progress";
-import { reminderLine, reminderPlan, repairPrivate, studiedToday, syncClasses } from "@/lib/private-courses";
+import { reminderLine, reminderTime, repairPrivate, studiedToday, syncClasses } from "@/lib/private-courses";
 import { getState, resetAll } from "@/lib/store";
-import { CLASS_GROUPS, currentClass, KE, KIX, lessonStatus, matchesSearch, nextLesson, notebook, titleInClass, type KWord } from "./index";
+import { CLASS_GROUPS, currentClass, KE, KIX, lessonStatus, matchesSearch, nextLesson, notebook, quickReview, titleInClass, type KWord } from "./index";
 
 beforeEach(() => resetAll());
 
@@ -64,24 +64,38 @@ describe("Komorebi course inside the app", () => {
     expect(reminderLine({ ...s, course: "skepsis" }, 1, 3)).toBeNull();
     const k = { ...s, course: "komorebi" as const };
     const bodies = Array.from({ length: 4 }, (_, d) => reminderLine(k, d, 3)!.body);
-    const nights = Array.from({ length: 3 }, (_, d) => reminderLine(k, d, 3, "review")!);
     expect(new Set(bodies).size).toBe(4);
-    expect(new Set(nights.map((x) => x.body)).size).toBe(3);
-    expect(nights[0].title).toBe("Review before bed");
     expect(bodies.join(" ")).toContain("3 days in a row");
-    expect([...bodies, ...nights.map((x) => x.body)].join(" ")).not.toMatch(/[\u3040-\u30ff\u4e00-\u9fff]/); // romaji only
+    expect(bodies.join(" ")).not.toMatch(/[\u3040-\u30ff\u4e00-\u9fff]/); // romaji only
   });
 
-  it("plans a 9:00 lesson and a 22:00 review for Japanese, skipped once done today", () => {
+  it("reminds once a day at 9:00 for Japanese, skipped once anything was practised", () => {
     const s = getState();
-    expect(reminderPlan({ ...s, course: "skepsis" })).toBeNull();
-    const k = { ...s, course: "komorebi" as const, komorebi: KE.freshState() };
-    expect(reminderPlan(k)!.map((t) => `${t.kind} ${t.hour}:${t.minute}`)).toEqual(["lesson 9:0", "review 22:0"]);
-    expect(studiedToday(k, "lesson")).toBe(false);
-    const now = new Date().toISOString();
-    KE.logSession(k.komorebi, { start: now, end: now, mode: "mistakes", lesson: null, answered: 5, right: 4, finished: true });
-    expect(studiedToday(k, "review")).toBe(true);
-    expect(studiedToday(k, "lesson")).toBe(false);
+    expect(reminderTime({ ...s, course: "skepsis" })).toBeNull();
+    for (const mode of ["lesson", "mistakes"]) {
+      const k = { ...s, course: "komorebi" as const, komorebi: KE.freshState() };
+      expect(reminderTime(k)).toEqual({ hour: 9, minute: 0 });
+      const now = new Date().toISOString();
+      KE.logSession(k.komorebi, { start: now, end: now, mode: "class", lesson: null, answered: 0, right: 0, finished: true });
+      expect(studiedToday(k)).toBe(false); // a class is not practice in the app
+      KE.logSession(k.komorebi, { start: now, end: now, mode, lesson: null, answered: 5, right: 4, finished: true });
+      expect(studiedToday(k)).toBe(true);
+    }
+  });
+
+  it("offers a quick review of at most 12 due cards after a lesson, once a day", () => {
+    const k = KE.freshState(), today = KE.dayKey();
+    expect(quickReview(k)).toBe(0);
+    const ids = KIX.lessonById.get("u13l1")!.items.map((x) => x.id).concat(KIX.lessonById.get("u13l2")!.items.map((x) => x.id));
+    for (const id of ids.slice(0, 3)) k.items[id] = { box: 1, due: "2026-01-01", right: 1, wrong: 0 };
+    expect(quickReview(k)).toBe(3);
+    for (const id of ids) k.items[id] = { box: 1, due: "2026-01-01", right: 1, wrong: 0 };
+    expect(quickReview(k)).toBe(12);
+    const now = new Date().toISOString(), x = { start: now, end: now, lesson: null, answered: 5, right: 4 };
+    KE.logSession(k, { ...x, mode: "review", finished: false });
+    expect(quickReview(k, today)).toBe(12); // left halfway: offer it again
+    KE.logSession(k, { ...x, mode: "review", finished: true });
+    expect(quickReview(k, today)).toBe(0);
   });
 
   it("keeps the answer log across a restart and turns it into weak spots", () => {

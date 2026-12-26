@@ -44,30 +44,16 @@ export async function reschedule() {
     const doneToday = (s.days[today] || 0) >= s.goal;
     const streak = E.liveStreak(s, today);
     const now = new Date();
-    // Japanese (private build): two reminders a day, a morning lesson and a review before bed,
-    // matching the study events in the calendar. Each is skipped today once that sitting is done.
-    const plan = priv?.reminderPlan(s);
-    if (plan) {
-      for (let i = 0; i < 7; i++) {
-        for (const t of plan) {
-          const at = new Date(now);
-          at.setDate(now.getDate() + i);
-          at.setHours(t.hour, t.minute, 0, 0);
-          if (at <= now) continue;
-          if (i === 0 && priv?.studiedToday(s, t.kind)) continue;
-          const line = priv?.reminderLine(s, at.getDate() + i, i === 0 ? streak : streak + i, t.kind);
-          if (!line) continue;
-          await Notifications.scheduleNotificationAsync({ content: line, trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at } });
-        }
-      }
-      return;
-    }
+    // Japanese (private build) has its own time, and is skipped today once anything was practised.
+    const own = priv?.reminderTime(s);
+    const { hour, minute } = own ?? s.reminders;
+    const skipToday = own ? priv?.studiedToday(s) : doneToday;
     for (let i = 0; i < 7; i++) {
       const at = new Date(now);
       at.setDate(now.getDate() + i);
-      at.setHours(s.reminders.hour, s.reminders.minute, 0, 0);
+      at.setHours(hour, minute, 0, 0);
       if (at <= now) continue;
-      if (i === 0 && doneToday) continue;
+      if (i === 0 && skipToday) continue;
       const n = i === 0 ? streak : streak + i; // assume they keep going
       await Notifications.scheduleNotificationAsync({
         content: priv?.reminderLine(s, at.getDate() + i, n) ?? { title: TITLES[(at.getDate() + i) % TITLES.length], body: LINES[(at.getDate() * 3 + i) % LINES.length](n) },

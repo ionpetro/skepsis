@@ -15,7 +15,7 @@ import { sfx } from "@/lib/feedback";
 import { finishRun, maybeAskReview, type Outcome } from "@/lib/progress";
 import { reschedule } from "@/lib/reminders";
 import { getState, update } from "@/lib/store";
-import { KE, KIX, lessonStatus, nextLesson, type KQuestion, type KStep } from "@/komorebi";
+import { KE, KIX, lessonStatus, nextLesson, quickReview, REVIEW_CARDS, type KQuestion, type KStep } from "@/komorebi";
 import { Results, StreakCelebration } from "@/screens/lesson/celebrate";
 import { TopBar } from "@/screens/lesson/chrome";
 import { useTheme } from "@/theme";
@@ -31,7 +31,7 @@ type Plan = { steps: KStep[]; sitting: number; total: number };
 function plan(review: boolean, lessonId?: string, mistakes?: boolean): Plan {
   const k = getState().komorebi;
   if (mistakes) return { steps: KE.buildMistakes(KIX, k, seed(), 12), sitting: 0, total: 1 };
-  if (review || !lessonId) return { steps: KE.buildReview(KIX, k, KE.dayKey(), seed(), 12), sitting: 0, total: 1 };
+  if (review || !lessonId) return { steps: KE.buildReview(KIX, k, KE.dayKey(), seed(), REVIEW_CARDS), sitting: 0, total: 1 };
   const st = lessonStatus(k, lessonId);
   const sitting = st.done ? 0 : st.sittings % st.total;
   return { steps: KE.buildLesson(KIX, k, lessonId, seed(), sitting), sitting, total: st.total };
@@ -152,7 +152,11 @@ export function KomorebiRunner({ lessonId, review, mistakes }: { lessonId?: stri
     if (!up) return <Results o={outcome} title={title} seconds={secs} onNext={done} />;
     const goNext = () => router.replace({ pathname: "/komorebi", params: { lesson: up.id } });
     const label = up.id === lessonId ? `Part ${sitting + 2} · ${up.title}` : `Next lesson · ${up.title}`;
-    return <Results o={outcome} title={title} seconds={secs} primary={label} onNext={goNext} secondary="Done for now" onSecondary={done} />;
+    // The morning routine is one lesson part, then one short review: offer the review first.
+    const cards = quickReview(getState().komorebi);
+    if (!cards) return <Results o={outcome} title={title} seconds={secs} primary={label} onNext={goNext} secondary="Done for now" onSecondary={done} />;
+    const goReview = () => router.replace({ pathname: "/komorebi", params: { review: "1" } });
+    return <Results o={outcome} title={title} seconds={secs} primary={`Quick review · ${cards} ${cards === 1 ? "card" : "cards"}`} onNext={goReview} more={{ label, onPress: goNext }} secondary="Done for now" onSecondary={done} />;
   }
 
   const isTeach = step.type === "teach";

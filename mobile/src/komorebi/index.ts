@@ -128,6 +128,16 @@ export function nextLesson(s: KState): KLesson | null {
   return currentClass(s)?.lessons.find((l) => !s.done[l.id]) ?? null;
 }
 
+/** The most cards in one review round. */
+export const REVIEW_CARDS = 12;
+
+/** How many cards to offer as a quick review after a lesson part: 0 when nothing is due, or when a review or
+ *  mistakes round was already finished today. */
+export function quickReview(s: KState, today = KE.dayKey()): number {
+  const reviewed = s.sessions.some((x) => x.finished && (x.mode === "review" || x.mode === "mistakes") && KE.dayKey(new Date(x.start)) === today);
+  return reviewed ? 0 : KE.buildReview(KIX, s, today, 1, REVIEW_CARDS).filter((q) => !q.support).length;
+}
+
 /** A lesson's title inside its class card, without repeating the class: "Class 6 culture · Takoyaki" is "Culture · Takoyaki". */
 export function titleInClass(title: string): string {
   return title.replace(/^(?:Class \d+|Talk with Risa \d+|Exam)(?: (\w)(\w*))? · /, (_, a?: string, b?: string) => (a ? `${a.toUpperCase()}${b} · ` : ""));
