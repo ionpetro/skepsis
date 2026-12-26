@@ -4,7 +4,7 @@ import { finishRun } from "@/lib/progress";
 import { DAILY, PICKS, pickFor } from "@/komorebi/listening";
 import { reminderLine, reminderPlan, repairPrivate, studiedToday, syncClasses } from "@/lib/private-courses";
 import { getState, resetAll } from "@/lib/store";
-import { KE, KIX, lessonStatus, matchesSearch, nextLesson, notebook, type KWord } from "./index";
+import { currentGroup, KE, KIX, lessonGroups, lessonStatus, matchesSearch, nextLesson, notebook, type KWord } from "./index";
 
 beforeEach(() => resetAll());
 
@@ -135,6 +135,31 @@ describe("notebook (what you have learned so far)", () => {
     expect(matchesSearch(w, w.ja)).toBe(true);
     expect(matchesSearch(w, "zzzqqq")).toBe(false);
   });
+
+  it("splits Lessons into one group per class, and other chapters into none", () => {
+    const u = KIX.unitById.get("u13")!;
+    const groups = lessonGroups(u);
+    expect(groups.flatMap((g) => g.lessons)).toEqual(u.lessons);
+    expect(groups.map((g) => g.name)).toEqual([...new Set(u.lessons.map((l) => l.group))]);
+    expect(groups.every((g) => !!g.name)).toBe(true);
+    expect(lessonGroups(KIX.unitById.get("u1")!).map((g) => g.name)).toEqual([null]);
+  });
+
+  it("opens the class practised last, then the first unfinished one", () => {
+    const k = getState().komorebi, u = KIX.unitById.get("u13")!;
+    const [first, second, third] = lessonGroups(u);
+    const at = new Date().toISOString();
+    const practise = (lesson: string) => KE.logSession(k, { start: at, end: at, mode: "lesson", lesson, answered: 0, right: 0, finished: true });
+    expect(currentGroup(k, u)).toBe(first.name);
+    practise(third.lessons[0].id);
+    practise("u1l1"); // another chapter does not change it
+    expect(currentGroup(k, u)).toBe(third.name);
+    for (const l of [...first.lessons, ...third.lessons]) k.done[l.id] = { at: "2026-12-26", perfect: false };
+    expect(currentGroup(k, u)).toBe(second.name);
+    for (const l of u.lessons) k.done[l.id] = { at: "2026-12-26", perfect: false };
+    expect(currentGroup(k, u)).toBe(null);
+  });
+
   it("picks one listening item a day, a different one tomorrow, all https", () => {
     expect(pickFor("2026-12-22")).toBe(pickFor("2026-12-22"));
     expect(pickFor("2026-12-22")).not.toBe(pickFor("2026-12-23"));

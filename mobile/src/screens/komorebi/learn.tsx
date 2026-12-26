@@ -1,14 +1,14 @@
 // The Learn tab when the Komorebi (Japanese) course is picked: continue, review, and the chapters.
 // All chapters are open from the start, like the website. "Lessons" (practice from live tutor
-// classes) is shown first, with its lessons under one heading per class.
-import { Fragment, useState } from "react";
+// classes) is shown first, with its lessons in one fold-out row per class.
+import { useState } from "react";
 import { Linking, Pressable, Share, View } from "react-native";
 import { router } from "expo-router";
 
 import { Btn, Card, Eyebrow, Icon, T } from "@/components/ui";
 import { haptic } from "@/lib/feedback";
 import { update, useApp } from "@/lib/store";
-import { KE, KIX, lessonStatus, nextLesson, type KUnit } from "@/komorebi";
+import { currentGroup, KE, KIX, lessonGroups, lessonStatus, nextLesson, type KLesson, type KUnit } from "@/komorebi";
 import { DAILY, pickFor, type Listen } from "@/komorebi/listening";
 import { useTheme } from "@/theme";
 
@@ -93,12 +93,56 @@ function ListenToday() {
   );
 }
 
+/** A set with `id` added, or removed if it was there. */
+const flip = (o: Set<string>, id: string) => { const n = new Set(o); if (n.has(id)) n.delete(id); else n.add(id); return n; };
+
+function LessonRow({ l, title }: { l: KLesson; title: string }) {
+  const s = useApp();
+  const c = useTheme();
+  const st = lessonStatus(s.komorebi, l.id);
+  return (
+    <Pressable onPress={() => { haptic.tap(); startLesson(l.id); }} accessibilityRole="button" accessibilityLabel={l.title}
+      style={({ pressed }) => ({
+        flexDirection: "row", alignItems: "center", gap: 10, padding: 12, borderRadius: 12, borderCurve: "continuous",
+        borderWidth: 2, borderColor: c.line, backgroundColor: c.surface, opacity: pressed ? 0.8 : 1,
+      })}>
+      <Icon name={st.done ? "checkmark.circle.fill" : st.sittings ? "circle.lefthalf.filled" : "circle"} size={22} color={st.done ? c.olive : c.brand} />
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <T w="black" size={15}>{title}</T>
+        <T w="bold" size={12} color={c.muted} numberOfLines={2}>{st.done ? "Done · tap to revisit" : st.sittings ? `Part ${st.sittings + 1} of ${st.total} next` : l.scene}</T>
+      </View>
+      <Icon name="chevron.right" size={14} color={c.muted} />
+    </Pressable>
+  );
+}
+
+/** One class (or exam set): a heading that folds its lessons in and out. */
+function ClassGroup({ name, lessons, open, onToggle }: { name: string; lessons: KLesson[]; open: boolean; onToggle: () => void }) {
+  const s = useApp();
+  const c = useTheme();
+  const finished = lessons.filter((l) => s.komorebi.done[l.id]).length;
+  return (
+    <View style={{ gap: 8 }}>
+      <Pressable onPress={() => { haptic.tap(); onToggle(); }} accessibilityRole="button" accessibilityState={{ expanded: open }}
+        accessibilityLabel={`${name}, ${finished} of ${lessons.length} lessons done`}
+        style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: 8, minHeight: 44, opacity: pressed ? 0.6 : 1 })}>
+        <T w="black" size={15} style={{ flex: 1 }}>{name}</T>
+        <T w="bold" size={13} color={finished === lessons.length ? c.olive : c.muted}>{finished}/{lessons.length}</T>
+        <Icon name={open ? "chevron.up" : "chevron.down"} size={14} color={c.muted} />
+      </Pressable>
+      {open && lessons.map((l) => <LessonRow key={l.id} l={l} title={l.title} />)}
+    </View>
+  );
+}
+
 function Chapter({ u, n, open, onToggle }: { u: KUnit; n: string; open: boolean; onToggle: () => void }) {
   const s = useApp();
   const c = useTheme();
   const k = s.komorebi;
   const finished = u.lessons.filter((l) => k.done[l.id]).length;
   const tutor = u.id === LESSONS_UNIT;
+  // Only the class you are working on starts open.
+  const [openGroups, setOpenGroups] = useState<Set<string>>(() => new Set([currentGroup(k, u) ?? ""]));
   return (
     <Card style={{ gap: 12, borderWidth: tutor ? 2 : 1, borderColor: tutor ? c.gold : c.line, backgroundColor: tutor ? c.goldSoft : c.surface }}>
       <Pressable onPress={() => { haptic.tap(); onToggle(); }} accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={u.title}
@@ -116,27 +160,9 @@ function Chapter({ u, n, open, onToggle }: { u: KUnit; n: string; open: boolean;
       {open && (
         <View style={{ gap: 8 }}>
           <T w="semibold" size={14} color={c.muted}>{u.blurb}</T>
-          {u.lessons.map((l, i) => {
-            const st = lessonStatus(k, l.id);
-            const heading = l.group && l.group !== u.lessons[i - 1]?.group ? l.group : null;
-            return (
-              <Fragment key={l.id}>
-              {heading && <T w="black" size={13} color={c.muted} style={{ marginTop: i ? 8 : 0, textTransform: "uppercase", letterSpacing: 0.6 }}>{heading}</T>}
-              <Pressable onPress={() => { haptic.tap(); startLesson(l.id); }} accessibilityRole="button" accessibilityLabel={l.title}
-                style={({ pressed }) => ({
-                  flexDirection: "row", alignItems: "center", gap: 10, padding: 12, borderRadius: 12, borderCurve: "continuous",
-                  borderWidth: 2, borderColor: c.line, backgroundColor: c.surface, opacity: pressed ? 0.8 : 1,
-                })}>
-                <Icon name={st.done ? "checkmark.circle.fill" : st.sittings ? "circle.lefthalf.filled" : "circle"} size={22} color={st.done ? c.olive : c.brand} />
-                <View style={{ flex: 1, minWidth: 0 }}>
-                  <T w="black" size={15}>{tutor ? l.title : `${i + 1}. ${l.title}`}</T>
-                  <T w="bold" size={12} color={c.muted} numberOfLines={2}>{st.done ? "Done · tap to revisit" : st.sittings ? `Part ${st.sittings + 1} of ${st.total} next` : l.scene}</T>
-                </View>
-                <Icon name="chevron.right" size={14} color={c.muted} />
-              </Pressable>
-              </Fragment>
-            );
-          })}
+          {lessonGroups(u).map(({ name, lessons }) => name
+            ? <ClassGroup key={name} name={name} lessons={lessons} open={openGroups.has(name)} onToggle={() => setOpenGroups((o) => flip(o, name))} />
+            : lessons.map((l) => <LessonRow key={l.id} l={l} title={`${u.lessons.indexOf(l) + 1}. ${l.title}`} />))}
         </View>
       )}
     </Card>
@@ -152,7 +178,7 @@ export function KomorebiLearn() {
   const due = KE.dueItems(k, KE.dayKey()).filter((id) => KIX.items.has(id)).length;
   const nextUnit = next?.id.split("l")[0];
   const [open, setOpen] = useState<Set<string>>(() => new Set([LESSONS_UNIT, ...(nextUnit ? [nextUnit] : [])]));
-  const toggle = (id: string) => setOpen((o) => { const n = new Set(o); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const toggle = (id: string) => setOpen((o) => flip(o, id));
 
   return (
     <View style={{ gap: 18 }}>

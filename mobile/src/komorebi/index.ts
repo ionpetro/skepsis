@@ -97,6 +97,29 @@ export function lessonStatus(s: KState, lessonId: string) {
   return { done: !!s.done[lessonId], sittings: Math.min(s.sittings[lessonId] || 0, total), total };
 }
 
+/** Lessons that share a heading, like "Class 6 · Dec 22". `name` is null for chapters without headings. */
+export type KLessonGroup = { name: string | null; lessons: KLesson[] };
+
+/** A chapter's lessons split at each new heading, in order. */
+export function lessonGroups(u: KUnit): KLessonGroup[] {
+  const out: KLessonGroup[] = [];
+  for (const l of u.lessons) {
+    const name = l.group ?? null, last = out[out.length - 1];
+    if (last && last.name === name) last.lessons.push(l);
+    else out.push({ name, lessons: [l] });
+  }
+  return out;
+}
+
+/** The heading you are working on: the one practised last, or the first unfinished one if that is done. */
+export function currentGroup(s: KState, u: KUnit): string | null {
+  const groups = lessonGroups(u);
+  const unfinished = (g?: KLessonGroup) => !!g && g.lessons.some((l) => !s.done[l.id]);
+  const lastId = s.sessions.findLast((x) => x.mode === "lesson" && u.lessons.some((l) => l.id === x.lesson))?.lesson;
+  const last = groups.find((g) => g.lessons.some((l) => l.id === lastId));
+  return (unfinished(last) ? last : groups.find(unfinished))?.name ?? null;
+}
+
 /** The first lesson not finished yet, in course order. */
 export function nextLesson(s: KState): KLesson | null {
   return KIX.lessons.find((l) => !s.done[l.id]) ?? null;
