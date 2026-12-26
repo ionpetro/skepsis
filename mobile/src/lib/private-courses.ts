@@ -33,6 +33,7 @@ export const CLASSES: [string, number][] = [
   ["2026-12-09T08:30:00Z", 50],
   ["2026-12-16T10:00:00Z", 50],
   ["2026-12-22T08:00:00Z", 50],
+  ["2026-12-29T10:00:00Z", 50],
 ];
 
 /** Make the class sessions match CLASSES that have ended by `now`. Safe to call often. */

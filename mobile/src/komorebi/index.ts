@@ -45,7 +45,7 @@ export type KLogEntry = { at: string; id: string; lesson: string | null; type: s
 /** Minutes of study, from KE.studySummary. Kinds: lessons, review (review and mistake rounds), live classes. */
 export type KStudyKinds = { lesson: number; review: number; class: number };
 export type KStudy = { today: number; week: number; total: number; byKind: KStudyKinds; weeks: (KStudyKinds & { week: string })[]; classes: { day: string; minutes: number }[]; since: string | null };
-export type KSession = { start: string; end: string; mode: string; lesson: string | null; answered: number; right: number; finished: boolean };
+export type KSession = { start: string; end: string; mode: string; lesson: string | null; answered: number; right: number; finished: boolean; /** Time really spent, in ms, without long pauses. */ active?: number };
 /** What you do not understand yet, from KE.weakSpots. */
 export type KWeakSpots = {
   skills: { skill: string; right: number; wrong: number; total: number; accuracy: number }[];
