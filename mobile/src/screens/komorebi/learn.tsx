@@ -144,7 +144,7 @@ function Chapter({ u, n, open, onToggle }: { u: KUnit; n: string; open: boolean;
   // Only the class you are working on starts open.
   const [openGroups, setOpenGroups] = useState<Set<string>>(() => new Set([currentGroup(k, u) ?? ""]));
   return (
-    <Card style={{ gap: 12, borderWidth: tutor ? 2 : 1, borderColor: tutor ? c.gold : c.line, backgroundColor: tutor ? c.goldSoft : c.surface }}>
+    <Card style={{ gap: 12, borderWidth: tutor ? 2 : 1, borderColor: tutor ? c.gold : c.line }}>
       <Pressable onPress={() => { haptic.tap(); onToggle(); }} accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={u.title}
         style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
         <View style={{ width: 40, height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: finished === u.lessons.length ? c.gold : tutor ? c.gold : c.brand }}>
