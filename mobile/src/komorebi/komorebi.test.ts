@@ -1,10 +1,9 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
 
 import { finishRun } from "@/lib/progress";
-import { DAILY, PICKS, pickFor } from "@/komorebi/listening";
 import { reminderLine, reminderPlan, repairPrivate, studiedToday, syncClasses } from "@/lib/private-courses";
 import { getState, resetAll } from "@/lib/store";
-import { currentGroup, KE, KIX, lessonGroups, lessonStatus, matchesSearch, nextLesson, notebook, type KWord } from "./index";
+import { CLASS_GROUPS, currentClass, KE, KIX, lessonStatus, matchesSearch, nextLesson, notebook, titleInClass, type KWord } from "./index";
 
 beforeEach(() => resetAll());
 
@@ -14,7 +13,7 @@ describe("Komorebi course inside the app", () => {
   it("loads all chapters, including Lessons from tutor classes", () => {
     expect(KIX.units.length).toBeGreaterThanOrEqual(13);
     expect(KIX.unitById.get("u13")?.title).toBe("Lessons");
-    expect(nextLesson(getState().komorebi)?.id).toBe("u1l1");
+    expect(nextLesson(getState().komorebi)?.id).toBe("u13l1");
   });
 
   it("builds only step types the app can show, for every sitting of every lesson", () => {
@@ -136,34 +135,34 @@ describe("notebook (what you have learned so far)", () => {
     expect(matchesSearch(w, "zzzqqq")).toBe(false);
   });
 
-  it("splits Lessons into one group per class, and other chapters into none", () => {
+  it("shows one card per class, holding every lesson of the Lessons unit once", () => {
     const u = KIX.unitById.get("u13")!;
-    const groups = lessonGroups(u);
-    expect(groups.flatMap((g) => g.lessons)).toEqual(u.lessons);
-    expect(groups.map((g) => g.name)).toEqual([...new Set(u.lessons.map((l) => l.group))]);
-    expect(groups.every((g) => !!g.name)).toBe(true);
-    expect(lessonGroups(KIX.unitById.get("u1")!).map((g) => g.name)).toEqual([null]);
+    expect(CLASS_GROUPS.flatMap((g) => g.lessons)).toEqual(u.lessons);
+    expect(CLASS_GROUPS.map((g) => g.name)).toEqual([...new Set(u.lessons.map((l) => l.group))]);
   });
 
-  it("opens the class practised last, then the first unfinished one", () => {
-    const k = getState().komorebi, u = KIX.unitById.get("u13")!;
-    const [first, second, third] = lessonGroups(u);
+  it("continues the class practised last, then the first unfinished one", () => {
+    const k = getState().komorebi;
+    const [first, second, third] = CLASS_GROUPS;
     const at = new Date().toISOString();
     const practise = (lesson: string) => KE.logSession(k, { start: at, end: at, mode: "lesson", lesson, answered: 0, right: 0, finished: true });
-    expect(currentGroup(k, u)).toBe(first.name);
+    expect(currentClass(k)).toBe(first);
     practise(third.lessons[0].id);
-    practise("u1l1"); // another chapter does not change it
-    expect(currentGroup(k, u)).toBe(third.name);
+    practise("u1l1"); // a chapter the app does not show changes nothing
+    expect(currentClass(k)).toBe(third);
+    k.done[third.lessons[0].id] = { at: "2026-12-26", perfect: false };
+    expect(nextLesson(k)).toBe(third.lessons[1]);
     for (const l of [...first.lessons, ...third.lessons]) k.done[l.id] = { at: "2026-12-26", perfect: false };
-    expect(currentGroup(k, u)).toBe(second.name);
-    for (const l of u.lessons) k.done[l.id] = { at: "2026-12-26", perfect: false };
-    expect(currentGroup(k, u)).toBe(null);
+    expect(currentClass(k)).toBe(second);
+    for (const l of CLASS_GROUPS.flatMap((g) => g.lessons)) k.done[l.id] = { at: "2026-12-26", perfect: false };
+    expect(nextLesson(k)).toBe(null);
   });
 
-  it("picks one listening item a day, a different one tomorrow, all https", () => {
-    expect(pickFor("2026-12-22")).toBe(pickFor("2026-12-22"));
-    expect(pickFor("2026-12-22")).not.toBe(pickFor("2026-12-23"));
-    expect(new Set(Array.from({ length: PICKS.length }, (_, d) => pickFor(new Date(Date.UTC(2026, 11, 22 + d)).toISOString().slice(0, 10)).url)).size).toBe(PICKS.length);
-    expect([DAILY, ...PICKS].every((l) => l.url.startsWith("https://"))).toBe(true);
+  it("shortens lesson titles inside a class card", () => {
+    expect(titleInClass("Class 6 · Where is the restroom?")).toBe("Where is the restroom?");
+    expect(titleInClass("Class 6 culture · Takoyaki")).toBe("Culture · Takoyaki");
+    expect(titleInClass("Talk with Risa 1 · Who you are")).toBe("Who you are");
+    expect(titleInClass("Exam · Level 1: Warm-up")).toBe("Level 1: Warm-up");
+    for (const l of CLASS_GROUPS.flatMap((g) => g.lessons)) expect(titleInClass(l.title)).not.toMatch(/^(Class \d+|Talk with|Exam)( | ·)/);
   });
 });

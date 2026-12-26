@@ -1,5 +1,5 @@
-// The Study tab (private build only): how much Japanese you have studied. App time comes from the
-// study sessions Komorebi saves (each lesson, review or mistakes round, capped at 60 min a sitting);
+// The Study tab (private build only): how much Japanese you have studied, and your weak spots. App time comes
+// from the study sessions Komorebi saves (each lesson, review or mistakes round, without long pauses);
 // classes with Risa count by themselves once they end (from the calendar bookings in private-courses.ts).
 // Everything stays on the phone.
 import { ScrollView, View } from "react-native";
@@ -8,6 +8,7 @@ import { Card, Eyebrow, Icon, T } from "@/components/ui";
 import { useApp } from "@/lib/store";
 import { KE, type KStudyKinds } from "@/komorebi";
 import { useTheme } from "@/theme";
+import { WeakSpots } from "./weak-spots";
 
 /** Published estimates of total study hours (not official JLPT figures; they include learning to read). */
 const MILESTONES = [
@@ -77,9 +78,11 @@ export function KomorebiStudy() {
         </View>
         <T w="semibold" size={12} color={c.muted}>
           {appSince ? `App time is counted from ${short(appSince)}. ` : "App time is counted from your next lesson. "}
-          Weeks start on Monday. A sitting counts at most 60 minutes.
+          Weeks start on Monday. A pause counts for 3 minutes at most.
         </T>
       </Card>
+
+      <WeakSpots />
 
       <Card style={{ gap: 12 }}>
         <Eyebrow>Toward conversation</Eyebrow>

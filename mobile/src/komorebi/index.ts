@@ -97,32 +97,36 @@ export function lessonStatus(s: KState, lessonId: string) {
   return { done: !!s.done[lessonId], sittings: Math.min(s.sittings[lessonId] || 0, total), total };
 }
 
-/** Lessons that share a heading, like "Class 6 · Dec 22". `name` is null for chapters without headings. */
-export type KLessonGroup = { name: string | null; lessons: KLesson[] };
+/** One class with Risa (or the exams, or the speaking lessons) and its lessons. `name` is like "Class 6 · Dec 22". */
+export type KClass = { name: string; lessons: KLesson[] };
 
-/** A chapter's lessons split at each new heading, in order. */
-export function lessonGroups(u: KUnit): KLessonGroup[] {
-  const out: KLessonGroup[] = [];
-  for (const l of u.lessons) {
-    const name = l.group ?? null, last = out[out.length - 1];
-    if (last && last.name === name) last.lessons.push(l);
-    else out.push({ name, lessons: [l] });
+/** The part of the course the app shows: the lessons built from live classes (unit u13), one group per class.
+ *  The other chapters stay in the data, so cards already learned there keep coming back in Review. */
+export const CLASS_GROUPS: KClass[] = (() => {
+  const out = new Map<string, KLesson[]>();
+  for (const l of KIX.unitById.get("u13")?.lessons ?? []) {
+    const name = l.group ?? "Lessons";
+    out.set(name, [...(out.get(name) ?? []), l]);
   }
-  return out;
+  return [...out].map(([name, lessons]) => ({ name, lessons }));
+})();
+
+/** The class you are working on: the one practised last, or the first unfinished one if that is done. */
+export function currentClass(s: KState): KClass | null {
+  const unfinished = (g: KClass) => g.lessons.some((l) => !s.done[l.id]);
+  const holds = (g: KClass, id: string | null) => g.lessons.some((l) => l.id === id);
+  const lastId = s.sessions.findLast((x) => x.mode === "lesson" && CLASS_GROUPS.some((g) => holds(g, x.lesson)))?.lesson ?? null;
+  return CLASS_GROUPS.find((g) => holds(g, lastId) && unfinished(g)) ?? CLASS_GROUPS.find(unfinished) ?? null;
 }
 
-/** The heading you are working on: the one practised last, or the first unfinished one if that is done. */
-export function currentGroup(s: KState, u: KUnit): string | null {
-  const groups = lessonGroups(u);
-  const unfinished = (g?: KLessonGroup) => !!g && g.lessons.some((l) => !s.done[l.id]);
-  const lastId = s.sessions.findLast((x) => x.mode === "lesson" && u.lessons.some((l) => l.id === x.lesson))?.lesson;
-  const last = groups.find((g) => g.lessons.some((l) => l.id === lastId));
-  return (unfinished(last) ? last : groups.find(unfinished))?.name ?? null;
-}
-
-/** The first lesson not finished yet, in course order. */
+/** The first lesson not finished yet in the class you are working on. */
 export function nextLesson(s: KState): KLesson | null {
-  return KIX.lessons.find((l) => !s.done[l.id]) ?? null;
+  return currentClass(s)?.lessons.find((l) => !s.done[l.id]) ?? null;
+}
+
+/** A lesson's title inside its class card, without repeating the class: "Class 6 culture · Takoyaki" is "Culture · Takoyaki". */
+export function titleInClass(title: string): string {
+  return title.replace(/^(?:Class \d+|Talk with Risa \d+|Exam)(?: (\w)(\w*))? · /, (_, a?: string, b?: string) => (a ? `${a.toUpperCase()}${b} · ` : ""));
 }
 
 /** The notebook's three lists. Characters count as vocabulary; full sentences are expressions. */
