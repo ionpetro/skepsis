@@ -59,6 +59,7 @@ const slug = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,
 export function pages() {
   const out = [];
   for (const u of COURSE.units) for (const l of u.lessons) for (const it of l.items) {
+    if (it.kind === "math") continue; // pilot course lives inside the app for now; its public pages need a separate Greek SEO plan
     let s, title, h1, desc;
     if (it.kind === "root") {
       s = slug(it.id);
