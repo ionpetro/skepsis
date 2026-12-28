@@ -267,6 +267,7 @@
     s.done = s.done && typeof s.done === "object" ? s.done : {};
     s.items = s.items && typeof s.items === "object" ? s.items : {};
     s.badges = s.badges && typeof s.badges === "object" ? s.badges : {};
+    s.decode = s.decode && typeof s.decode === "object" ? s.decode : {};
     s.freezes = typeof s.freezes === "number" && !isNaN(s.freezes) ? s.freezes : 1;
     return s;
   }
@@ -572,9 +573,7 @@
 
   // ---------- learn tab ----------
   function rootOfDay() {
-    const all = [...IX.items.values()].filter((x) => x.kind !== "origin");
-    const n = Math.abs(E.daysBetween("2026-01-01", today()));
-    return all[(n * 7) % all.length]; // same item for the whole team on a given day
+    return E.dailyRoot(IX, today()); // same item for the whole team on a given day
   }
   function slackText(it) {
     if (it.kind === "root") return `*${it.root}* (${it.gr}) = ${it.m}\n${it.say}\nTexas take: ${it.hook}\nWords: ${it.ex.map((e) => e[0]).join(", ")}`;
@@ -612,6 +611,29 @@
       ${learnRail(learned, due, rod, "home", !!Object.keys(S.done).length)}
       <div class="trailwrap">${trail()}</div>`;
   }
+  /** One small word puzzle a day. It never touches XP or the streak: a low-pressure reason to come back. */
+  function dailyDecodeCard() {
+    const t = today();
+    const dd = E.dailyDecode(IX, t);
+    const q = dd.question;
+    const done = S.decode[t];
+    if (done) {
+      return `<section class="card rotd ddecode">
+        <div class="row" style="justify-content:space-between"><span class="eyebrow">Daily decode</span><span class="dd-result ${done.correct ? "right" : "wrong"}">${done.correct ? "Cracked" : "Missed"}</span></div>
+        <div class="ddword">${esc(q.word)}</div>
+        <p style="font-weight:800">${done.correct ? `You got it: ${esc(q.answer)}` : `You picked “${esc(done.picked)}”. It means ${esc(q.answer)}.`}</p>
+        <p class="muted" style="font-weight:700">${esc(q.explain)}</p>
+        <button class="btn ghost small" data-decode-share>${I.copy} Copy result</button>
+      </section>`;
+    }
+    return `<section class="card rotd ddecode">
+      <div class="row" style="justify-content:space-between"><span class="eyebrow">Daily decode</span><span class="muted" style="font-size:12px;font-weight:800">one try</span></div>
+      <p class="ddprompt">What does <span class="ddword">${esc(q.word)}</span> mean?</p>
+      <div class="ddopts">${q.options.map((o) => `<button class="ddopt" data-decode="${esc(o)}">${esc(o)}</button>`).join("")}</div>
+      <p class="muted" style="font-size:13px;font-weight:700">Hint: look for <b>${esc(dd.item.root)}</b> = ${esc(dd.item.m)}.</p>
+    </section>`;
+  }
+
   /** The secondary Learn-tab blocks (promo, practice/rodeo, root of the day): display:contents on mobile, one desktop rail. */
   function learnRail(learned, due, rod, appWhere, withFocus) {
     return `<div class="learn-rail">
@@ -628,6 +650,7 @@
         <p style="font-weight:800">${esc(rod.m)}</p>
         <p class="muted" style="font-weight:700">${esc(rod.kind === "root" ? rod.hook : rod.tex)}</p>
       </section>
+      ${dailyDecodeCard()}
     </div>`;
   }
 
@@ -780,6 +803,25 @@
     bindStars(root);
     root.querySelectorAll("[data-start]").forEach((b) => b.addEventListener("click", () => startNode(E.pathNodes(IX).find((n) => n.id === b.dataset.start))));
     root.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", () => { track("copied_for_slack", { item_id: b.dataset.copy, tab: ui.tab }); copyText(slackText(IX.items.get(b.dataset.copy))); }));
+    root.querySelectorAll("[data-decode]").forEach((b) => b.addEventListener("click", () => {
+      const t = today();
+      if (S.decode[t]) return;
+      const dd = E.dailyDecode(IX, t);
+      const picked = b.dataset.decode;
+      const correct = picked === dd.question.answer;
+      S.decode[t] = { correct, picked };
+      save();
+      track("daily_decode_answered", { correct, item_id: dd.item.id, word: dd.question.word });
+      if (correct) { sfx.right(); buzz(15); } else { sfx.wrong(); buzz([30, 40, 30]); }
+      render();
+    }));
+    const ds = root.querySelector("[data-decode-share]");
+    if (ds) ds.addEventListener("click", () => {
+      const t = today(), dd = E.dailyDecode(IX, t), done = S.decode[t];
+      if (!done) return;
+      track("daily_decode_shared", { correct: done.correct, item_id: dd.item.id });
+      copyText(`Daily decode ${t}: I ${done.correct ? "cracked" : "missed"} “${dd.question.word}” on Skepsis.\n${dd.item.root} (${dd.item.gr}) = ${dd.item.m}.\n${location.origin}`);
+    });
     root.querySelectorAll("[data-huddle]").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); openHuddle(b.dataset.huddle); }));
     root.querySelectorAll("[data-goal]").forEach((b) => b.addEventListener("click", () => { const from = S.goal; S.goal = +b.dataset.goal; if (from !== S.goal) track("goal_changed", { from_xp: from, to_xp: S.goal }); save(); render(); }));
     root.querySelectorAll("[data-filter]").forEach((b) => b.addEventListener("click", () => { ui.teachFilter = b.dataset.filter; render(); }));
