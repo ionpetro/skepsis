@@ -2,6 +2,7 @@
 (() => {
   "use strict";
   const E = Engine;
+  const Ev = Events; // impression-event module (events.js, inlined before this script)
   const IX = E.indexCourse(COURSE);
   const LS_KEY = "greek-to-me:v1"; // kept from the old name so nobody loses progress
   const IN_CLAUDE = !!(window.claude && typeof window.claude.use === "function");
@@ -845,9 +846,35 @@
       warmup: !!(q && q.warmup),
     };
   }
+  // ---------- impression event log (on-device only) ----------
+  // One row per presented step: the substrate for dwell-time labels, skip
+  // fatigue and item reputation (Research §4). Never leaves the device.
+  const EVENTS_KEY = "skepsis-events:v1";
+  let EV = [];
+  try { EV = JSON.parse(localStorage.getItem(EVENTS_KEY)) || []; } catch { /* storage blocked: log stays empty */ }
+  const SESSION_ID = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+  /** Append one impression row for the step we are leaving. Analytics must never break the app. */
+  function logImpression(q, outcome) {
+    try {
+      EV = Ev.append(EV, {
+        item_id: (q && q.itemId) || null,
+        outcome,
+        presented_at: new Date(run && run.stepAt ? run.stepAt : Date.now()).toISOString(),
+        position_in_session: run ? run.i : null,
+        dwell_ms: run && run.stepAt ? Date.now() - run.stepAt : null,
+        answer_chosen: run && run.stepChosen !== undefined ? run.stepChosen : null,
+        is_correct: outcome === "correct" ? true : outcome === "incorrect" ? false : null,
+        session_id: SESSION_ID,
+        streak_state_at_time: S.streak,
+      });
+      try { localStorage.setItem(EVENTS_KEY, JSON.stringify(EV)); } catch { /* fine */ }
+    } catch { /* a bad row is dropped, never shown to the player */ }
+  }
+
   function closeRun() {
     if (run && !run.finished) {
       const q = run.steps[run.i];
+      if (q) logImpression(q, run.stepOutcome || "quit_mid_step");
       track(run.mode === "rodeo" ? "rodeo_quit" : "lesson_quit", {
         ...runProps(), ...stepProps(q),
         answered: run.scored, right: run.right, misses: run.misses,
@@ -897,7 +924,16 @@
     if (q.type === "build") return drawBuild(q);
     if (q.type === "match") return drawMatch(q);
   }
-  function advance() { run.i += 1; drawStep(); }
+  /** Leave the current step: log its impression row (one row per presented step),
+   *  then move on. Outcome comes from how the step was resolved; an unresolved
+   *  step that is being left counts as quit_mid_step. */
+  function advance() {
+    const q = run.steps[run.i];
+    logImpression(q, run.stepOutcome || "complete");
+    run.stepOutcome = null;
+    run.i += 1;
+    drawStep();
+  }
 
   function drawIntro(q) {
     const it = IX.items.get(q.itemId);
@@ -1065,6 +1101,8 @@
   function resolve(q, ok, why = null, detail = {}) {
     clearTimeout(rodeoTimer);
     const t = today();
+    run.stepOutcome = ok ? "correct" : "incorrect";
+    run.stepChosen = detail.chosen === undefined ? null : detail.chosen;
     const answerProps = {
       ...runProps(), ...stepProps(q),
       type: q.type, label: q.label, correct: ok, timed_out: why === "Time's up!",
