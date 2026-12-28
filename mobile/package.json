@@ -78,6 +78,9 @@
     "setupFiles": [
       "./jest.setup.js"
     ],
+    "moduleNameMapper": {
+      "^@/assets/(.*)$": "<rootDir>/assets/$1"
+    },
     "moduleDirectories": [
       "node_modules",
       "<rootDir>/node_modules"

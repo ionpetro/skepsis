@@ -10,6 +10,7 @@ import { Texas } from "@/components/texas";
 import { Btn, Eyebrow, Rich, T } from "@/components/ui";
 import { sfx, haptic } from "@/lib/feedback";
 import { font, useTheme } from "@/theme";
+import { Welcome, isWarmupStep } from "./welcome";
 
 const shake = {
   animationName: { "0%": { transform: [{ translateX: 0 }] }, "25%": { transform: [{ translateX: -6 }] }, "75%": { transform: [{ translateX: 6 }] }, "100%": { transform: [{ translateX: 0 }] } },
@@ -73,6 +74,7 @@ export function Mcq({ q, onAnswer, reveal }: Props<McqQ>) {
   const st = (i: number): OptState => (!done ? "idle" : q.options[i] === q.answer ? "right" : i === picked ? "wrong" : "dim");
   return (
     <View style={{ gap: 18 }}>
+      {isWarmupStep(q) && <Welcome />}
       <Label text={q.label} guess={q.guess} />
       <Rich html={q.prompt} size={21} />
       {q.word ? <HlWord word={q.word} root={q.guess ? undefined : it && it.kind === "root" ? it.root : undefined} /> : q.greek ? <T w="greek" size={26} color={c.muted}>{q.greek}</T> : null}

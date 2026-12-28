@@ -348,6 +348,8 @@ const Engine = (() => {
    * the next regular lesson, so nothing is lost.
    */
   const SHORT_ITEMS = 2;
+  // The first screen's warm-up taps "telephone": tele = far, a word everybody knows (issue 23).
+  const WARMUP_ITEM = "tele";
   function buildLesson(ix, s, lessonId, seed, { short = false } = {}) {
     const r = rng(seed);
     const lesson = ix.lessons.find((l) => l.id === lessonId);
@@ -370,8 +372,14 @@ const Engine = (() => {
     const firstRoot = its.find((x) => x.kind === "root");
     if (firstRoot && !short) steps.push(qDecode(ix, firstRoot, 2, r, { guess: true }));
 
-    // Short (first) lesson opens with a one-tap warm-up on a word they already know.
-    if (short && firstRoot) { const w = qSpot(firstRoot, r); if (w) steps.push(w); }
+    // Short (first) lesson opens with a one-tap warm-up on a word they already know. The word
+    // must be neutral and common: the first lesson would otherwise open on "erotic" (issue 23).
+    // "telephone" (tele = far) fits: everybody knows it, it splits into tele + phone, and the
+    // lesson right after teaches tele. Item ids stay where they are; this only picks the tap.
+    if (short) {
+      const warmIt = ix.items.get(WARMUP_ITEM) || firstRoot;
+      if (warmIt && warmIt.kind === "root") { const w = qSpot(warmIt, r); if (w) steps.push(w); }
+    }
 
     for (const it of its) {
       steps.push({ type: "intro", itemId: it.id });
