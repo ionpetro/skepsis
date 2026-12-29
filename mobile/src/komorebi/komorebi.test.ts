@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from "@jest/globals";
 import { finishRun } from "@/lib/progress";
 import { reminderLine, reminderTime, repairPrivate, studiedToday, syncClasses } from "@/lib/private-courses";
 import { getState, resetAll } from "@/lib/store";
+import { KOMOREBI_IMAGES } from "./images";
 import { CLASS_GROUPS, currentClass, KE, KIX, lessonStatus, matchesSearch, nextLesson, notebook, quickReview, titleInClass, type KWord } from "./index";
 
 beforeEach(() => resetAll());
@@ -10,6 +11,19 @@ beforeEach(() => resetAll());
 const SHOWN = new Set(["teach", "choice", "tiles", "romaji", "scenario", "speak"]);
 
 describe("Komorebi course inside the app", () => {
+  it("shows pictures only on teaching cards that exist, and in every class from class 6 on", () => {
+    for (const id of Object.keys(KOMOREBI_IMAGES)) expect(["word", "character", "sentence", "grammar", "culture"]).toContain(KIX.items.get(id)?.kind);
+    // Item ids are "u13-<lesson>-<card>". Classes 6 and 7 were first published without a single picture.
+    const lessonsWithPictures = new Set(Object.keys(KOMOREBI_IMAGES).map((id) => id.replace(/^(u\d+)-(\d+)-\d+$/, "$1l$2")));
+    const classes = new Map<string, boolean>();
+    for (const l of KIX.unitById.get("u13")!.lessons) {
+      const n = Number(/^Class (\d+)/.exec(l.group ?? "")?.[1] ?? 0);
+      if (n >= 6) classes.set(l.group!, classes.get(l.group!) || lessonsWithPictures.has(l.id));
+    }
+    expect(classes.size).toBeGreaterThanOrEqual(2);
+    for (const [group, hasPicture] of classes) expect([group, hasPicture]).toEqual([group, true]);
+  });
+
   it("loads all chapters, including Lessons from tutor classes", () => {
     expect(KIX.units.length).toBeGreaterThanOrEqual(13);
     expect(KIX.unitById.get("u13")?.title).toBe("Lessons");
