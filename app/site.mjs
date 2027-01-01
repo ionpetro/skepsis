@@ -112,6 +112,8 @@ const PAGE_CSS = `:root{--bg:#f6f6f2;--surface:#fff;--ink:#161a3a;--muted:#5d628
 @media (prefers-color-scheme:dark){:root{--bg:#0e1124;--surface:#171b36;--ink:#eceefa;--muted:#a2a7c9;--line:#2a3058;--brand:#8a99f7;--brand-deep:#3c4bc4;--brand-soft:#262d63;--gold:#f2bb3a;--gold-soft:#3a3016;--olive:#84c25c;--olive-soft:#1f3317;--on:#0e1124;color-scheme:dark}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
 .wrap{max-width:720px;margin:0 auto;padding:24px max(16px,env(safe-area-inset-right,0px)) 64px max(16px,env(safe-area-inset-left,0px))}
+/* The words directory is a scan list, not reading copy: on a desk it uses the wider wrap (4-5 grid columns instead of 3). */
+@media (min-width:1024px){.wrap.wide{max-width:1000px}}
 a{color:var(--brand);font-weight:800}nav.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--line)}
 nav.top .brand{font-family:Rye,Georgia,serif;font-weight:400;font-size:22px;text-decoration:none;margin-right:auto}nav.top a{text-decoration:none;font-size:15px}
 .crumbs{font-size:14px;color:var(--muted);margin:18px 0 6px}.crumbs a{font-weight:700}
@@ -132,8 +134,8 @@ function nav() {
 function foot() {
   return `<footer><p><b>${NAME} is free and always will be. The code is open (MIT): <a href="${REPO}">GitHub</a>.</b> <a href="${APP_STORE_URL}">Get the iPhone app</a>. Made by <a href="${AUTHOR_URL}">${AUTHOR}</a>. <a href="/privacy">Privacy</a> · <a href="/contact">Contact</a>. Etymologies checked against Etymonline and Merriam-Webster. ${POSTHOG_KEY ? "The only thing we do is measure how it's used with PostHog, so we can make it better. No account, no ads; session recordings hide anything you type. " : "No account, no ads. "}<a href="${REPO}">Source on GitHub</a> (a star helps others find it) · <a href="${REPO}/tree/main/mcp">Learn from your AI agent (MCP)</a> · More free, open-source apps like this: ${SISTERS.map((a) => `<a href="${sisterHref(a)}">${a.name}</a> (${a.en}; <a href="${a.repo}" target="_blank" rel="noopener noreferrer" aria-label="${a.name} on GitHub">GitHub</a>)`).join(" · ")}</p></footer>`;
 }
-function page({ title, desc, path, body, jsonld, type, noindex = false, keywords = "" }) {
-  return `<!doctype html><html lang="en"><head>${head({ title, desc, path, jsonld, type, noindex, keywords })}<style>${PAGE_CSS}</style></head><body><div class="wrap">${nav()}${body}${foot()}</div></body></html>`;
+function page({ title, desc, path, body, jsonld, type, noindex = false, keywords = "", wide = false }) {
+  return `<!doctype html><html lang="en"><head>${head({ title, desc, path, jsonld, type, noindex, keywords })}<style>${PAGE_CSS}</style></head><body><div class="wrap${wide ? " wide" : ""}">${nav()}${body}${foot()}</div></body></html>`;
 }
 
 function wordPage(p, all) {
@@ -182,7 +184,7 @@ function indexPage(all) {
     { "@context": "https://schema.org", "@type": "DefinedTermSet", name: "Skepsis: Greek roots and ideas in English", description: `Curated directory of ${greek} Greek roots, myths, and ideas in everyday English.`, inLanguage: "en", url: `${SITE}/words`, hasDefinedTerm: all.filter((p) => p.it.kind !== "origin").map((p) => ({ "@type": "DefinedTerm", name: p.h1, url: `${SITE}/words/${p.slug}` })) },
     { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` }, { "@type": "ListItem", position: 2, name: "All words", item: `${SITE}/words` }] },
   ];
-  return page({ title: `Greek roots and ideas in English: the full list | ${NAME}`, desc: `All ${greek} Greek roots, myths and ideas taught in Skepsis, from tele and photo to hubris and kudos, with meanings, examples and the original Greek.`, path: "/words", body, jsonld, keywords: "greek roots, greek words in english, etymology list, greek myths in english, learn greek roots" });
+  return page({ title: `Greek roots and ideas in English: the full list | ${NAME}`, desc: `All ${greek} Greek roots, myths and ideas taught in Skepsis, from tele and photo to hubris and kudos, with meanings, examples and the original Greek.`, path: "/words", body, jsonld, keywords: "greek roots, greek words in english, etymology list, greek myths in english, learn greek roots", wide: true });
 }
 
 function aboutPage(all) {
