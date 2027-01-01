@@ -217,14 +217,60 @@ function contactPage() {
 }
 
 function privacyPage() {
+  const ask = (q) => `<em style="color:var(--muted)">Open question for the operator, tracked in <a href="${REPO}/pull/33">PR #33</a>: ${q}</em>`;
+  const row = (k, v) => `<tr><td style="border:1px solid var(--line);padding:6px 10px">${k}</td><td style="border:1px solid var(--line);padding:6px 10px">${v}</td></tr>`;
   const body = `<h1>Privacy</h1>
-    <p class="say">Short version: no account, no ads, nothing sold. Your progress stays on your device. We measure how the app is used so we can make it better.</p>
-    <h2>What stays on your device</h2><p>Your lessons, XP, streak and settings are saved in your browser's local storage. They never leave your device unless you clear them. If you use the Skepsis MCP server with an AI agent, progress is saved in a file on your own computer (<code>~/.skepsis/progress.json</code>).</p>
-    <h2>What we measure</h2><p>${POSTHOG_KEY ? `The website uses <a href="https://posthog.com/privacy">PostHog</a> (hosted in the US) to count visits and see how lessons go: which screens you open, which answers are right or wrong, how long a lesson takes, your streak and XP. Visitors are anonymous: we do not ask for your name or email and do not create person profiles. Session recordings are on, with everything you type masked. A weekly scoreboard shows XP next to a scrambled (hashed) version of the anonymous id, never a name.` : `This build sends no analytics.`}</p>
-    <h2>What we do not do</h2><ul><li>No sign-up, no email collection, no ads, no ad trackers.</li><li>We do not sell or share data with advertisers.</li><li>We do not send anything you type.</li></ul>
-    <h2>Your choices</h2><p>Use a browser tracker blocker and the app still works. To erase your progress, use Settings › Reset progress, or clear this site's data in your browser. Questions: see <a href="/contact">Contact</a>.</p>
+    <p class="say">Short version: your lessons stay on your device. The website measures how it is used with PostHog, which keeps a cookie and an anonymous id in your browser. No account, no ads, nothing sold.</p>
+    <h2>Who is responsible</h2><p>${NAME} is run by <a href="${AUTHOR_URL}">${AUTHOR}</a>, who decides how any personal data is handled ("the controller"). No account, no email collection, no ads, no ad trackers: the app has no sign-up or login and asks for no email. We do not sell or share data with advertisers.</p>
+    <h2>What stays on your device</h2><p>Your lessons, XP, streak and settings are saved in your browser's local storage and never leave your device unless you clear them, by clearing this site's data in your browser settings. If you use the Skepsis MCP server with an AI agent, progress is saved in a file on your own computer (<code>~/.skepsis/progress.json</code>). Everything this site writes to your device:</p>
+    <table style="border-collapse:collapse;width:100%">${row("<code>greek-to-me:v1</code>", "Your lessons, XP, streak and settings")}${row("<code>skepsis.visit</code>", "The day you first and last visited (streak logic)")}${row("<code>skepsis-board-id</code>", "A random seed for your anonymous name on the team board")}${row("<code>skepsis.autostart</code>", "A one-shot flag so the welcome screen shows once")}${row("<code>skepsis-star-v1</code>", "Whether the GitHub-star prompt was shown or clicked")}${row("PostHog cookie and local storage", "An anonymous visitor id; the cookie lasts 365 days (observed on the live site, see PR #33)")}</table>
+    <h2>What we measure</h2><p>${POSTHOG_KEY ? `The website uses <a href="https://posthog.com/privacy">PostHog</a> (default endpoint: PostHog US; the deploy can override it) to count visits and see how lessons go: which screens you open, which answers are right or wrong, how long a lesson takes, your streak and XP. Visitors are anonymous: we never ask for your name or email, and PostHog is configured so anonymous visitors get no person profile. Session recordings are on, with everything you type masked. PostHog stores an anonymous id on your device — the cookie and local storage entry in the table above. A weekly board shows XP under a name made from a scrambled (hashed) version of the anonymous id, never a name.` : `This build sends no analytics.`}</p>
+    <h2>Your IP address</h2><p>Any server you talk to sees your IP address — that is how the internet works. Here that means our hosting provider (Vercel) and PostHog's analytics endpoint. Whether the PostHog project discards the raw IP address is a project setting we have not checked yet. ${ask("is the raw IP address discarded, or kept, in the PostHog project settings?")}</p>
+    <h2>Retention</h2><p>Your progress in this browser stays until you clear it. How long PostHog keeps analytics events is a project setting. ${ask("how long does the PostHog project keep events?")}</p>
+    <h2>Your rights</h2><p>You can see everything stored about you: your progress is in this browser (table above), and analytics events carry no name or email. The GDPR gives you rights of access, correction, erasure, export and objection. ${ask("what address should you write to, and what reply time will be committed to?")} If you are in Greece or the EEA and believe your rights were violated, you can complain to the <a href="https://www.dpa.gr">Hellenic Data Protection Authority</a> (or your local authority).</p>
+    <h2>Data protection officer</h2><p>${ask("does Skepsis appoint a Data Protection Officer, or is none required? This page will say once decided.")}</p>
     <p style="color:var(--muted)">The code that does all this is public: <a href="${REPO}">${REPO.replace("https://", "")}</a>.</p>`;
   return page({ title: `Privacy | ${NAME}`, desc: `What ${NAME} stores and measures: progress stays in your browser, anonymous usage analytics, no accounts, no ads.`, path: "/privacy", body, jsonld: [{ "@context": "https://schema.org", "@type": "WebPage", name: `${NAME} privacy`, url: `${SITE}/privacy` }] });
+}
+
+/** Markdown twin of the privacy policy, for AI agents (served at /privacy.md). Same text as privacyPage(), no HTML. */
+function privacyMarkdown() {
+  return `# Privacy policy
+
+> Short version: your lessons stay on your device. The website measures how it is used with PostHog, which keeps a cookie and an anonymous id in your browser. No account, no ads, nothing sold.
+
+## Who is responsible
+${NAME} is run by [${AUTHOR}](${AUTHOR_URL}), who decides how any personal data is handled ("the controller"). No account, no email collection, no ads, no ad trackers: the app has no sign-up or login and asks for no email. We do not sell or share data with advertisers.
+
+## What stays on your device
+Your lessons, XP, streak and settings are saved in your browser's local storage and never leave your device unless you clear them, by clearing this site's data in your browser settings. If you use the Skepsis MCP server with an AI agent, progress is saved in a file on your own computer (~/.skepsis/progress.json). Everything this site writes to your device:
+
+| Key | What it holds |
+|---|---|
+| \`greek-to-me:v1\` | Your lessons, XP, streak and settings |
+| \`skepsis.visit\` | The day you first and last visited (streak logic) |
+| \`skepsis-board-id\` | A random seed for your anonymous name on the team board |
+| \`skepsis.autostart\` | A one-shot flag so the welcome screen shows once |
+| \`skepsis-star-v1\` | Whether the GitHub-star prompt was shown or clicked |
+| PostHog cookie and local storage | An anonymous visitor id; the cookie lasts 365 days (observed on the live site, see PR #33) |
+
+## What we measure
+${POSTHOG_KEY ? "The website uses [PostHog](https://posthog.com/privacy) (default endpoint: PostHog US; the deploy can override it) to count visits and see how lessons go: which screens you open, which answers are right or wrong, how long a lesson takes, your streak and XP. Visitors are anonymous: we never ask for your name or email, and PostHog is configured so anonymous visitors get no person profile. Session recordings are on, with everything you type masked. PostHog stores an anonymous id on your device — the cookie and local storage entry in the table above. A weekly board shows XP under a name made from a scrambled (hashed) version of the anonymous id, never a name." : "This build sends no analytics."}
+
+## Your IP address
+Any server you talk to sees your IP address — that is how the internet works. Here that means our hosting provider (Vercel) and PostHog's analytics endpoint. Whether the PostHog project discards the raw IP address is a project setting we have not checked yet. _Open question for the operator, tracked in PR #33: is the raw IP address discarded, or kept, in the PostHog project settings?_
+
+## Retention
+Your progress in this browser stays until you clear it. How long PostHog keeps analytics events is a project setting. _Open question for the operator, tracked in PR #33: how long does the PostHog project keep events?_
+
+## Your rights
+You can see everything stored about you: your progress is in this browser (table above), and analytics events carry no name or email. The GDPR gives you rights of access, correction, erasure, export and objection. _Open question for the operator, tracked in PR #33: what address should you write to, and what reply time will be committed to?_ If you are in Greece or the EEA and believe your rights were violated, you can complain to the [Hellenic Data Protection Authority](https://www.dpa.gr) (or your local authority).
+
+## Data protection officer
+_Open question for the operator, tracked in PR #33: does Skepsis appoint a Data Protection Officer, or is none required? This page will say once decided._
+
+The code that does all this is public: ${REPO}.
+`;
 }
 
 /** Markdown version of the homepage, served when an agent sends Accept: text/markdown. */
@@ -381,6 +427,7 @@ export function buildSite(appMarkup, outDir) {
   w("404.html", notFound());
   w("contact.html", contactPage());
   w("privacy.html", privacyPage());
+  w("privacy.md", privacyMarkdown());
   w("index.md", homeMarkdown(all));
   w("404.md", `# Page not found (404)\n\nThis page does not exist on ${NAME}. Try:\n\n- [Home](${SITE}/)\n- [All words](${SITE}/words)\n- [llms.txt](${SITE}/llms.txt)\n- [Sitemap](${SITE}/sitemap.xml)\n`);
   w("llms.txt", generateLlmsTxt(all));
@@ -406,6 +453,7 @@ export function buildSite(appMarkup, outDir) {
       { src: "/index\\.html", status: 308, headers: { Location: "/" } },
       { src: "/(.*)\\.html", status: 308, headers: { Location: "/$1" } },
       { src: "/", has: MD, dest: "/index.md", headers: mdHeaders },
+      { src: "/privacy", has: MD, dest: "/privacy.md", headers: mdHeaders },
       { handle: "filesystem" },
       { src: "/(.+?)/?", dest: "/$1.html", check: true },
       { src: "/.*", has: MD, dest: "/404.md", status: 404, headers: mdHeaders },
