@@ -582,8 +582,10 @@ a.goalopt:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--app); }
   /* ---------- lesson on a desk: a desk layout, not a stretched phone screen ---------- */
   .lesson-inner { max-width: 720px; }
   .footer-inner { max-width: 720px; }
-  /* The stage centers when it fits and scrolls when it doesn't — no dead bottom half. */
-  .stage { justify-content: safe center; gap: 22px; }
+  /* Fixed top padding, not vertical centering: centering re-centres every time the
+     feedback bar shortens the stage, so the question jumps ~90px up the moment you
+     answer — away from the cursor at the exact moment you read the feedback. */
+  .stage { padding-top: 72px; gap: 22px; }
   .results { max-width: 640px; }
   /* Short options (single words) sit side by side; longer options keep rows. */
   .options.cols { grid-template-columns: 1fr 1fr; }

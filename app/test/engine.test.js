@@ -405,9 +405,11 @@ test("short MCQ options go side by side on desktop, longer ones keep rows", () =
   assert.ok(src.includes('o.length <= 14'), "cols applies only to short option text");
   const css = fs.readFileSync(path.join(__dirname, "..", "src", "style.css"), "utf8");
   const desktop = css.slice(css.indexOf("@media (min-width: 1024px)"));
-  for (const rule of [".options.cols { grid-template-columns", ".lesson-inner { max-width: 720px", "justify-content: safe center", ]) {
+  for (const rule of [".options.cols { grid-template-columns", ".lesson-inner { max-width: 720px", ".stage { padding-top: 72px", ]) {
     assert.ok(desktop.includes(rule), `desktop block has: ${rule}`);
   }
+  assert.ok(!desktop.includes("safe center"), "desktop stage does not vertically re-center (the question must not jump when the feedback bar opens)");
+  assert.ok(!/\.stage[^}]*justify-content\s*:\s*center/.test(desktop), "desktop stage has no vertical centering at all");
   assert.ok(!/\.options\.cols[^}]*(1fr 1fr)/.test(css.slice(0, css.indexOf("@media (min-width: 1024px)"))), "mobile keeps single-column rows");
 });
 
